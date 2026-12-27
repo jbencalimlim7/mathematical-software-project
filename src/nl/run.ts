@@ -7,6 +7,7 @@ import { solveEquation } from '../engine/solve'
 import { approx } from '../engine/evalnum'
 import { toLatex, toText } from '../engine/print'
 import { convert, UNITS } from '../engine/units'
+import { currencyName, exchange, money } from '../engine/currency'
 import { simplify, sub_ } from '../engine/simplify'
 import { Q } from '../engine/rational'
 import { decToQ } from '../engine/numeric'
@@ -39,6 +40,15 @@ export function run(intent: Intent, s: Scope): Answer {
       const out = present(r, shown, s), u = Object.values(UNITS).find(c => intent.to in c)![intent.to]
       const main = out.approx ?? out.main
       return { intent, result: { ...out, main: { text: `${main.text} ${intent.to}`, latex: `${main.latex}\\;\\text{${intent.to}}` }, approx: null, notes: [u.label] } }
+    }
+    case 'currency': {
+      const { from, to, rate } = intent
+      if (!rate) return { intent }
+      trace.reset()
+      const v = simplify(resolve(readInput(intent.value, s), s)), q = isNum(v) ? v.v : decToQ(approx(v, 25).re), sum = money(exchange(q, rate).toNumber(), to), one = money(exchange(Q.of(1), rate).toNumber(), to, true)
+      const day = new Date(`${rate.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+      const out = present(num(Q.parse(sum)), { text: `${intent.value} ${from}`, latex: `${toLatex(v)}\\;\\text{${from}}` }, s)
+      return { intent, result: { ...out, main: { text: `${sum} ${to}`, latex: `${sum}\\;\\text{${to}}` }, approx: null, status: 'approximate', forms: [], notes: [`${currencyName(from)} to ${currencyName(to)}: 1 ${from} = ${one} ${to}`, `Reference rate of ${day}`] } }
     }
     case 'base': {
       const r = evaluate(intent.expr, s), v = simplify(resolve(readInput(intent.expr, s), s))

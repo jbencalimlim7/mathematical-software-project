@@ -48,6 +48,7 @@ Write what you want. The app shows how it understood you above each answer. If i
 - Try: `solve x^2 = 5x - 6`
 - Try: `what is 15% of 240`
 - Try: `convert 5 miles to km`
+- Try: `100 USD to PHP`
 - Try: `255 in hex`
 - Try: `mean of 2, 4 and 9`
 - Try: `plot sin x and cos x from -pi to pi`
@@ -108,6 +109,8 @@ The panel beside the keys holds the tools. On a phone it is below them.
 |---|---|
 | Variables | See, insert or delete stored values |
 | Functions | Search every function the calculator knows |
+| Units | Change units, such as miles to km or °F to °C |
+| Currency | Change money, such as dollars to pesos |
 | CALC / SOLVE | Put numbers in a formula, or solve it for one letter |
 | Equation | Solve polynomials, systems of equations and inequalities |
 | Table | List the values of f(x) and g(x) |
@@ -115,10 +118,22 @@ The panel beside the keys holds the tools. On a phone it is below them.
 | Distribution | Quick normal, binomial and Poisson probabilities |
 | Base-N | Work in binary, octal, decimal and hexadecimal |
 | Vector | Find dot and cross products, length and angle |
-| Convert | Change units |
 | Constants | Insert a physical constant |
 | Spreadsheet | Calculate in cells with formulas such as `=A1^2` |
 | Ratio | Find the missing value in a : b = c : d |
+
+### Convert units and money
+
+Use the words bar, or the **Units** and **Currency** tools beside the keys.
+
+- Units: length, area, volume, mass, speed, time, temperature, pressure, energy, power and force.
+- Money: use a code such as `USD`, a sign such as `$20 in euros`, or a name such as `500 yen to pesos`. Without an amount, as in `USD to PHP`, you get the rate.
+- A short name means the most common one: dollar is USD, pound is GBP and peso is PHP. The answer shows the code that was used.
+- **Use in the calculator** puts the answer in the line that you are typing.
+- Try: `72 km/h in m/s`
+- Try: `$20 in euros`
+
+Exchange rates need the internet the first time. The app then keeps them, loads new ones after six hours, and still works offline with the last ones. The answer shows the day of the rate. These are reference rates, so a bank or a money changer gives a different one.
 
 ### Reading an answer
 

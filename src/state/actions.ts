@@ -2,6 +2,7 @@ import { Cancelled, compute } from './client'
 import { scopeOf, useStore, type State } from './store'
 import type { Intent, NlContext } from '../nl/interpret'
 import type { Answer } from '../nl/run'
+import { rateFor } from './rates'
 
 const S = () => useStore.getState()
 const isMatrixText = (t: string) => t.startsWith('[')
@@ -23,17 +24,19 @@ export async function calculate(src: string, more: { words?: string; say?: strin
   S().define(r)
   return true
 }
+/** Money needs today's rate, which only this side can load. */
+const priced = async (a: Answer): Promise<Answer> => (a.intent.op === 'currency' && !a.intent.rate ? compute({ t: 'intent', intent: { ...a.intent, rate: await rateFor(a.intent.from, a.intent.to) }, scope: scopeOf() }) : a)
 /** Runs a sentence. Returns true when it was understood. */
 export async function ask(text: string): Promise<boolean> {
   if (!text.trim()) return false
   let ok = true
-  const a = await guard('Working on it', () => compute({ t: 'ask', text, ctx: context() }), error => { ok = false; if (S().workspace === 'calculator') S().push({ src: text, words: text, error }); else S().say(error, true) })
+  const a = await guard('Working on it', () => compute({ t: 'ask', text, ctx: context() }).then(priced), error => { ok = false; if (S().workspace === 'calculator') S().push({ src: text, words: text, error }); else S().say(error, true) })
   if (!a) return false
   apply(a, text)
   return ok
 }
 export async function runIntent(intent: Intent, words?: string) {
-  const a = await guard('Working on it', () => compute({ t: 'intent', intent, scope: scopeOf() }), error => S().push({ src: words ?? '', words, error }))
+  const a = await guard('Working on it', () => compute({ t: 'intent', intent, scope: scopeOf() }).then(priced), error => S().push({ src: words ?? '', words, error }))
   if (a) apply(a, words)
 }
 export function showGraph(g: NonNullable<Answer['graph']>, extra: Partial<State> = {}) {

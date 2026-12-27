@@ -6,7 +6,7 @@ What exists after phase 1 (the base) and phase 2 (3D graphing, statistics and pr
 
 **Calculator.** Textbook editor, plain keyboard input and a three-layer keypad (2nd and 3rd keys) on one input. Exact answers (fractions, radicals, pi, e, complex) with decimals beside them, up to 200 digits. History with replay, Ans, M+ / M- / MR / MC, stored variables and user functions, DEG / RAD / GRAD, Norm / Fix / Sci / Eng, rectangular and polar complex numbers. Long calculations can be stopped.
 
-**fx-991 style tools.** CALC and SOLVE, equations (polynomials to degree 4, linear systems to 4 unknowns, inequalities), table, quick statistics, regression and distributions, Base-N with logic, vectors, unit conversion, CODATA 2022 constants, spreadsheet, ratio. Verify works by typing an equation or an inequality.
+**fx-991 style tools.** CALC and SOLVE, equations (polynomials to degree 4, linear systems to 4 unknowns, inequalities), table, quick statistics, regression and distributions, Base-N with logic, vectors, unit conversion, currency conversion with daily reference rates, CODATA 2022 constants, spreadsheet, ratio. Verify works by typing an equation or an inequality.
 
 **Graphs, 2D.** y = f(x), x = f(y), implicit, inequality, piecewise, polar, parametric, points that can be dragged, vector fields and contour maps. Sliders with animation, trace, logarithmic axes, polar grid. Analysis gives domain, range, intercepts, extrema, inflections, intervals, asymptotes, derivative, tangent, area and intersections. Export to PNG, SVG and PDF. An on-screen keyboard and a list of common functions help to enter expressions. Derivatives, integrals and sums can be drawn too.
 
@@ -18,7 +18,7 @@ What exists after phase 1 (the base) and phase 2 (3D graphing, statistics and pr
 
 **Matrix workbench.** Editor with exact, symbolic and complex entries, paste from a spreadsheet, CSV import and export, generators. Arithmetic, properties, eigenvalues, decompositions, matrix functions, direct and iterative solvers, vector spaces. Row-operation player, heat map, transformation, projection and basis pictures. Most operations check their own result, for example A·A⁻¹ = I, and show the check.
 
-**Words.** Phrases such as "derivative of x^2 sin x", "eigenvalues of A", "histogram of score" or "P(X < 70) if normal with mean 65 and sd 8" are read by fixed rules. No AI service is used, and nothing leaves the computer. A phrase that is not understood is reported, not guessed.
+**Words.** Phrases such as "derivative of x^2 sin x", "eigenvalues of A", "histogram of score" or "P(X < 70) if normal with mean 65 and sd 8" are read by fixed rules. No AI service is used, and nothing you type leaves the computer. Only currency conversion uses the network: it loads a table of exchange rates from [Frankfurter](https://frankfurter.dev) and sends no amount and no currency. A phrase that is not understood is reported, not guessed.
 
 **Guide.** The question mark at the top opens the [user guide](GUIDE.md) at the part for the current screen. It starts from what you want to do, can be searched, and has examples that run when you select them.
 

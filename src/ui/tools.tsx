@@ -7,14 +7,16 @@ import type { CellValue } from '../state/sheet'
 import type { Result, Shown } from '../engine/evaluate'
 import { FUNCTIONS } from '../engine/functions'
 import { PHYSICAL } from '../engine/constants'
-import { UNITS } from '../engine/units'
 import { MODELS, type Model, type OneVar, type Regression, oneVar, regression } from '../engine/stats'
 import { Field, IconBtn, Seg, Tex } from './bits'
 import { insert } from './Calculator'
+import { Currency, Units } from './Convert'
 
 export const TOOLS: { id: string; name: string; hint: string; view: () => ReactNode }[] = [
   { id: 'variables', name: 'Variables', hint: 'Stored values, functions and matrices', view: () => <Variables /> },
   { id: 'functions', name: 'Functions', hint: 'Everything the calculator knows', view: () => <Functions /> },
+  { id: 'convert', name: 'Units', hint: 'Convert units: length, mass, temperature and more', view: () => <Units /> },
+  { id: 'currency', name: 'Currency', hint: 'Convert money with recent exchange rates', view: () => <Currency /> },
   { id: 'calc', name: 'CALC / SOLVE', hint: 'Put values in a formula, or solve it near a guess', view: () => <Calc /> },
   { id: 'equation', name: 'Equation', hint: 'Polynomials, systems and inequalities', view: () => <Equation /> },
   { id: 'table', name: 'Table', hint: 'Values of f(x) and g(x)', view: () => <Table /> },
@@ -22,7 +24,6 @@ export const TOOLS: { id: string; name: string; hint: string; view: () => ReactN
   { id: 'distribution', name: 'Distribution', hint: 'Normal, binomial and Poisson', view: () => <Distribution /> },
   { id: 'base', name: 'Base-N', hint: 'Binary, octal, hexadecimal and logic', view: () => <Base /> },
   { id: 'vector', name: 'Vector', hint: 'Dot, cross, length and angle', view: () => <Vector /> },
-  { id: 'convert', name: 'Convert', hint: 'Units', view: () => <Convert /> },
   { id: 'constants', name: 'Constants', hint: 'Physical constants, CODATA 2022', view: () => <Constants /> },
   { id: 'sheet', name: 'Spreadsheet', hint: 'Cells with formulas', view: () => <Sheet /> },
   { id: 'ratio', name: 'Ratio', hint: 'a : b = c : d', view: () => <Ratio /> },
@@ -173,13 +174,6 @@ function Vector() {
   const ops: [string, string][] = [['A · B', 'dot(A, B)'], ['A × B', 'cross(A, B)'], ['|A|', 'norm(A)'], ['|B|', 'norm(B)'], ['Angle', 'angle(A, B)'], ['Unit A', 'unit(A)'], ['A + B', 'A + B'], ['A − B', 'A - B'], ['Projection of A on B', 'dot(A, B)/dot(B, B)*B']]
   const src = k.replace(/\b([AB])\b/g, (_, n) => `[${n === 'A' ? a : b}]`)
   return <><Field label="Vector A" value={a} onChange={setA} /><Field label="Vector B" value={b} onChange={setB} /><div className="row wrap">{ops.map(([l, s]) => <button key={l} className="btn s" aria-pressed={k === s} onClick={() => { setK(s); run(s.replace(/\b([AB])\b/g, (_, n) => `[${n === 'A' ? a : b}]`)) }}>{l}</button>)}</div><Out v={v} src={src} /></>
-}
-function Convert() {
-  const [cat, setCat] = useState('Length'), [x, setX] = useState('1'), [from, setFrom] = useState('in'), [to, setTo] = useState('cm'), [v, setV] = useState<Live>({}), u = UNITS[cat], settings = useStore(s => s.settings)
-  useEffect(() => { let on = true; if (!x.trim()) { setV({}); return } const t = setTimeout(() => compute({ t: 'intent', intent: { op: 'convert', value: x, from, to, say: '' }, scope: scopeOf() }).then(a => on && setV({ r: a.result }), e => on && setV({ error: e.message })), 200); return () => { on = false; clearTimeout(t) } }, [x, from, to, settings])
-  const sel = (l: string, val: string, f: (s: string) => void) => <label className="lab grow">{l}<select className="field" value={val} onChange={e => f(e.target.value)}>{Object.entries(u).map(([k, o]) => <option key={k} value={k}>{o.label} ({k})</option>)}</select></label>
-  return <><label className="lab">Quantity<select className="field" value={cat} onChange={e => { const c = e.target.value, k = Object.keys(UNITS[c]); setCat(c); setFrom(k[0]); setTo(k[1]) }}>{Object.keys(UNITS).map(c => <option key={c}>{c}</option>)}</select></label>
-    <Field label="Value" value={x} onChange={setX} /><div className="row" style={{ alignItems: 'end' }}>{sel('From', from, setFrom)}<button className="btn icon" aria-label="Swap units" title="Swap units" onClick={() => { setFrom(to); setTo(from) }}>⇄</button>{sel('To', to, setTo)}</div><Out v={v} /></>
 }
 function Constants() {
   const [q, setQ] = useState(''), hit = PHYSICAL.filter(c => `${c.label} ${c.id} ${c.group}`.toLowerCase().includes(q.toLowerCase()))

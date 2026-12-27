@@ -102,7 +102,7 @@ function HistoryEntry({ e }: { e: Entry }) {
   </article>
 }
 const Form = ({ label, f }: { label: string; f: Shown }) => <><span className="small dim">{label}</span><Tex s={f.latex} block /><IconBtn small n="copy" label={`Copy ${label.toLowerCase()}`} onClick={() => copy(f.text)} /></>
-const TRY = ['derivative of x^2 sin x', 'integrate x e^x from 0 to 1', 'solve x^2 = 5x - 6', '360 in binary', 'convert 5 miles to km', 'plot sin x and cos x from -pi to pi', 'area between x^2 and x + 2', 'eigenvalues of A']
+const TRY = ['derivative of x^2 sin x', 'integrate x e^x from 0 to 1', 'solve x^2 = 5x - 6', '360 in binary', 'convert 5 miles to km', '100 USD to PHP', 'plot sin x and cos x from -pi to pi', 'area between x^2 and x + 2', 'eigenvalues of A']
 const Welcome = () => <div className="stack" style={{ padding: '8px 10px' }}>
   <h2 style={{ fontSize: 24 }}>Type it as you would write it, or say it in words.</h2>
   <p className="dim" style={{ maxWidth: '58ch' }}>Answers stay exact where they can, with the decimal beside them. Press the up arrow to bring back an earlier line.</p>

@@ -3,6 +3,7 @@ import { FUNCTIONS } from '../engine/functions'
 import { latexToText, looksLikeLatex } from '../engine/latexInput'
 import { GREEK, parse } from '../engine/parser'
 import { findUnit } from '../engine/units'
+import { type Exchange, findCurrency, isSign } from '../engine/currency'
 import { names, type Scope } from '../engine/evaluate'
 import { type Expr, contains, freeSyms } from '../engine/ast'
 import { classify } from '../graph/model'
@@ -22,6 +23,8 @@ export type Intent =
   | { op: 'matrix'; id: string; A: string; B?: string; k?: string; say: string }
   | { op: 'steps'; expr: string; variable: string; say: string }
   | { op: 'convert'; value: string; from: string; to: string; say: string }
+  /** Money. The rate is looked up outside the engine and added before the calculation. */
+  | { op: 'currency'; value: string; from: string; to: string; rate?: Exchange; say: string }
   | { op: 'base'; expr: string; base: number; say: string }
   | { op: 'setting'; key: 'angle' | 'theme' | 'digits'; value: string; say: string }
   | { op: 'open'; workspace: 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats'; set?: Record<string, string>; say: string }
@@ -96,6 +99,8 @@ export function interpret(input: string, ctx: NlContext): Intent {
     const a = findUnit(m[2].replace('°', '')), b = findUnit(m[3].replace('°', ''))
     if (a && b) return { op: 'convert', value: m[1].replace(/,/g, '').trim(), from: a.id, to: b.id, say: `Convert ${m[1].trim()} ${a.id} to ${b.id}` }
   }
+  const cash = money(s) ?? money(wordsNum(s))
+  if (cash) return cash
   if ((m = /^(?:convert\s+)?(.+?)\s+(?:to|in|into|as)\s+(binary|octal|hexadecimal|hex|decimal|base\s+(\d+))$/i.exec(s))) {
     const base = m[3] ? +m[3] : { binary: 2, octal: 8, hexadecimal: 16, hex: 16, decimal: 10 }[m[2].toLowerCase()]!
     if (base < 2 || base > 36) throw new MathError('The base must be from 2 to 36')
@@ -185,6 +190,15 @@ function checkWords(t: string, n: { vars: string[]; fns: string[] }) {
     if (w.replace(fnsRe, '').length <= 1) continue
     throw new MathError(`I don't know the word "${w}" here`, 'syntax')
   }
+}
+/** Money: 100 USD to PHP, $20 in euros, or only USD to PHP for the rate. */
+function money(s: string): Intent | null {
+  const m = /^(?:(?:convert|exchange|change)\s+)?(?:(?:exchange\s+)?rate\s+(?:of|from|for)\s+)?(\D?)\s*(\d[\d,]*(?:\.\d+)?|\.\d+)?\s*(.*?)\s*\b(?:to|in|into|as)\s+(.+)$/i.exec(s)
+  if (!m) return null
+  const sign = isSign(m[1]), from = sign ? (m[3] && findCurrency(m[3]) !== findCurrency(m[1]) ? null : findCurrency(m[1])) : findCurrency(m[1] + m[3]), to = findCurrency(m[4])
+  if (!from || !to || m[1].trim() && m[2] && !sign) return null
+  const value = (m[2] ?? '1').replace(/,/g, '')
+  return { op: 'currency', value, from, to, say: `Convert ${value} ${from} to ${to}` }
 }
 const wordsNum = (s: string) => wordsToMath(s).replace(/°$/, '').replace(/ ?° ?(?=[cf]\b)/gi, ' ')
 const bound = (read: (t: string) => string, t: string) => { const x = t.trim().toLowerCase(); return /^(?:-|minus |negative )\s*(?:inf\w*|∞)$/.test(x) ? '-inf' : /^(?:inf\w*|∞)$/.test(x) ? 'inf' : read(t) }
