@@ -1,16 +1,40 @@
 # User guide
 
-## Getting around
+## Start here
 
-UltraMath has three workspaces: **Calculate**, **Graph** and **Matrix**. Switch with the buttons on the left (at the bottom on a phone), or press Alt+1, Alt+2 and Alt+3.
+What do you want to do? Select a line to jump to the steps.
 
-All three share the same memory. A function, a number or a matrix that you store in one of them works in the others.
+- [Calculate something, or solve an equation](#calculate)
+- [Draw a curve in 2D](#2d-graph)
+- [Draw a surface or a curve in space](#3d-graph)
+- [Work with a matrix](#matrix)
+- [Find the mean, the spread or a chart of my data](#statistics)
+- [Fit a line or curve through my data](#fit-a-line-or-curve)
+- [Check if a difference is real](#choose-a-test)
+- [Find a probability](#probability)
+- [Just ask in words](#ask-in-words)
+- [Fix something that looks wrong](#if-something-looks-wrong)
+
+### The screen
+
+UltraMath has five workspaces. Switch with the buttons on the left (at the bottom on a phone).
+
+| Workspace | Use it for | Keys |
+|---|---|---|
+| Calculate | Numbers, algebra, calculus and small tools | Alt+1 |
+| Graph | Curves and regions in the plane | Alt+2 |
+| 3D Graph | Surfaces and curves in space | Alt+3 |
+| Matrix | Matrices and systems of equations | Alt+4 |
+| Statistics | Data, charts, tests and probability | Alt+5 |
+
+All of them share the same memory. A number, a function, a matrix or a column of data that you store in one works in the others.
 
 - **Words bar**, at the top: type a question in plain English and press Enter.
 - **RAD / DEG / GRAD**, at the top right: the angle unit. Check it before you use sin, cos or tan.
 - **Settings**, beside it: decimal places, number of digits and the form of complex numbers.
+- **Question mark**: opens this guide at the part for the screen that you are on.
 - **Commands**, or Ctrl+K: search every tool and operation by name.
-- **Undo and redo** cover variables, graphs and matrices.
+- **Undo and redo** cover variables, graphs, matrices and data.
 - **Light / Dark** changes the theme.
 
 Your work is saved in this browser, so it is still there next time.
@@ -29,8 +53,11 @@ Write what you want. The app shows how it understood you above each answer. If i
 - Try: `plot sin x and cos x from -pi to pi`
 - Try: `area between x^2 and x + 2`
 - Try: `determinant of A`
+- Try: `plot z = x^2 - y^2`
+- Try: `histogram of score`
+- Try: `P(X < 70) if normal with mean 65 and sd 8`
 
-## Calculator
+## Calculate
 
 Use the on-screen keys, your own keyboard, or both. Mathematics appears as in a textbook while you type.
 
@@ -84,8 +111,8 @@ The panel beside the keys holds the tools. On a phone it is below them.
 | CALC / SOLVE | Put numbers in a formula, or solve it for one letter |
 | Equation | Solve polynomials, systems of equations and inequalities |
 | Table | List the values of f(x) and g(x) |
-| Statistics | Find mean, deviation and quartiles, or fit a curve to data |
-| Distribution | Find normal, binomial and Poisson probabilities |
+| Statistics | Quick mean, deviation, quartiles and regression for a short list |
+| Distribution | Quick normal, binomial and Poisson probabilities |
 | Base-N | Work in binary, octal, decimal and hexadecimal |
 | Vector | Find dot and cross products, length and angle |
 | Convert | Change units |
@@ -99,7 +126,9 @@ The panel beside the keys holds the tools. On a phone it is below them.
 - **approximate** means a rounded decimal.
 - **numerical** means that a numerical method found it, so the last digits can be off.
 
-## Graph
+For larger data, charts and tests, use the [Statistics](#statistics) workspace.
+
+## 2D Graph
 
 Select **Expression** and type, or choose a ready-made graph under **Common functions**. Press Enter for the next expression.
 
@@ -109,7 +138,7 @@ Select **Keyboard** to show or hide it. It opens under the expression that you a
 
 - **123** has numbers, x, y and comparison signs.
 - **Functions** has sin, ln, roots, absolute value, piecewise and more.
-- **Letters** has letters for constants and 3D coordinates.
+- **Letters** has letters for constants.
 - **DEL** deletes one item, **AC** clears the expression, and **↵** starts the next one.
 
 ### What you can type
@@ -125,7 +154,6 @@ Select **Keyboard** to show or hide it. It opens under the expression that you a
 | Piecewise | `{x < 0: -x, x^2}` |
 | Limited range | `y = x^2 {0 < x < 2}` |
 | Vector field | `field(-y, x)` |
-| Surface, in 3D | `z = sin(x) cos(y)` |
 
 ### Sliders
 
@@ -141,9 +169,60 @@ Use a letter as a constant, as in `y = a sin(b x)`, and select **Add sliders**. 
 - **View** sets the range, polar grid and logarithmic axes.
 - The download button saves a picture. 2D graphs can also be saved as SVG or PDF.
 
-### 3D
+## 3D Graph
 
-Select **3D** above the graph. Drag to turn and scroll to zoom. The buttons x, y and z look along one axis. **View** has contour lines and transparency.
+### Draw your first surface
+
+1. Open **3D Graph** (Alt+3).
+2. Under **Common surfaces and curves**, select **Waves**. Or select **Expression** and type `z = sin(x) cos(y)`.
+3. Drag the picture to turn it. Scroll, or use + and −, to zoom.
+4. Click the surface to read the coordinates of a point.
+
+- Try: `plot z = sin(x) cos(y)`
+- Try: `draw the sphere x^2 + y^2 + z^2 = 9`
+- Try: `plot (3cos(t), 3sin(t), t/2)`
+
+### What you can type in 3D
+
+| Kind | Example |
+|---|---|
+| Surface, height from x and y | `z = x^2 - y^2` |
+| Any equation in x, y and z | `x^2 + y^2 + z^2 = 9` |
+| Cylindrical, with r, θ and z | `r = 2 + cos(2z)` |
+| Spherical, with ρ, θ and φ | `rho = 3 + sin(4theta) sin(phi)` |
+| Curve in space, with t | `(3cos(t), 3sin(t), t/2)` |
+| Surface from u and v | `((3 + cos(v)) cos(u), (3 + cos(v)) sin(u), sin(v))` |
+| Point | `(1, 2, 3)` |
+| Several points | `{(1, 2, 3), (-2, 1, 0)}` |
+| Vector field | `field(-y, x, z/2)` |
+
+- For curves and for surfaces from u and v, set the limits in the boxes under the expression.
+- An equation without z, such as `y = x^2`, stands up as a wall over the curve.
+- θ turns around the z-axis, and φ is the angle down from the top.
+- Letters such as a and b become sliders, as in the 2D graph.
+
+### Study a surface
+
+Open the **Study** tab, then choose an expression or click a surface.
+
+- **At one point:** height, slopes, gradient, and slope in a direction that you choose. Add the tangent plane or the normal line to the graph with one button.
+- **Over the visible square:** highest and lowest points, critical points (maximum, minimum or saddle), volume, average height and surface area. Select a point in the list to see it on the surface.
+- **Partial derivatives** are shown as formulas. **Graph** draws them.
+- For a curve you get its length, and the velocity, speed and curvature at one t.
+
+### Cut a surface
+
+1. In **Study**, find **Cut with a plane** and choose x, y or z.
+2. Move the slider. The cut line is drawn on the surface.
+3. Select **Open this cut in the 2D graph** to study it as an ordinary curve.
+
+### Change the view
+
+- **x**, **y** and **z** on the picture look along one axis. The house button goes back to the start.
+- Under **View**, set the limits of the box, the transparency, contour lines and colours.
+- **Fit the height** chooses the z limits for you. **True proportions** makes a sphere look round when the limits differ.
+- Where two surfaces meet, the line is highlighted.
+- With the keyboard: select the picture, turn it with the arrow keys, zoom with + and −, and reset with 0.
 
 ## Matrix
 
@@ -158,15 +237,128 @@ Type in the cells of A and B. An entry can be a number, a fraction, a root, a le
 - Try: `eigenvalues of A`
 - Try: `solve A X = B`
 
+## Statistics
+
+### Put in your data
+
+1. Open **Statistics** (Alt+5). The table is on the right. On a phone it comes first.
+2. Type numbers, or copy cells from a spreadsheet and paste them into the first cell. **Import CSV** reads a file.
+3. Give each column a name by selecting its title.
+
+Each column is one kind of measurement, and each row is one person or thing. Empty cells count as missing. No data yet? Choose a set under **Example data**. These sets are invented, for practice only.
+
+### Describe it
+
+The **Describe** page shows the results at once: mean, median, mode, spread, quartiles, percentiles, skewness, outliers, a histogram and a box plot.
+
+- Point at a bar or a dot in a chart to read its value. The arrow above the chart saves a picture.
+- **Sample** standard deviation is the usual choice. Use **population** only when your data are everything there is.
+- If you have values and counts, choose the counts under **How often each value occurs**.
+- Try: `describe hours`
+- Try: `box plot of score`
+- Try: `correlation between hours and score`
+
+### Fit a line or curve
+
+1. Open the **Fit** page. Under **Predict (y)**, choose what you want to predict.
+2. Under **From (x)**, choose what you predict it from. Choose several for multiple regression.
+3. Choose the shape: straight line, polynomial, exponential, power, logarithmic or inverse.
+4. Read the equation and **R²**. An R² near 1 means that the curve is close to the points.
+5. Look at **Residuals**. A cloud without a pattern is good. A bend means that another shape fits better.
+6. Under **Predict**, type a value of x to get y.
+
+- Try: `line of best fit for score from hours`
+
+### Use the data elsewhere
+
+In the calculator, a column is a list with the name of the column: `mean(hours)`, `max(score)` or `corr(hours, score)`. Spaces in a name become `_`. Columns with a one-letter name work only in this section.
+
+- Try: `mean of hours`
+
+## Choose a test
+
+A test tells you if a difference could be just chance. Open **Statistics**, then **Tests**, and pick your question.
+
+| Your question | Test | What you need |
+|---|---|---|
+| Is the average equal to a given value? | One mean (t or z) | One column |
+| Do two groups have different averages? | Two means (t) | Two columns, one for each group |
+| Did the same people or things change? | Paired t-test | Before and after, in the same rows |
+| Do three or more groups have different averages? | ANOVA | One column for each group |
+| Is a share or percentage equal to a given value? | One proportion (z) | Two counts |
+| Do two groups have different shares? | Two proportions (z) | Four counts |
+| Do counts match what I expected? | Chi-square, goodness of fit | A column of counts |
+| Are two categories related? | Chi-square, independence | A table of counts |
+| Do two measurements rise and fall together? | Correlation | Two columns, in the same rows |
+| Do two groups have different spreads? | Two variances (F) | Two columns |
+
+### Read the result
+
+1. The first sentence is the answer in plain words.
+2. The **p-value** says how often chance alone would give a result this extreme. Small means that chance is a poor explanation.
+3. **α** is the limit that you choose before you look, usually 0.05. When the p-value is not above α, the difference counts as real.
+4. The **confidence interval** shows how large the difference may be.
+
+"Not enough evidence" does not prove that there is no difference. More data may show one.
+
+If you only have a mean, a standard deviation and a count, choose **I have the mean and SD**. **Hypotheses and working** shows the steps.
+
+- Try: `t-test of hours against 3`
+- Try: `anova`
+
+## Probability
+
+### Which distribution?
+
+Open **Statistics**, then **Distributions**.
+
+| You have | Use |
+|---|---|
+| A measurement that gathers around an average | Normal |
+| The number of successes in n tries | Binomial |
+| The number of events in a fixed time, from the average | Poisson |
+| The number of tries until the first success | Geometric |
+| Special items in a draw, without putting items back | Hypergeometric |
+| The waiting time until the next event | Exponential |
+| Any value between two limits, all equally likely | Uniform |
+
+Student's t, chi-square, F, gamma and beta are there too.
+
+### Find a probability
+
+1. Choose the distribution and fill in its numbers.
+2. Choose **at most**, **at least** or **between**, and type the limits.
+3. Read the answer. The shaded part of the picture is the same probability.
+
+To go the other way, from a probability to a value, choose **find x**. For exactly 3 successes, choose **between** and type 3 twice.
+
+- Try: `probability of 3 successes in 10 tries, binomial with p = 0.2`
+- Try: `poisson probability of at least 4 with mean 2.5`
+- Try: `95th percentile of a normal distribution with mean 100 and sd 15`
+
+### Count, combine and update
+
+The **Probability** page has four parts. Fractions, decimals and percentages all work, and answers stay exact.
+
+- **Counting:** pick a sentence such as "Choose some, order does not matter". You do not need to know the name of the formula.
+- **Two events:** give P(A), P(B) and one more fact. You get "and", "or", "given" and "neither", with a picture.
+- **Bayes' theorem:** how likely is each cause, now that you have seen a result?
+- **Expected value:** the long-run average, variance and standard deviation of a table of outcomes.
+
+- Try: `ways to choose 3 from 10`
+- Try: `bayes' theorem`
+
 ## Keyboard shortcuts
 
 | Keys | Action |
 |---|---|
-| Alt+1, Alt+2, Alt+3 | Calculate, Graph, Matrix |
+| Alt+1 to Alt+5 | Calculate, Graph, 3D Graph, Matrix, Statistics |
 | Ctrl+K | Search all commands |
 | / | Go to the words bar, when you are not typing |
 | ? | Open this guide, when you are not typing |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
+| Arrow keys, + and −, 0 | Turn, zoom and reset the 3D graph, when it is selected |
+| Arrow keys, Enter | Move between the cells of the data table |
 | Esc | Stop a long calculation, or close a window |
 | Up arrow | Bring back an earlier line in the calculator |
 
@@ -174,5 +366,9 @@ Type in the cells of A and B. An entry can be a number, a fraction, a root, a le
 
 - **sin(30) is not 0.5:** the angle unit is RAD. Select it until it says DEG.
 - **A curve is missing:** the circle beside the expression may be empty, or the curve is outside the view. Select the house button.
+- **A surface is missing or cut off:** open **View** in 3D Graph and make the box larger.
+- **A 3D expression in the 2D graph:** select **Move to 3D Graph** under it.
+- **A row of data is not counted:** a cell in that row is empty or is not a number. Such cells are red.
+- **"There is no column called …":** use the exact name at the top of the column.
 - **A red message:** it says what the app could not read. Check for an empty box or a missing bracket.
 - **The calculation takes long:** select **Stop** at the top. The app also stops by itself after a time limit.

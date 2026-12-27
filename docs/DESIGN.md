@@ -25,6 +25,10 @@ Two adjustments to the brief:
 
 An error colour (`#F87171` dark, `#C02B2B` light) is added because the brief had none.
 
+## Charts
+
+Charts use two series colours: `--c1` (`#4A8AE8` dark, `#1F5FD0` light) for the data and `--c2` (`#D9569B` dark, `#C0267E` light) for a fitted curve or a second thing. Both pairs were checked for colour blindness and for contrast on the card surface. Text in a chart never takes a series colour. Each chart has one axis per direction, a tooltip, a legend when there are two series, and its numbers in a table on the same page.
+
 ## Type
 
 Syne for headings and workspace names, DM Sans for everything else, with tabular figures for numbers. Mathematics uses KaTeX's own fonts, because textbook notation depends on their metrics. Fonts are bundled, so the app works offline.
@@ -37,7 +41,7 @@ The gradient orbs and grid overlay sit behind the app shell at low opacity and n
 
 ## Layout
 
-A slim rail switches workspaces. A bar at the top accepts words anywhere. Under 820px the rail moves to the bottom of the screen and side panels stack.
+A slim rail switches workspaces. A bar at the top accepts words anywhere. Under 1100px side panels stack, and in Statistics the data table comes first. Under 820px the rail moves to the bottom of the screen.
 
 ## Mathematics on screen
 

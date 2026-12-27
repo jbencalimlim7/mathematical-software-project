@@ -4,11 +4,11 @@
 
 ```
  ui/        React components. No mathematics.
- state/     Session store: variables, functions, history, settings, plus spreadsheet and CSV logic. Saved in the browser.
+ state/     Session store: variables, functions, history, settings, plus the data table, spreadsheet and CSV logic. Saved in the browser.
  workers/   The Web Worker that runs engine jobs.
  nl/        Words -> Intent. Never produces a numeric result.
- graph/     Sampling, implicit curves, surfaces, analysis, drawing (canvas, SVG, PDF).
- engine/    Expressions, exact and numeric evaluation, algebra, calculus, linear algebra.
+ graph/     Sampling, implicit curves, surfaces, 2D and 3D analysis, drawing (canvas, SVG, PDF).
+ engine/    Expressions, exact and numeric evaluation, algebra, calculus, linear algebra, statistics, probability.
 ```
 
 Dependencies point downwards only. `engine/`, `nl/` and the computational part of `graph/` do not touch the DOM, so they run in tests and in a Web Worker.
@@ -46,7 +46,25 @@ The UI calls `compute()` in [src/state/client.ts](../src/state/client.ts), which
 
 There are three lanes, each with its own worker: `main` for answers, `preview` for the live result (only the latest request counts) and `graph` for analysis. Drawing is different: 2D sampling and 3D meshing run on the main thread, because they follow every pan and slider step, and they use a coarser mesh while something moves. The job types are listed in [src/workers/engine.ts](../src/workers/engine.ts).
 
+## 3D graphs
+
+`classify3` in [model.ts](../src/graph/model.ts) decides what a line of input means in space, and lifts plane input into it. [space.ts](../src/graph/space.ts) holds the geometry and has no drawing code: the box and its mapping to the scene, triangles cut exactly at the box, cuts by a plane, and the lines where surfaces meet. [analysis3.ts](../src/graph/analysis3.ts) runs in the worker: derivatives come from the exact engine, critical points from Newton's method on the gradient, and integrals from Gauss quadrature that is refined until two grids agree. [Graph3D.tsx](../src/ui/Graph3D.tsx) only draws.
+
+## Statistics and probability
+
+| File | Holds |
+|---|---|
+| [distributions.ts](../src/engine/distributions.ts) | Twelve distributions. Lower and upper tails are computed separately, so very small p-values keep their digits. |
+| [describe.ts](../src/engine/describe.ts), [fit.ts](../src/engine/fit.ts) | Descriptive statistics, histogram bins, and least squares by QR on scaled columns |
+| [inference.ts](../src/engine/inference.ts) | Tests and confidence intervals. Each returns its hypotheses, steps and notes. |
+| [probability.ts](../src/engine/probability.ts) | Rules written as calculator text. The exact engine evaluates them, so 1/6 stays 1/6. |
+| [data.ts](../src/state/data.ts) | The data table. `scopeOf` offers its columns to every workspace as lists. |
+
+The fields of the Statistics pages live in the store as one record of text (`form`). They are saved with the session, and a sentence in the words bar opens a page by filling in the same record.
+
 ## Conventions
+
+- Statistics: `stdev` and `variance` are the population versions, and `sstdev` and `svariance` divide by n − 1. Percentiles interpolate between ordered values, as spreadsheets do, and quartiles follow the fx-991.
 
 - Unknown symbols are assumed real.
 - `log` is base 10, `ln` is natural, and `log(x, b)` has base `b`.

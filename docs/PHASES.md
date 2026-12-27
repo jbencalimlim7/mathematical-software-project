@@ -1,41 +1,72 @@
 # Phase plan
 
-The long-term goal is one mathematical environment in which every tool shares the same expressions, variables and history. This file says what each phase contains, what changed from the original plan, and why.
+The long-term goal is one mathematical environment in which every tool shares the same expressions, variables, data and history. This file says what each phase contains, what changed from the original plan, and why. [STATUS.md](STATUS.md) says what is done, how it was checked and what is limited.
 
-## What changed from the original plan
+## Overview
+
+| Phase | Content | State |
+| --- | --- | --- |
+| **1. Base** | Shared engine, scientific calculator, 2D graphs, matrix workbench, questions in words | Done |
+| **2. 3D graphing, statistics and probability** | A 3D Graph section and a Statistics section | Done |
+| **3. Algebra and calculus workbenches** | Limits, series, integration steps, multiple integrals, differential equations | Next |
+| **4. Numerical methods** | Root finders, interpolation, quadrature, ODE and PDE solvers, optimisation | Planned |
+| **5. Engineering, transforms and specialised mathematics** | Units in the engine, transforms, control, number theory, graph theory | Planned |
+| **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
+| **7. Workspace and export** | Sessions, panels, notebooks, reports, desktop packaging | Planned |
+
+Commit messages use these numbers: `phase 2: activity description`.
+
+## Phases in detail
+
+### Phase 1: Base (done)
+Shared expression engine, scientific calculator, graphing calculator, matrix workbench, and natural language input over all of them.
+
+### Phase 2: 3D graphing, statistics and probability (done)
+- **3D Graph** is its own section with its own list of expressions. It draws surfaces of every listed kind, space curves, points and vector fields. It also studies them: slopes, tangent planes, critical points, volume, surface area, arc length, curvature, and cuts that open in the 2D graph.
+- **Statistics** is a section with one data table. It covers descriptive statistics, regression with several inputs, residuals, ten tests with confidence intervals, twelve distributions, counting, events, Bayes' theorem and expected value.
+- Data columns are lists in the calculator, and the words bar understands requests about both sections.
+
+### Phase 3: Algebra and calculus workbenches (next)
+Limits, continuity, partial fractions, multivariate polynomial GCD, substitution and integration by parts with steps, multiple integrals over regions, vector calculus (divergence, curl, line and surface integrals), series, differential equations, slope fields and phase portraits. The 3D section already draws what multiple integrals and vector calculus need.
+
+### Phase 4: Numerical methods
+Root finders, interpolation, quadrature, ODE and PDE solvers and optimisation, each with convergence charts and error estimates. Nonlinear least squares joins the Fit page.
+
+### Phase 5: Engineering, transforms and specialised mathematics
+Quantities with units as engine values, so that dimension checks happen inside the engine. Circuits, beams, stoichiometry, control systems, Fourier, Laplace and Z transforms, number theory, graph theory.
+
+### Phase 6: Tutor and richer input
+An optional language model that emits `Intent` objects, hints, practice problems, answer checking, handwriting, image and voice input.
+
+### Phase 7: Workspace and export
+Several sessions and tabs, split and floating panels, notebooks, LaTeX and PDF reports, custom shortcuts and toolbars, desktop packaging.
+
+## Where the original phases went
+
+| Original plan | Now |
+| --- | --- |
+| 1 to 3: calculator, graphs, matrices | Phase 1. The 3D part became a full section in phase 2. |
+| 4: natural language and tutor | Fixed rules in phases 1 and 2. The tutor is phase 6. |
+| 5: algebra and calculus | Phase 3 |
+| 6: statistics, probability and numerical methods | Statistics and probability in phase 2. Numerical methods in phase 4. |
+| 7: engineering, transforms, specialised mathematics | Phase 5 |
+| 8: workspace, export, final audit | The app shell in phase 1, the rest in phase 7. The audit is a gate after every phase. |
+
+## Why the order changed
 
 | Change | Reason |
 | --- | --- |
-| Phases 1 to 3 and the core of Phase 4 are built together as **the base**. | They share one engine. Building them together tests that the engine really is shared. |
-| The app shell from Phase 8 (shared variables, history, command palette, themes, saved session) moves into the base. | Retrofitting shared state into finished modules is the most expensive kind of rework. |
-| Casio fx-991 coverage is an explicit base requirement. | It pulls forward statistics, distributions, equation solving, tables, unit conversion and number bases at calculator depth. |
-| Natural language is a **deterministic grammar** first. A language model comes later and is optional. | It works offline and is testable, and it cannot invent a number. A model added later only has to produce the same `Intent` objects. |
-| Symbolic algebra and calculus (old Phase 5) come before the AI tutor (rest of old Phase 4). | A tutor can only explain steps that an engine can produce. |
-| The final audit becomes a gate at the end of **every** phase. | Errors in a shared engine spread to everything above it. |
-
-## Phase order
-
-### Base (this build)
-Shared expression engine, scientific calculator, graphing calculator, matrix workbench, and natural language input over all three. See [BASE-STATUS.md](BASE-STATUS.md) for what is done, what is tested and what is limited.
-
-### Phase 5: Algebra and calculus workbenches
-Limits, continuity, partial fractions, multivariate polynomial GCD, substitution and integration by parts with steps, multiple integrals, vector calculus, series, differential equations, slope fields and phase portraits.
-
-### Phase 6: Statistics, probability and numerical methods
-Datasets as shared objects, multiple regression, hypothesis tests, ANOVA, all listed distributions, root finders and ODE/PDE solvers with convergence charts.
-
-### Phase 7: Engineering, transforms and specialised mathematics
-Quantities with units as engine values (so dimensional checks happen inside the engine), circuits, beams, stoichiometry, control systems, Fourier/Laplace/Z transforms, number theory, graph theory.
-
-### Phase 8: Tutor and richer input
-Optional language model that emits `Intent` objects, hints, practice problems, answer checking, handwriting, image and voice input.
-
-### Phase 9: Workspace and export
-Several sessions and tabs, split and floating panels, notebooks, LaTeX and PDF reports, custom shortcuts and toolbars, desktop packaging.
+| The first phases were built together as **the base**. | They share one engine. Building them together tests that the engine really is shared. |
+| 3D graphing, statistics and probability came forward to phase 2. | Requested by the project owner. They need only the base, so nothing had to be built twice. |
+| Numerical methods were split from statistics. | Statistics needed only a few numerical routines. Solvers and convergence charts are a subject of their own, and differential equations (phase 3) come first. |
+| Natural language is a **deterministic grammar** first. A language model comes later and is optional. | It works offline and is testable, and it cannot invent a number. |
+| Algebra and calculus come before the tutor. | A tutor can only explain steps that an engine can produce. |
+| The final audit is a gate at the end of **every** phase. | Errors in a shared engine spread to everything above it. |
 
 ## Gate at the end of each phase
 
 1. Every new operation has a test against a known value or a mathematical identity.
 2. Invalid input gives a clear error, never a wrong number.
 3. Cross-module workflows still pass.
-4. The status document lists known limits honestly.
+4. The user guide covers the new sections, and its examples run as tests.
+5. The status document lists known limits honestly.
