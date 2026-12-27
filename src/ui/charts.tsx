@@ -7,11 +7,11 @@ import { IconBtn } from './bits'
 
 /** Statistical charts, drawn as SVG. One axis each, one colour per meaning, and a tooltip for every mark. */
 export const fmt = (v: number, d = 5) => { if (!Number.isFinite(v)) return v === Infinity ? '∞' : v === -Infinity ? '−∞' : '–'; const r = Number(v.toPrecision(d)); return (r !== 0 && (Math.abs(r) < 1e-4 || Math.abs(r) >= 1e9) ? r.toExponential().replace('e+', 'e') : String(Object.is(r, -0) ? 0 : r)).replace(/-/g, '−') }
-interface G { X: (v: number) => number; Y: (v: number) => number; ux: (p: number) => number; w: number; h: number; x0: number; y0: number }
+export interface G { X: (v: number) => number; Y: (v: number) => number; ux: (p: number) => number; w: number; h: number; x0: number; y0: number }
 interface Tip { px: number; py?: number; lines: string[] }
-interface Props { title: string; x: [number, number]; y: [number, number]; xLabel?: string; yLabel?: string; height?: number; yTicks?: { v: number; t: string }[]; whole?: boolean; legend?: [string, string, ('line' | 'box' | 'dot')?][]; tip?: (g: G, px: number, py: number) => Tip | null; children: (g: G) => ReactNode }
+interface Props { title: string; x: [number, number]; y: [number, number]; xLabel?: string; yLabel?: string; height?: number; yTicks?: { v: number; t: string }[]; xTicks?: { v: number; t: string }[]; /** Lines across the chart at the given marks too. */ lines?: boolean; whole?: boolean; legend?: [string, string, ('line' | 'box' | 'dot')?][]; tip?: (g: G, px: number, py: number) => Tip | null; children: (g: G) => ReactNode }
 
-export function Chart({ title, x, y, xLabel, yLabel, height = 250, yTicks, whole, legend, tip, children }: Props) {
+export function Chart({ title, x, y, xLabel, yLabel, height = 250, yTicks, xTicks, lines, whole, legend, tip, children }: Props) {
   const box = useRef<HTMLDivElement>(null), svg = useRef<SVGSVGElement>(null), [w, setW] = useState(0), [at, setAt] = useState<[number, number] | null>(null)
   useEffect(() => { const o = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width))); o.observe(box.current!); return () => o.disconnect() }, [])
   const st = Math.max(step(y[0], y[1], Math.max(2, Math.round(height / 55))), whole ? 1 : 0), ticks = yTicks ?? Array.from({ length: Math.max(0, Math.floor(y[1] / st + 1e-9) - Math.ceil(y[0] / st - 1e-9) + 1) }, (_, i) => { const v = (Math.ceil(y[0] / st - 1e-9) + i) * st; return { v, t: fmt(Math.abs(v) < st * 1e-6 ? 0 : v) } })
@@ -24,8 +24,8 @@ export function Chart({ title, x, y, xLabel, yLabel, height = 250, yTicks, whole
     {!!legend?.length && <ul className="keys">{legend.map(([c, name, kind]) => <li key={name}><i className={kind ?? 'box'} style={{ '--c': c } as React.CSSProperties} />{name}</li>)}</ul>}
     <div ref={box} style={{ position: 'relative' }}>
       {w > 60 && <svg ref={svg} width={w} height={height} viewBox={`0 0 ${w} ${height}`} role="img" aria-label={title} onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); setAt([e.clientX - r.left, e.clientY - r.top]) }} onPointerLeave={() => setAt(null)}>
-        {ticks.map(q => <g key={q.v}>{!yTicks && <line x1={left} x2={right} y1={g.Y(q.v)} y2={g.Y(q.v)} stroke="var(--line)" />}<text x={left - 7} y={g.Y(q.v) + 4} textAnchor="end">{q.t}</text></g>)}
-        {xs.map(v => <g key={v}><line x1={g.X(v)} x2={g.X(v)} y1={bottom} y2={bottom + 4} stroke="var(--line2)" /><text x={g.X(v)} y={bottom + 17} textAnchor="middle">{fmt(v)}</text></g>)}
+        {ticks.map(q => <g key={q.v}>{(!yTicks || lines) && <line x1={left} x2={right} y1={g.Y(q.v)} y2={g.Y(q.v)} stroke="var(--line)" />}<text x={left - 7} y={g.Y(q.v) + 4} textAnchor="end">{q.t}</text></g>)}
+        {(xTicks ?? xs.map(v => ({ v, t: fmt(v) }))).map(({ v, t }) => <g key={v}><line x1={g.X(v)} x2={g.X(v)} y1={bottom} y2={bottom + 4} stroke="var(--line2)" /><text x={g.X(v)} y={bottom + 17} textAnchor="middle">{t}</text></g>)}
         <line x1={left} x2={right} y1={bottom} y2={bottom} stroke="var(--line2)" />
         {children(g)}
         {xLabel && <text x={(left + right) / 2} y={height - 6} textAnchor="middle">{xLabel}</text>}

@@ -13,6 +13,7 @@ What do you want to do? Select a line to jump to the steps.
 - [Fit a line or curve through my data](#fit-a-line-or-curve)
 - [Check if a difference is real](#choose-a-test)
 - [Find a probability](#probability)
+- [Solve something step by step with numbers, and see the error](#numerical-methods)
 - [Draw a triangle, a circle or another figure](#geometry)
 - [Write a program](#programs)
 - [Work out a loan or a savings plan](#loans-and-savings)
@@ -23,7 +24,7 @@ What do you want to do? Select a line to jump to the steps.
 
 ### The screen
 
-UltraMath opens on **Home**, which introduces the main parts. The side bar on the left (at the bottom on a phone) switches between them, and the Back button of the browser works too. Programs and Math Box are not in the side bar at first: open them from the **Features** menu, or [add them to the side bar](#menu-bar-and-side-bar).
+UltraMath opens on **Home**, which introduces the main parts. The side bar on the left (at the bottom on a phone) switches between them, and the Back button of the browser works too. Programs, Math Box and Numerical are not in the side bar at first: open them from the **Features** menu, or [add them to the side bar](#menu-bar-and-side-bar).
 
 | Workspace | Use it for | Keys |
 |---|---|---|
@@ -37,6 +38,7 @@ UltraMath opens on **Home**, which introduces the main parts. The side bar on th
 | Geometry | Figures with points that you can move | Alt+7 |
 | Programs | Your own programs, with loops and functions | Alt+8 |
 | Math Box | Dice, coins, number line, unit circle and clock | Alt+9 |
+| Numerical | Methods that work step by step, with their errors and convergence charts | Features menu |
 
 All of them share the same memory. A number, a function, a matrix or a column of data that you store in one works in the others.
 
@@ -337,12 +339,19 @@ The **Describe** page shows the results at once: mean, median, mode, spread, qua
 
 1. Open the **Fit** page. Under **Predict (y)**, choose what you want to predict.
 2. Under **From (x)**, choose what you predict it from. Choose several for multiple regression.
-3. Choose the shape: straight line, polynomial, exponential, power, logarithmic, inverse, logistic or sine.
+3. Choose the shape: straight line, polynomial, exponential, power, logarithmic, inverse, logistic, sine or your own formula.
 4. Read the equation and **R²**. An R² near 1 means that the curve is close to the points.
 5. Look at **Residuals**. A cloud without a pattern is good. A bend means that another shape fits better.
 6. Under **Predict**, type a value of x to get y.
 
 Choose **Logistic** for growth that slows down towards a limit, such as a population. Choose **Sine wave** for something that repeats, such as the temperature over a year. Below the graphs you then find the limit, or the height and length of a wave.
+
+To fit a formula of your own:
+
+1. Choose **Your own formula** as the shape.
+2. Type the formula with `x` and a letter for each number to find, such as `a*e^(-b*x) + c`. Every letter except x is found for you, and e stays Euler's number.
+3. Read the best values under **Coefficients**, with their standard errors. **Convergence of the fit** shows how the search went.
+4. If the curve misses the points, give **Start values** near what you expect, such as `a = 5, b = 0.1`.
 
 - Try: `line of best fit for score from hours`
 - Try: `logistic regression for score from hours`
@@ -524,6 +533,67 @@ The buttons under the answer appear when they fit it.
 ### Open it in its own window
 
 Select **New window** at the top of the page to keep the solvers beside your graph or calculator. Both windows share the same variables, graphs and data. Any workspace can have its own window: open the **View** menu there and select **Open this page in a new window**.
+
+## Numerical methods
+
+Most equations and integrals have no exact answer. A numerical method gets closer step by step. This page runs the method you choose, shows every step, and tells you how large the error is. Open it from the **Features** menu, under **Numerical**.
+
+### Run your first method
+
+1. Choose a topic from the list, such as **Roots of equations**.
+2. Choose a **Method**. A line beside it says how the method works and when to use it.
+3. Fill in the boxes, or select one of the **Examples**.
+4. Select the button, or press Enter.
+5. Change the method. The same question runs again at once, so you can compare.
+
+- Try: `newton's method for x^3 - 2x - 5 starting at 2`
+- Try: `simpson's rule for e^(-x^2) from 0 to 1 with n = 10`
+- Try: `euler's method for y' = x + y, y(0) = 1 to x = 2 with 10 steps`
+- Try: `gradient descent on x^2 + y^2 starting at 3, 4`
+- Try: `interpolate (1, 2), (2, 3), (4, 1) at 3`
+- Try: `open numerical methods`
+
+### Which numerical method?
+
+| You want to | Topic | Start with | Other methods |
+|---|---|---|---|
+| Find where a function is 0 | Roots of equations | Brent, when you know an interval where the sign changes | Bisection, false position, Newton-Raphson, secant, fixed point |
+| Read a value between known points | Interpolation | Shape-preserving cubic for data, natural cubic spline for a smooth curve | One polynomial, straight lines, not-a-knot spline |
+| Find a slope from values only | Derivative | Richardson extrapolation | Forward, backward and central difference, five-point formula |
+| Find the area under a curve | Integral | Adaptive (Gauss-Kronrod) | Trapezoid, midpoint and Simpson's rule, Romberg, Gauss-Legendre, double exponential, Monte Carlo |
+| Find the lowest or highest point | Minimum and maximum | BFGS, or Brent for one letter | Golden section, gradient descent, conjugate gradient, Newton, Nelder-Mead |
+| Follow a differential equation from a start | Differential equation | Runge-Kutta 4, or the adaptive method | Euler, midpoint, Heun, Adams-Bashforth-Moulton, backward Euler, trapezoid |
+| Follow heat or a wave, or find a steady state | Partial differential equation | The first method in the list | Explicit and implicit methods, Jacobi, Gauss-Seidel, over-relaxation |
+| Solve an equation with a value at both ends | Partial differential equation, with the problem **Boundary value problem** | Finite differences | Finite elements |
+
+### Read the error
+
+- **Error** means that the true value is known, and this is the distance to it.
+- **Estimated error** means that the true value is not known. The page compares two results, for example with n and 2n strips, and judges the error from the difference.
+- The percentage beside it is the relative error: the error divided by the size of the value.
+- A yellow note warns you when a result cannot be trusted, and says what to change.
+
+If you know the exact solution of a differential equation, type it under **More settings**. The page then shows the true error.
+
+### Read a convergence chart
+
+The chart shows the error after each step, or for each number of strips. The scale is logarithmic: each mark is ten times the one below it.
+
+- A straight line down means that every step removes the same share of the error, as in bisection.
+- A line that bends down ever faster means that the number of correct digits grows with every step, as in Newton-Raphson.
+- A line that levels off has reached the limit of about 16 digits. More steps do not help.
+- A line that goes up means that the method moves away from the answer. Try a smaller step, another start or another method.
+
+The second line is another method on the same question. Choose which one with **Compare with**, under **More settings**. **Order of convergence** says how fast the error falls: with order 2, half the step gives a quarter of the error.
+
+### Heat, waves and steady states
+
+1. Open **Partial differential equation** and choose a **Problem**.
+2. Fill in the start and the values at the ends.
+3. Choose the pieces along x and the time steps. More pieces give a smaller error and take longer.
+4. Move the slider under the chart to see the solution at another time, or select the play button.
+
+An explicit method explodes when the time steps are too long. The page then says how many steps are needed.
 
 ## Choose a test
 

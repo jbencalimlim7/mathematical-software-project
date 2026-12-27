@@ -1,36 +1,24 @@
 import { MathError } from './errors'
+import { linear } from './numerical/types'
 
 /**
  * Curves whose best fit has no formula. Both start from a grid, where the linear part is solved exactly,
  * and then improve the best few starts with the Levenberg-Marquardt method.
  */
 const sum = (v: number[]) => v.reduce((a, b) => a + b, 0)
-/** Solves a small linear system by elimination with pivoting, or gives null. */
-function linear(A: number[][], b: number[]): number[] | null {
-  const n = b.length, m = A.map((r, i) => [...r, b[i]])
-  for (let c = 0; c < n; c++) {
-    let p = c
-    for (let i = c + 1; i < n; i++) if (Math.abs(m[i][c]) > Math.abs(m[p][c])) p = i
-    if (!(Math.abs(m[p][c]) > 1e-300)) return null
-    ;[m[c], m[p]] = [m[p], m[c]]
-    for (let i = c + 1; i < n; i++) { const k = m[i][c] / m[c][c]; for (let j = c; j <= n; j++) m[i][j] -= k * m[c][j] }
-  }
-  const x = Array<number>(n).fill(0)
-  for (let i = n - 1; i >= 0; i--) { let s = m[i][n]; for (let j = i + 1; j < n; j++) s -= m[i][j] * x[j]; x[i] = s / m[i][i] }
-  return x.every(Number.isFinite) ? x : null
-}
 /** The value of the curve at x, and its derivative by each parameter. */
-type Curve = (x: number, p: number[]) => [number, number[]]
-function improve(f: Curve, p: number[], x: number[], y: number[]): { p: number[]; sse: number } {
+export type Curve = (x: number, p: number[]) => [number, number[]]
+export function improve(f: Curve, p: number[], x: number[], y: number[], seen?: (sse: number) => void, turns = 300): { p: number[]; sse: number } {
   const cost = (q: number[]) => { let s = 0; for (let i = 0; i < x.length; i++) s += (y[i] - f(x[i], q)[0]) ** 2; return Number.isFinite(s) ? s : Infinity }, k = p.length
   let sse = cost(p), damp = 1e-3
-  for (let turn = 0; turn < 300; turn++) {
+  seen?.(sse)
+  for (let turn = 0; turn < turns; turn++) {
     const H = Array.from({ length: k }, () => Array<number>(k).fill(0)), g = Array<number>(k).fill(0)
     x.forEach((t, i) => { const [v, d] = f(t, p); for (let a = 0; a < k; a++) { g[a] += d[a] * (y[i] - v); for (let b = 0; b < k; b++) H[a][b] += d[a] * d[b] } })
     let moved = false
     while (damp < 1e14) {
       const s = linear(H.map((r, i) => r.map((v, j) => (i === j ? v * (1 + damp) + 1e-300 : v))), g), q = s && p.map((v, i) => v + s[i]), c = q ? cost(q) : Infinity
-      if (q && c < sse) { const small = s!.every((v, i) => Math.abs(v) <= 1e-13 * (Math.abs(p[i]) + 1e-13)); p = q; sse = c; damp = Math.max(damp / 8, 1e-15); moved = !small; break }
+      if (q && c < sse) { const small = s!.every((v, i) => Math.abs(v) <= 1e-13 * (Math.abs(p[i]) + 1e-13)); p = q; sse = c; damp = Math.max(damp / 8, 1e-15); moved = !small; seen?.(sse); break }
       damp *= 6
     }
     if (!moved) break

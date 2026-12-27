@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { ask, copy, openSolver, runMatrixOp } from '../state/actions'
+import { ask, copy, openNumerical, openSolver, runMatrixOp } from '../state/actions'
 import { cancelAll } from '../state/client'
 import { type Workspace, useStore } from '../state/store'
 import { DISTS } from '../engine/distributions'
 import { BOXES, PAGES, SPACES, spaceOf, TESTS } from '../state/pages'
 import { SOLVERS } from '../state/cas'
+import { TOPICS } from '../engine/numerical/topics'
 import { OPS } from '../engine/linalg/index'
 import { Icon, IconBtn } from './bits'
 import { MenuBar } from './Menu'
@@ -20,6 +21,7 @@ const Cas = lazy(() => import('./Cas').then(m => ({ default: m.Cas })))
 const Geometry = lazy(() => import('./Geometry').then(m => ({ default: m.Geometry })))
 const Programs = lazy(() => import('./Programs').then(m => ({ default: m.Programs })))
 const MathBox = lazy(() => import('./MathBox').then(m => ({ default: m.MathBox })))
+const Numerical = lazy(() => import('./Numerical').then(m => ({ default: m.Numerical })))
 const Matrix = lazy(() => import('./Matrix').then(m => ({ default: m.Matrix })))
 
 const EXAMPLES: Record<Workspace, string> = {
@@ -33,6 +35,7 @@ const EXAMPLES: Record<Workspace, string> = {
   geometry: 'Ask in words, or build a figure below with the tools or typed commands',
   programs: 'Ask in words, or write a program below',
   mathbox: 'Ask in words: roll 2 dice 100 times, flip a coin 50 times',
+  numerical: "Ask in words: newton's method for x^3 - 2x - 5 starting at 2, simpson's rule for e^(-x^2) from 0 to 1",
   matrix: 'Ask in words: determinant of A, solve A X = B, eigenvalues of A',
 }
 export function App() {
@@ -60,7 +63,7 @@ export function App() {
       <div className="backdrop" aria-hidden><i /><i /></div>
       <nav className="rail" aria-label="Workspaces">
         <svg className="brand" viewBox="0 0 40 40" aria-hidden><rect width="40" height="40" rx="11" fill="var(--raised)" /><path d="M7 27C14 27 14 11 20 11s6 16 13 16" fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" /><circle cx="20" cy="11" r="3" fill="var(--accent2)" /></svg>
-        {SPACES.filter(p => s.rail.includes(p.id)).map(({ id, name, title, key }) => <a key={id} href={`#${id}`} aria-current={s.workspace === id ? 'page' : undefined} title={`${title} (Alt+${key})`}><Icon n={id} size={22} />{name}</a>)}
+        {SPACES.filter(p => s.rail.includes(p.id)).map(({ id, name, title, key }) => <a key={id} href={`#${id}`} aria-current={s.workspace === id ? 'page' : undefined} title={key === undefined ? title : `${title} (Alt+${key})`}><Icon n={id} size={22} />{name}</a>)}
       </nav>
       <header className="top">
         <h1 className="name">UltraMath <small>by JB Calimlim</small></h1>
@@ -73,7 +76,7 @@ export function App() {
         <IconBtn n="redo" label="Redo" onClick={s.redo} disabled={!s.future.length} />
         <button className="btn" title="Angle unit. Click to change." onClick={() => s.setting({ angle: s.settings.angle === 'deg' ? 'rad' : s.settings.angle === 'rad' ? 'grad' : 'deg' })}><span className="sr">Angle unit: </span>{s.settings.angle.toUpperCase()}</button>
       </header>
-      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'features' ? <Features /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : <Matrix />}</Suspense></main>
+      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'features' ? <Features /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : s.workspace === 'numerical' ? <Numerical /> : <Matrix />}</Suspense></main>
       {s.palette && <Palette />}
       {s.guide !== null && <Suspense><Guide /></Suspense>}
       <div role="status" aria-live="polite">{s.toast && <div key={s.toast.key} className={`toast${s.toast.bad ? ' bad' : ''}`}>{s.toast.text}</div>}</div>
@@ -98,6 +101,7 @@ function Palette() {
     return [
       ...SPACES.map(s => ({ name: `Open ${s.title}`, key: s.key === undefined ? undefined : `Alt ${s.key}`, run: go({ workspace: s.id }) })),
       ...SOLVERS.map(q => ({ name: `Solver: ${q.name}`, hint: q.hint, run: () => openSolver(q.id) })),
+      ...TOPICS.map(t => ({ name: `Numerical: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
       ...TOOLS.map(t => ({ name: `Tool: ${t.name}`, hint: t.hint, run: go({ workspace: 'calculator', tool: t.id }) })),
       { name: 'Open the guide', hint: 'How to use the app', key: '?', run: go({ guide: '' }) }, { name: 'Graph keyboard on or off', run: () => S().set({ workspace: S().workspace === 'graph3d' ? 'graph3d' : 'graph', keyboard: !S().keyboard }) },
       { name: 'Ask in words', key: '/', run: () => setTimeout(() => document.getElementById('ask')?.focus()) },

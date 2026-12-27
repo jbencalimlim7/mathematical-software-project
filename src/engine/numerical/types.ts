@@ -1,0 +1,76 @@
+/** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde'
+export interface NumQuery { topic: TopicId; fields: Record<string, string> }
+/** `main` is the chosen method, `other` the one it is compared with, and `true` a reference. */
+export interface Series { name: string; points: [number, number][]; look: 'main' | 'other' | 'true' | 'third'; dots?: boolean; line?: boolean }
+export interface Plot { title: string; xLabel: string; yLabel?: string; logX?: boolean; logY?: boolean; whole?: boolean; /** Shade between the first line and zero. */ area?: boolean; series: Series[]; note?: string }
+/** A cell is text, or a number with the digits that make sense for its column. */
+export interface Table { title: string; head: string[]; digits: number[]; rows: (string | number)[][]; note?: string; /** The row of the chosen method. */ chosen?: number }
+/** Values of a function of two letters on a grid, `z[j][i]` at `x[i]`, `y[j]`, with the path of a search. */
+export interface Field { title: string; x: number[]; y: number[]; z: number[][]; path?: [number, number][]; names: [string, string]; note?: string }
+/** A solution that changes with time, one list of values for each time. */
+export interface Film { title: string; x: number[]; t: number[]; u: number[][]; xLabel: string; note?: string }
+export interface Fact { name: string; value: string | number; digits?: number; tip?: string; /** LaTeX to show in place of the value. */ tex?: string }
+export interface NumAnswer {
+  /** The question as it was read. */
+  asked: string
+  /** The result, as LaTeX around the numbers. */
+  answer: string
+  /** The result as calculator text, or an empty text. */
+  store: string
+  ok: boolean
+  /** What happened, in a sentence. */
+  say: string
+  /** How far off the result is. `known` compares with an exact value, and `estimated` does not. */
+  error: { value: number; relative: number | null; kind: 'known' | 'estimated' } | null
+  facts: Fact[]; notes: string[]; warnings: string[]
+  plots: Plot[]; tables: Table[]; field?: Field; film?: Film
+  /** Expressions for the 2D graph. */
+  graph: string[]
+}
+
+export const EPS = 2 ** -52
+export const finite = (...v: number[]) => v.every(Number.isFinite)
+/** The order of convergence p in e(k+1) = C e(k)^p, from the last errors that are above rounding. */
+export function orderOf(e: number[], floor = 1e-14): number | null {
+  const ok: number[] = []
+  for (const v of e) { if (!(v > floor)) break; ok.push(v) }
+  if (ok.length < 3) return null
+  const [a, b, c] = ok.slice(-3), p = Math.log(c / b) / Math.log(b / a)
+  return a > b && b > c && Number.isFinite(p) && p > 0.2 && p < 6 ? p : null
+}
+/** The power p in error = C h^p, by a straight line through the logarithms where the error still falls. */
+export function powerOf(h: number[], e: number[], floor = 1e-13): number | null {
+  const all = h.map((v, i) => [v, e[i]]).filter(([, v]) => v > floor && Number.isFinite(v)), good: number[][] = []
+  for (const q of all) { if (good.length && q[1] >= good[good.length - 1][1]) { if (good.length > 2) break; good.length = 0 } good.push(q) }
+  const p = good.slice(-4)
+  if (p.length < 2) return null
+  const X = p.map(q => Math.log(q[0])), Y = p.map(q => Math.log(q[1])), mx = X.reduce((a, b) => a + b, 0) / X.length, my = Y.reduce((a, b) => a + b, 0) / Y.length
+  const r = X.reduce((s, x, i) => s + (x - mx) * (Y[i] - my), 0) / X.reduce((s, x) => s + (x - mx) ** 2, 0)
+  return Number.isFinite(r) ? r : null
+}
+/** Solves a small linear system by elimination with pivoting. Null when it is singular. */
+export function linear(A: number[][], b: number[]): number[] | null {
+  const n = b.length, m = A.map((r, i) => [...r, b[i]])
+  for (let c = 0; c < n; c++) {
+    let p = c
+    for (let i = c + 1; i < n; i++) if (Math.abs(m[i][c]) > Math.abs(m[p][c])) p = i
+    if (!(Math.abs(m[p][c]) > 1e-300)) return null
+    ;[m[c], m[p]] = [m[p], m[c]]
+    for (let i = c + 1; i < n; i++) { const k = m[i][c] / m[c][c]; if (k) for (let j = c; j <= n; j++) m[i][j] -= k * m[c][j] }
+  }
+  const x = Array<number>(n).fill(0)
+  for (let i = n - 1; i >= 0; i--) { let s = m[i][n]; for (let j = i + 1; j < n; j++) s -= m[i][j] * x[j]; x[i] = s / m[i][i] }
+  return x.every(Number.isFinite) ? x : null
+}
+/** Solves a system with three diagonals: a below, b on and c above the main one. Rows are not exchanged. */
+export function tridiagonal(a: number[], b: number[], c: number[], d: number[]): number[] {
+  const n = b.length, p = Array<number>(n), q = Array<number>(n), x = Array<number>(n)
+  p[0] = c[0] / b[0]; q[0] = d[0] / b[0]
+  for (let i = 1; i < n; i++) { const m = b[i] - a[i] * p[i - 1]; p[i] = c[i] / m; q[i] = (d[i] - a[i] * q[i - 1]) / m }
+  x[n - 1] = q[n - 1]
+  for (let i = n - 2; i >= 0; i--) x[i] = q[i] - p[i] * x[i + 1]
+  return x
+}
+/** Chance numbers that are the same every time. */
+export function random(seed: number) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }

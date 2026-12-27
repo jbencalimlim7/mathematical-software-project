@@ -26,7 +26,7 @@ export function MenuBar() {
   const menus: Menu[] = [
     { name: 'Features', items: [
       { name: 'All features', icon: 'features', on: s.workspace === 'features' || undefined, run: () => s.set({ workspace: 'features' }) }, null,
-      ...SPACES.filter(p => p.id !== 'features').map(p => ({ name: p.title, icon: p.id, key: `Alt ${p.key}`, on: p.id === s.workspace || undefined, run: () => s.set({ workspace: p.id }) })),
+      ...SPACES.filter(p => p.id !== 'features').map(p => ({ name: p.title, icon: p.id, key: p.key === undefined ? undefined : `Alt ${p.key}`, on: p.id === s.workspace || undefined, run: () => s.set({ workspace: p.id }) })),
     ] },
     { name: 'Edit', items: [
       { name: 'Undo', key: 'Ctrl Z', off: !s.past.length, run: s.undo }, { name: 'Redo', key: 'Ctrl Y', off: !s.future.length, run: s.redo }, null,

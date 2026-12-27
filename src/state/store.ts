@@ -6,12 +6,13 @@ import { DEFAULT_SETTINGS, type Result, type Scope, type Settings } from '../eng
 import type { OpResult } from '../engine/linalg/index'
 import type { Answer } from '../nl/run'
 import type { CasAnswer, SolverId } from '../engine/cas'
+import type { NumAnswer, TopicId } from '../engine/numerical/types'
 import type { Obj } from '../engine/geometry'
 import { type Column, lists, SAMPLES } from './data'
 import { migrate } from './migrate'
 import { RAIL } from './pages'
 
-export type Workspace = 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'features'
+export type Workspace = 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'features'
 export interface Entry {
   id: number
   /** What was typed: LaTeX from the textbook editor, or text. */
@@ -48,7 +49,9 @@ export interface State extends Data {
   busy: string | null; toast: { text: string; bad?: boolean; key: number } | null; palette: boolean; /** The guide is open at the section whose title starts with this text. */ guide: string | null; keyboard: boolean; tool: string; side: number
   /** The last question to the Computer Algebra System. `asked` is what was filled in then. */
   cas: { id: SolverId; asked: string; answer?: CasAnswer; error?: string; busy?: boolean } | null
-  /** What is filled in on the pages of the Statistics section and of the Computer Algebra System. */
+  /** The last question of the Numerical page. */
+  numerical: { topic: TopicId; asked: string; answer?: NumAnswer; error?: string; busy?: boolean } | null
+  /** What is filled in on the pages with forms, such as Statistics and the Computer Algebra System. */
   form: Record<string, string>
   set: (p: Partial<State>) => void
   /** Changes shared mathematical objects, and remembers the previous state for undo. Quick edits with the same tag, such as typing in one cell, are one step. */
@@ -75,7 +78,7 @@ export const useStore = create<State>()(persist((set, get) => ({
   figure: [], programs: [], vars: {}, fns: {}, mats: { A: [['2', '1'], ['1', '3']], B: [['1'], ['2']] }, items: [], items3: [], sliders: {}, data: SAMPLES[0].columns,
   ans: '0', preAns: '0', history: [], nextId: 1, decimalFirst: false,
   opts: { ...DEFAULT_GRAPH }, view: [-10, 10, -7, 7], selected: null, selected3: null, shade: null,
-  matrix: 'A', matrixB: 'B', op: null, cas: null, past: [], future: [],
+  matrix: 'A', matrixB: 'B', op: null, cas: null, numerical: null, past: [], future: [],
   busy: null, toast: null, palette: false, guide: null, keyboard: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches, tool: 'variables', side: 380, form: {},
   set: p => set(p),
   edit: (f, tag) => set(s => { const d = pick(s), same = !!tag && tag === last.tag && Date.now() - last.at < 1500; last = { tag, at: Date.now() }; if (same) return f(d); return { ...f(d), past: [...s.past.slice(-60), d], future: [] } }),

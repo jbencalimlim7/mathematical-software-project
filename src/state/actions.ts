@@ -4,6 +4,9 @@ import type { Intent, NlContext } from '../nl/interpret'
 import type { Answer } from '../nl/run'
 import type { SolverId } from '../engine/cas'
 import { type CasFields, casOf, fieldsIn, formOf } from './cas'
+import { numericalFields, numericalForm } from './numerical'
+import type { Fields } from '../engine/numerical/topics'
+import type { TopicId } from '../engine/numerical/types'
 import { rateFor } from './rates'
 
 const S = () => useStore.getState()
@@ -63,6 +66,7 @@ function apply(a: Answer, words?: string) {
     case 'setting': if (i.key === 'theme') s.set({ theme: i.value as State['theme'] }); else if (i.key === 'angle') s.setting({ angle: i.value as 'deg' }); else s.setting({ digits: Math.max(1, Math.min(200, +i.value)) }); s.say(i.say); return
     case 'open': { const { tool, ...set } = i.set ?? {}; s.fill(set); s.set({ workspace: i.workspace, ...(tool && { tool }) }); return }
     case 'solver': openSolver(i.id, i.fields); s.say(i.say); return
+    case 'numerical': if (i.run) openNumerical(i.topic, i.fields); else { s.fill({ num: i.topic, ...Object.fromEntries(Object.entries(i.fields).map(([k, v]) => [`num.${i.topic}.${k}`, v])) }); s.set({ workspace: 'numerical' }) } s.say(i.say); return
     case 'stats': s.fill(i.set); s.set({ workspace: 'stats' }); s.say(i.say); return
     case 'unsupported': s.say(i.phase, true); return
     default:
@@ -84,6 +88,20 @@ export function openSolver(id: SolverId, fields?: CasFields) {
   S().fill({ cas: id, ...(fields && formOf(id, fields, scopeOf())) })
   S().set({ workspace: 'cas' })
   if (fields) void solve(id)
+}
+/** Runs a topic of the Numerical page on what is filled in. */
+export async function runNumerical(topic: TopicId) {
+  const fields = numericalFields(S().form, topic), asked = JSON.stringify(fields), mine = () => S().numerical?.topic === topic && S().numerical?.asked === asked
+  S().set({ numerical: { topic, asked, busy: true } })
+  let error: string | undefined
+  const answer = await guard('Calculating', () => compute({ t: 'numerical', q: { topic, fields }, scope: scopeOf() }, 'main', 30000), m => { error = m })
+  if (mine()) S().set({ numerical: answer || error ? { topic, asked, answer, error } : null })
+}
+/** Opens a topic of the Numerical page, and fills it in and runs it when fields (calculator text) are given. */
+export function openNumerical(topic: TopicId, fields?: Fields) {
+  S().fill(fields ? numericalForm(topic, fields, scopeOf()) : { num: topic })
+  S().set({ workspace: 'numerical' })
+  if (fields) void runNumerical(topic)
 }
 export async function runMatrixOp(id: string, k?: string) {
   const s = S(), A = s.matrix, B = s.matrixB

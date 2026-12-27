@@ -76,6 +76,16 @@ The fields of the Statistics pages live in the store as one record of text (`for
 - [infsum.ts](../src/engine/infsum.ts) tests for convergence, then looks for an exact value. That value is used only when adding the terms with numbers agrees.
 - [regions.ts](../src/engine/regions.ts) integrates from the inside out and measures the whole region again with numbers. [vector.ts](../src/engine/vector.ts) turns line and surface integrals into such integrals.
 
+## Numerical methods
+
+[engine/numerical/](../src/engine/numerical) holds the methods and the page's questions apart from each other.
+
+- `roots.ts`, `interpolate.ts`, `quadrature.ts`, `optimise.ts`, `steppers.ts` and `pde.ts` are the methods. They take plain functions and numbers, record every step, and know nothing of expressions.
+- `topics.ts` lists the topics with their boxes, methods and examples. The page, the menus and the command search are built from it.
+- `curves.ts`, `peaks.ts`, `paths.ts` and `grids.ts` read a question through the shared parser, run the chosen method and a second one, measure or estimate the error, and return a `NumAnswer`: plain data with facts, warnings, plots and tables. [Numerical.tsx](../src/ui/Numerical.tsx) draws it without any mathematics of its own.
+- The "true" value comes from the exact engine or from a sharper method where one exists. Otherwise the error is marked as estimated.
+- [nlfit.ts](../src/engine/nlfit.ts) fits a formula with letters. Slopes come from the symbolic derivative. Letters that only multiply something are solved for directly, and the rest are searched from many starting points with the Levenberg-Marquardt code of curvefit.ts. It runs in the worker.
+
 ## Geometry, programs and the Math Box
 
 - [geometry.ts](../src/engine/geometry.ts): a figure is a list of objects, and each one names the earlier objects that it is built from. `shapes()` works all of them out in one pass, so moving a point is only a change to its coordinates. `Builder` adds objects, for the tools and for typed lines alike; the ready-made figures are typed lines.

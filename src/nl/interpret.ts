@@ -12,6 +12,8 @@ import { calcName } from '../state/data'
 import { statistics } from './statistics'
 import { ORDINAL, wordsToMath } from './words'
 import { labs } from './labs'
+import { numerical } from './numerical'
+import type { TopicId } from '../engine/numerical/types'
 
 /**
  * What a sentence asks for. An Intent never carries a computed value, only the
@@ -29,9 +31,11 @@ export type Intent =
   | { op: 'currency'; value: string; from: string; to: string; rate?: Exchange; say: string }
   | { op: 'base'; expr: string; base: number; say: string }
   | { op: 'setting'; key: 'angle' | 'theme' | 'digits'; value: string; say: string }
-  | { op: 'open'; workspace: 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'features'; set?: Record<string, string>; say: string }
+  | { op: 'open'; workspace: 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'features'; set?: Record<string, string>; say: string }
   /** Opens a solver of the Computer Algebra System, for a question that has no form in the calculator. */
   | { op: 'solver'; id: SolverId; fields: { f: string; g?: string; v?: string; a?: string; b?: string; n?: string; c?: string }; say: string }
+  /** Fills in a topic of the Numerical page, and runs it when the question is complete. */
+  | { op: 'numerical'; topic: TopicId; fields: Record<string, string>; run: boolean; say: string }
   /** Fills in a page of the Statistics section and opens it. */
   | { op: 'stats'; set: Record<string, string>; say: string }
   | { op: 'unsupported'; phase: string; say: string }
@@ -77,6 +81,8 @@ export function interpret(input: string, ctx: NlContext): Intent {
     parse(w, n)
     return w
   }
+  const method = numerical(s, read)
+  if (method) return method
   const ode = odeIntent(s)
   if (ode) return ode
   // Plain mathematics needs no interpretation.

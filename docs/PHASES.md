@@ -9,7 +9,7 @@ The long-term goal is one mathematical environment in which every tool shares th
 | **1. Base** | Shared engine, scientific calculator, 2D graphs, matrix workbench, questions in words | Done |
 | **2. 3D graphing, statistics and probability** | A 3D Graph section and a Statistics section | Done |
 | **3. Algebra, calculus, geometry and programs** | Interactive geometry, programs and a Math Box, and a Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, vector calculus, differential equations | Done |
-| **4. Numerical methods** | Root finders, interpolation, quadrature, ODE and PDE solvers, optimisation | Planned |
+| **4. Numerical methods** | Root finders, interpolation, differentiation, quadrature, optimisation, ODE and PDE solvers, nonlinear least squares | Done |
 | **5. Engineering, transforms and specialised mathematics** | Units in the engine, transforms, control, number theory, graph theory | Planned |
 | **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
 | **7. Workspace and export** | Sessions, panels, notebooks, reports, desktop packaging | Planned |
@@ -35,8 +35,12 @@ Shared expression engine, scientific calculator, graphing calculator, matrix wor
 - **Home**, a page that presents the features. The base calculator is now called **UltraCalc**.
 - **Menu bar and All features page**, with a side bar that people can change.
 
-### Phase 4: Numerical methods
-Root finders, interpolation, quadrature, ODE and PDE solvers and optimisation, each with convergence charts and error estimates. Nonlinear least squares joins the Fit page.
+### Phase 4: Numerical methods (done)
+- **Numerical**, a page with seven topics and 49 methods: roots, interpolation, derivatives, integrals, minimum and maximum, ordinary differential equations, and partial differential equations with boundary value problems (finite differences and finite elements).
+- Results come with a known or estimated error, a convergence chart, a table of the steps, and a second method on the same question. Interpolation through points of your own has no convergence chart, because no more points are known. Warnings cover instability, stiffness, rounding, saddles, multiple roots and the Runge phenomenon.
+- Step limits, tolerances and grids can be set.
+- **Nonlinear least squares** with any formula on the Fit page of Statistics.
+- The page opens from the Features menu. It is not in the side bar at first, so that the side bar stays short.
 
 ### Phase 5: Engineering, transforms and specialised mathematics
 Quantities with units as engine values, so that dimension checks happen inside the engine. Circuits, beams, stoichiometry, control systems, Fourier, Laplace and Z transforms, number theory, graph theory.

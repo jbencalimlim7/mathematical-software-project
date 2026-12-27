@@ -6,6 +6,7 @@ export const SPACES: { id: Workspace; name: string; title: string; key?: number;
   { id: 'graph3d', name: '3D Graph', title: '3D Graph', key: 3, guide: '3D Graph', about: 'Surfaces and curves in space.' }, { id: 'matrix', name: 'Matrix', title: 'Matrix', key: 4, guide: 'Matrix', about: 'A workbench for matrices and linear systems.' }, { id: 'stats', name: 'Statistics', title: 'Statistics', key: 5, guide: 'Statistics', about: 'Data, tests and probability.' },
   { id: 'cas', name: 'CAS', title: 'Computer Algebra System', key: 6, guide: 'Computer Algebra System', about: 'Solvers for equations, algebra, calculus and differential equations, with the working.' },
   { id: 'geometry', name: 'Geometry', title: 'Geometry', key: 7, guide: 'Geometry', about: 'Figures that stay true while you move them.' }, { id: 'programs', name: 'Programs', title: 'Programs', key: 8, guide: 'Programs', about: 'Write your own calculations in the style of Python.' }, { id: 'mathbox', name: 'Math Box', title: 'Math Box', key: 9, guide: 'Math Box', about: 'Experiments with chance, number lines, circles and sequences.' },
+  { id: 'numerical', name: 'Numerical', title: 'Numerical Methods', guide: 'Numerical methods', about: 'Methods that work step by step, with their errors and convergence charts.' },
   { id: 'features', name: 'Features', title: 'All features', guide: 'Menu bar and side bar', about: 'Everything in the app, and what the side bar shows.' },
 ]
 export const spaceOf = (id: Workspace) => SPACES.find(s => s.id === id)!
