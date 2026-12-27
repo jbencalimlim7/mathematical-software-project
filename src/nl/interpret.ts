@@ -27,7 +27,7 @@ export type Intent =
   | { op: 'currency'; value: string; from: string; to: string; rate?: Exchange; say: string }
   | { op: 'base'; expr: string; base: number; say: string }
   | { op: 'setting'; key: 'angle' | 'theme' | 'digits'; value: string; say: string }
-  | { op: 'open'; workspace: 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats'; set?: Record<string, string>; say: string }
+  | { op: 'open'; workspace: 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats'; set?: Record<string, string>; say: string }
   /** Fills in a page of the Statistics section and opens it. */
   | { op: 'stats'; set: Record<string, string>; say: string }
   | { op: 'unsupported'; phase: string; say: string }
@@ -87,8 +87,9 @@ export function interpret(input: string, ctx: NlContext): Intent {
   if ((m = /\b(?:use|switch to|set|change to|in)\b.*\b(degrees?|radians?|gradians?|grads?)(?:\s+mode)?$/.exec(low)) && !/\d/.test(low)) { const v = m[1].startsWith('d') ? 'deg' : m[1].startsWith('r') ? 'rad' : 'grad'; return { op: 'setting', key: 'angle', value: v, say: `Angle mode: ${v.toUpperCase()}` } }
   if ((m = /\b(dark|light)\s+(?:mode|theme)\b/.exec(low))) return { op: 'setting', key: 'theme', value: m[1], say: `${m[1][0].toUpperCase()}${m[1].slice(1)} theme` }
   if ((m = /\b(\d+)\s+(?:significant\s+)?(?:digits|figures)$/.exec(low)) && /^(?:use|set|show|with)\b/.test(low)) return { op: 'setting', key: 'digits', value: m[1], say: `Show ${m[1]} significant digits` }
-  if ((m = /^(?:open|go to|switch to|show)\s+(?:the\s+)?(calculator|(?:3d|three[\s-]dimensional)\s+graph(?:ing|s)?|(?:2d\s+)?graph(?:ing|s)?|matri(?:x|ces)|statistics|stats|data(?:\s+table)?|regression|distributions?|probability|tests)(?:\s+(?:workspace|workbench|calculator|section|page))?$/.exec(low))) {
-    const page = { r: 'fit', t: 'tests', p: 'prob' }[m[1][0]] ?? (m[1].startsWith('dist') ? 'dist' : undefined), w = m[1][0] === 'c' ? 'calculator' : /^(?:3d|three)/.test(m[1]) ? 'graph3d' : /graph/.test(m[1]) ? 'graph' : m[1][0] === 'm' ? 'matrix' : 'stats'
+  if ((m = /^(?:open|go(?: to)?|switch to|show)\s+(?:the\s+)?(home|start|cas|computer algebra|algebra|solvers?)(?:\s+(?:page|system|section|workspace))*$/.exec(low))) return { op: 'open', workspace: /^(?:home|start)/.test(m[1]) ? 'home' : 'cas', say: `Open ${m[1]}` }
+  if ((m = /^(?:open|go to|switch to|show)\s+(?:the\s+)?((?:ultra)?calc(?:ulator)?|(?:3d|three[\s-]dimensional)\s+graph(?:ing|s)?|(?:2d\s+)?graph(?:ing|s)?|matri(?:x|ces)|statistics|stats|data(?:\s+table)?|regression|distributions?|probability|tests)(?:\s+(?:workspace|workbench|calculator|section|page))?$/.exec(low))) {
+    const page = { r: 'fit', t: 'tests', p: 'prob' }[m[1][0]] ?? (m[1].startsWith('dist') ? 'dist' : undefined), w = /^(?:ultra)?calc/.test(m[1]) ? 'calculator' : /^(?:3d|three)/.test(m[1]) ? 'graph3d' : /graph/.test(m[1]) ? 'graph' : m[1][0] === 'm' ? 'matrix' : 'stats'
     return { op: 'open', workspace: w, set: w === 'stats' && !m[1].startsWith('three') ? { tab: page ?? 'describe' } : undefined, say: `Open ${m[1]}` }
   }
   const st = statistics(s, ctx.columns ?? [])

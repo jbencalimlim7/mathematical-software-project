@@ -4,7 +4,8 @@
 
 What do you want to do? Select a line to jump to the steps.
 
-- [Calculate something, or solve an equation](#calculate)
+- [Calculate something](#ultracalc)
+- [Solve an equation, factor, differentiate or integrate, with the working](#computer-algebra-system)
 - [Draw a curve in 2D](#2d-graph)
 - [Draw a surface or a curve in space](#3d-graph)
 - [Work with a matrix](#matrix)
@@ -17,15 +18,17 @@ What do you want to do? Select a line to jump to the steps.
 
 ### The screen
 
-UltraMath has five workspaces. Switch with the buttons on the left (at the bottom on a phone).
+UltraMath opens on **Home**, which shows every feature. Select one to open it. The buttons on the left (at the bottom on a phone) switch between the parts at any time, and the Back button of the browser works too.
 
 | Workspace | Use it for | Keys |
 |---|---|---|
-| Calculate | Numbers, algebra, calculus and small tools | Alt+1 |
+| Home | An overview, and a quick way into every feature | Alt+0 |
+| UltraCalc | Everyday and scientific calculation, and small tools | Alt+1 |
 | Graph | Curves and regions in the plane | Alt+2 |
 | 3D Graph | Surfaces and curves in space | Alt+3 |
 | Matrix | Matrices and systems of equations | Alt+4 |
 | Statistics | Data, charts, tests and probability | Alt+5 |
+| CAS (Computer Algebra System) | Solvers for equations, algebra and calculus, with the working | Alt+6 |
 
 All of them share the same memory. A number, a function, a matrix or a column of data that you store in one works in the others.
 
@@ -35,7 +38,7 @@ All of them share the same memory. A number, a function, a matrix or a column of
 - **Question mark**: opens this guide at the part for the screen that you are on.
 - **Commands**, or Ctrl+K: search every tool and operation by name.
 - **Undo and redo** cover variables, graphs, matrices and data.
-- **Light / Dark** changes the theme.
+- **Light / Dark** changes the theme. On a phone it is in Settings.
 
 Your work is saved in this browser, so it is still there next time.
 
@@ -58,9 +61,9 @@ Write what you want. The app shows how it understood you above each answer. If i
 - Try: `histogram of score`
 - Try: `P(X < 70) if normal with mean 65 and sd 8`
 
-## Calculate
+## UltraCalc
 
-Use the on-screen keys, your own keyboard, or both. Mathematics appears as in a textbook while you type.
+UltraCalc is the main calculator. Use the on-screen keys, your own keyboard, or both. Mathematics appears as in a textbook while you type.
 
 - **2nd** changes the function keys to their second meaning, for example sin to its inverse.
 - **3rd** gives a third set: ln, log₂, cube root, sec, csc, cot, gcd, lcm, factor, second derivative, min, max, round, solve, i and more. After you press one of these keys, the main keys come back.
@@ -75,7 +78,7 @@ Use the on-screen keys, your own keyboard, or both. Mathematics appears as in a 
 `<` and `>` are on the main keys, beside `=`. Press **2nd** first to get `≤` and `≥`.
 
 - An inequality with numbers is checked: `2 < 3` gives true.
-- To solve an inequality, ask in words, or use the Equation tool.
+- To solve an inequality, ask in words, or open **Inequality** in the [Computer Algebra System](#computer-algebra-system).
 - Try: `solve x^2 - 4 > 0`
 
 ### Store a number or a function
@@ -97,7 +100,7 @@ Use the on-screen keys, your own keyboard, or both. Mathematics appears as in a 
 **Use a saved matrix (any size)**
 
 - In the Matrix workspace, fill in A or make a new matrix.
-- Back in Calculate, type `det(A)` or `A^T`. Or press **3rd** and **det**, then select A in the Variables tool. For the transpose, select A first, then press **3rd** and **Aᵀ**.
+- Back in UltraCalc, type `det(A)` or `A^T`. Or press **3rd** and **det**, then select A in the Variables tool. For the transpose, select A first, then press **3rd** and **Aᵀ**.
 - The app starts with an example A, so `det(A)` gives 5 until you change it.
 - Try: `transpose of A`
 
@@ -290,6 +293,57 @@ In the calculator, a column is a list with the name of the column: `mean(hours)`
 
 - Try: `mean of hours`
 
+## Computer Algebra System
+
+This page holds the solvers. Each one gives the answer and, where it can, the working and a check. Open it with **CAS** in the menu or Alt+6.
+
+### Solve step by step
+
+1. Choose a solver from the list. On a phone the list is at the top.
+2. Fill in the boxes, or select one of the **Examples**. Boxes marked optional may stay empty.
+3. Press Enter, or the blue button.
+4. Read the answer, then **Working** for the steps. A green tick says how the answer was checked.
+
+You can also ask in the words bar. On this page the right solver opens by itself.
+
+- Try: `solve x + y = 3 and x - y = 1`
+- Try: `factor x^4 - 1`
+- Try: `second derivative of x^4 at 2`
+
+### Which solver?
+
+| You want to | Solver |
+|---|---|
+| Solve one equation | Equation |
+| Solve several equations together | System of equations |
+| Solve something with <, >, ≤ or ≥ | Inequality |
+| Solve an equation that has no exact solution | Solve near a guess |
+| Make an expression shorter | Simplify |
+| Multiply out brackets | Expand |
+| Write a polynomial as a product | Factor |
+| Put a value in place of a letter | Substitute |
+| Divide one polynomial by another | Divide polynomials |
+| Find a slope or rate of change | Derivative |
+| Find an area or an antiderivative | Integral |
+| Add the terms of a sequence | Sum |
+| Multiply the terms of a sequence | Product |
+
+- **System of equations:** write one equation on each line.
+- **Solve for** may stay empty when there is only one letter.
+- Values and functions that you stored in UltraCalc work here too.
+
+### Use the answer elsewhere
+
+The buttons under the answer appear when they fit it.
+
+- **Graph** draws the problem in the 2D graph.
+- **Send to UltraCalc** puts the calculation in the calculator history.
+- **Copy** and **LaTeX** copy the answer as text or for a document.
+
+### Open it in its own window
+
+Select **New window** at the top of the page to keep the solvers beside your graph or calculator. Both windows share the same variables, graphs and data. Any workspace can have its own window: open its button in the menu in a new tab.
+
 ## Choose a test
 
 A test tells you if a difference could be just chance. Open **Statistics**, then **Tests**, and pick your question.
@@ -367,7 +421,8 @@ The **Probability** page has four parts. Fractions, decimals and percentages all
 
 | Keys | Action |
 |---|---|
-| Alt+1 to Alt+5 | Calculate, Graph, 3D Graph, Matrix, Statistics |
+| Alt+0 | Home |
+| Alt+1 to Alt+6 | UltraCalc, Graph, 3D Graph, Matrix, Statistics, CAS |
 | Ctrl+K | Search all commands |
 | / | Go to the words bar, when you are not typing |
 | ? | Open this guide, when you are not typing |

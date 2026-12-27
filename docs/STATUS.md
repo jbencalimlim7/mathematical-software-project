@@ -1,10 +1,14 @@
-# Status after phase 2
+# Status
 
-What exists after phase 1 (the base) and phase 2 (3D graphing, statistics and probability), how it was checked, and what it does not do yet. See the [phase plan](PHASES.md) for what comes next.
+What exists after phase 1 (the base), phase 2 (3D graphing, statistics and probability) and the first part of phase 3 (the Computer Algebra System page and the home page), how it was checked, and what it does not do yet. See the [phase plan](PHASES.md) for what comes next.
 
 ## What works
 
-**Calculator.** Textbook editor, plain keyboard input and a three-layer keypad (2nd and 3rd keys) on one input. Exact answers (fractions, radicals, pi, e, complex) with decimals beside them, up to 200 digits. History with replay, Ans, M+ / M- / MR / MC, stored variables and user functions, DEG / RAD / GRAD, Norm / Fix / Sci / Eng, rectangular and polar complex numbers. Long calculations can be stopped.
+**Home.** An overview of every feature with a way into each one, and live examples that the engine works out when the page opens.
+
+**UltraCalc (the calculator).** Textbook editor, plain keyboard input and a three-layer keypad (2nd and 3rd keys) on one input. Exact answers (fractions, radicals, pi, e, complex) with decimals beside them, up to 200 digits. History with replay, Ans, M+ / M- / MR / MC, stored variables and user functions, DEG / RAD / GRAD, Norm / Fix / Sci / Eng, rectangular and polar complex numbers. Long calculations can be stopped.
+
+**Computer Algebra System.** Thirteen solvers in three groups. Equations: one equation, systems, inequalities, and solving near a guess. Algebra: simplify, expand, factor, substitute, divide polynomials. Calculus: derivative, integral, sum, product. Answers come with working where the engine can give it, and with a check where one exists. Results go to the 2D graph or to UltraCalc. The page can run in its own window, and windows of the same browser share variables, graphs and data.
 
 **fx-991 style tools.** CALC and SOLVE, equations (polynomials to degree 4, linear systems to 4 unknowns, inequalities), table, quick statistics, regression and distributions, Base-N with logic, vectors, unit conversion, currency conversion with daily reference rates, CODATA 2022 constants, spreadsheet, ratio. Verify works by typing an equation or an inequality.
 
@@ -27,6 +31,7 @@ What exists after phase 1 (the base) and phase 2 (3D graphing, statistics and pr
 - Automated tests cover arithmetic, algebra, calculus, matrices, language, 2D and 3D graphs, statistics, tests, distributions, probability, the data table, the stored session and its move from phase 1, every calculator and graph key, every common function, and the examples in the guide. Run them with `npm test`.
 - By hand, in one Chromium-based browser: every tool, every matrix operation on a 3 × 3 example, the graph types, all exports, undo, stop, both themes, and widths of 375, 390 and 1440 pixels without sideways scrolling.
 - For phase 2, in the production build: both new sections in both themes, and all five workspaces at 375 pixels without sideways scrolling.
+- For phase 3 so far, in the development build: every example of every solver, the words bar, the Back button, two windows side by side, and all seven pages at 375 pixels without sideways scrolling.
 
 Not checked: Firefox, Safari, a real phone, a screen reader, and the exported PDF in a range of viewers.
 
@@ -34,7 +39,7 @@ Not checked: Firefox, Safari, a real phone, a screen reader, and the exported PD
 
 | Area | Limit |
 |---|---|
-| Algebra and calculus | Only what the base needs. Limits, series, differential equations and a full step-by-step solver belong to phase 3. An integral without a known exact form is computed numerically and marked so. |
+| Algebra and calculus | Limits, series, partial fractions and differential equations are not there yet; they are the rest of phase 3. Working is shown for the common methods, and not every answer has it. An integral without a known exact form is computed numerically and marked so. |
 | Graph analysis | Exact where shown for x-intercepts and the derivative. Range, extrema and intervals are numerical and refer to the visible part. It works on y = f(x) only. |
 | 3D | Regions with < or > are drawn in 2D only. Study works on the visible square, and volume and area are numerical. Critical points are searched numerically, so a very narrow one can be missed. A cut opens in 2D only when the surface has an equation in x, y and z. Export is PNG only. |
 | Speed | 2D sampling and 3D meshing run on the main thread, with a coarser mesh during movement. Many implicit surfaces at once can feel slow. |
@@ -42,6 +47,7 @@ Not checked: Firefox, Safari, a real phone, a screen reader, and the exported PD
 | Some decompositions | QR solving, SVD, Schur, Hessenberg, polar, exponential and logarithm use double precision and are marked numerical. |
 | Statistics | Double precision. Up to 5000 rows and 30 columns of numbers; there are no text columns, so groups go in separate columns. No multiple comparisons after ANOVA and no tests based on ranks. |
 | Spreadsheet | Columns A to H, 20 rows. |
+| Two windows | The last change wins when both windows change the same thing. A change in one window clears undo in the other. |
 | Undo | Covers variables, graphs, matrices and data, not the calculation history. |
 | Storage | The session is saved in this browser only. |
 | Words | English, and the phrases the rules know. |

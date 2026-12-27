@@ -7,6 +7,7 @@ import { COMMON2, COMMON3 } from '../src/graph/library'
 import { parseGuide, searchGuide, slug } from '../src/ui/guideText'
 import { ask } from '../src/nl/run'
 import { lists, SAMPLES } from '../src/state/data'
+import { SOLVERS } from '../src/state/cas'
 import { TESTS } from '../src/state/pages'
 import guideMd from '../docs/GUIDE.md?raw'
 import toolsSrc from '../src/ui/tools.tsx?raw'
@@ -53,7 +54,8 @@ it.each(Object.keys(FUNCTIONS))('%s from the function search is read by name', n
 it('abs(150) from the function search', () => expect(evaluate('\\operatorname{\\mathrm{abs}}\\left(150\\right)', scope()).main.text).toBe('150'))
 const heads = guide.flatMap(b => (b.k === 'h2' || b.k === 'h3' ? [b.text] : []))
 it('has no broken link and no repeated heading in the guide', () => { expect(new Set(heads.map(slug)).size).toBe(heads.length); for (const [, to] of guideMd.matchAll(/\]\(#([^)]+)\)/g)) expect(heads.map(slug)).toContain(to) })
-it('opens the guide at a section that exists', () => { const src = Object.values(import.meta.glob('../src/ui/*.tsx', { query: '?raw', import: 'default', eager: true })).join('\n') as string; const to = [...src.matchAll(/GuideLink to="([^"]+)"/g), ...src.matchAll(/(?:calculator|graph|graph3d|matrix|stats|describe|fit|tests|dist|prob): '((?:Calculate|2D|3D|Matrix|Statistics|Choose|Probability)[^']*)'/g)].map(m => m[1]); expect(to.length).toBeGreaterThan(8); for (const t of to) expect(heads.some(h => h.startsWith(t))).toBe(true) })
+it('opens the guide at a section that exists', () => { const src = Object.values(import.meta.glob(['../src/ui/*.tsx', '../src/state/pages.ts'], { query: '?raw', import: 'default', eager: true })).join('\n') as string; const to = [...src.matchAll(/GuideLink to="([^"]+)"/g), ...src.matchAll(/(?:guide|describe|fit|tests|dist|prob): '((?:Start here|UltraCalc|Computer|2D|3D|Matrix|Statistics|Choose|Probability)[^']*)'/g)].map(m => m[1]); expect(to.length).toBeGreaterThan(8); for (const t of to) expect(heads.some(h => h.startsWith(t))).toBe(true) })
+it('names every solver in the guide', () => { const rows = guide.flatMap(b => (b.k === 'table' && b.rows[0][1] === 'Solver' ? b.rows.slice(1).map(r => r[1]) : [])); expect(rows).toEqual(SOLVERS.map(s => s.name)) })
 it('explains every test with the same question as the app', () => { const rows = guide.flatMap(b => (b.k === 'table' && b.rows[0][0] === 'Your question' ? b.rows : [])); for (const t of TESTS) expect(rows.some(r => r[0] === t.q && r[1] === t.name)).toBe(true) })
-it.each([['median', 'Statistics: Describe it'], ['tangent plane', '3D Graph: Study a surface'], ['p-value', 'Choose a test: Read the result'], ['transpose', 'Calculate: Matrices: det and Aᵀ']])('finds %s in the guide', (q, want) => expect(searchGuide(guide, q).flatMap(b => (b.k === 'h3' ? [b.text] : []))).toContain(want))
+it.each([['median', 'Statistics: Describe it'], ['tangent plane', '3D Graph: Study a surface'], ['p-value', 'Choose a test: Read the result'], ['transpose', 'UltraCalc: Matrices: det and Aᵀ']])('finds %s in the guide', (q, want) => expect(searchGuide(guide, q).flatMap(b => (b.k === 'h3' ? [b.text] : []))).toContain(want))
 it('finds nothing for nonsense', () => expect(searchGuide(guide, 'qwertyx')).toEqual([]))

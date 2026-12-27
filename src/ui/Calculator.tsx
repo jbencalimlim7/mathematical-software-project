@@ -107,5 +107,5 @@ const Welcome = () => <div className="stack" style={{ padding: '8px 10px' }}>
   <h2 style={{ fontSize: 24 }}>Type it as you would write it, or say it in words.</h2>
   <p className="dim" style={{ maxWidth: '58ch' }}>Answers stay exact where they can, with the decimal beside them. Press the up arrow to bring back an earlier line.</p>
   <div className="row wrap">{TRY.map(t => <button key={t} className="btn s" onClick={() => ask(t)}>{t}</button>)}</div>
-  <p className="dim">New here? <button className="btn s" onClick={() => useStore.setState({ guide: 'Calculate' })}>Open the guide</button></p>
+  <p className="dim">New here? <button className="btn s" onClick={() => useStore.setState({ guide: 'UltraCalc' })}>Open the guide</button></p>
 </div>

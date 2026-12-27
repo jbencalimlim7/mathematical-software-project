@@ -2,6 +2,8 @@ import { Cancelled, compute } from './client'
 import { scopeOf, useStore, type State } from './store'
 import type { Intent, NlContext } from '../nl/interpret'
 import type { Answer } from '../nl/run'
+import type { SolverId } from '../engine/cas'
+import { type CasFields, casOf, fieldsIn, formOf } from './cas'
 import { rateFor } from './rates'
 
 const S = () => useStore.getState()
@@ -48,6 +50,8 @@ export function showGraph(g: NonNullable<Answer['graph']>, extra: Partial<State>
 }
 function apply(a: Answer, words?: string) {
   const s = S(), i = a.intent
+  // On the algebra page, a request in words is answered there, with its working.
+  if (s.workspace === 'cas') { const q = i.op === 'evaluate' ? casOf(i.expr, scopeOf(s)) : i.op === 'steps' ? { id: 'derivative' as const, fields: { f: i.expr, v: i.variable } } : null; if (q) { openSolver(q.id, q.fields); return } }
   switch (i.op) {
     case 'graph': showGraph(a.graph!); s.say(i.say); return
     case 'analyze': showGraph(a.graph!); s.say('The analysis is in the side panel'); return
@@ -65,6 +69,20 @@ function apply(a: Answer, words?: string) {
       if (a.result) s.define(a.result)
       s.set({ workspace: 'calculator' })
   }
+}
+/** Runs a solver of the Computer Algebra System on what is filled in. */
+export async function solve(id: SolverId) {
+  const q = fieldsIn(S().form, id), asked = JSON.stringify(q), mine = () => S().cas?.id === id && S().cas?.asked === asked
+  S().set({ cas: { id, asked, busy: true } })
+  let error: string | undefined
+  const answer = await guard('Solving', () => compute({ t: 'cas', q: { id, f: '', ...q }, scope: scopeOf() }), m => { error = m })
+  if (mine()) S().set({ cas: answer || error ? { id, asked, answer, error } : null })
+}
+/** Opens a solver, and fills it in and runs it when fields (calculator text) are given. */
+export function openSolver(id: SolverId, fields?: CasFields) {
+  S().fill({ cas: id, ...(fields && formOf(id, fields, scopeOf())) })
+  S().set({ workspace: 'cas' })
+  if (fields) void solve(id)
 }
 export async function runMatrixOp(id: string, k?: string) {
   const s = S(), A = s.matrix, B = s.matrixB

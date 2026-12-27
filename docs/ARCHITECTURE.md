@@ -62,6 +62,14 @@ There are three lanes, each with its own worker: `main` for answers, `preview` f
 
 The fields of the Statistics pages live in the store as one record of text (`form`). They are saved with the session, and a sentence in the words bar opens a page by filling in the same record.
 
+## Computer Algebra System
+
+[engine/cas.ts](../src/engine/cas.ts) takes a `CasQuery` (a solver and its fields) and returns the answer, the working and a check. It uses the same solve, factor and calculus code as the calculator, so the two cannot disagree. [state/cas.ts](../src/state/cas.ts) lists the solvers with their fields and examples, and `casOf` maps a request such as `solve(x^2 = 4, x)` to a solver. To add a solver, add it to both files; the page, the command list and the tests read the list.
+
+## Addresses and windows
+
+[state/route.ts](../src/state/route.ts) keeps the workspace in the address (`#cas`, `#graph`), so Back works and any workspace can have its own window. The workspace is not saved in the session. When one window saves, the others load the shared data through the browser's `storage` event.
+
 ## Conventions
 
 - Statistics: `stdev` and `variance` are the population versions, and `sstdev` and `svariance` divide by n − 1. Percentiles interpolate between ordered values, as spreadsheets do, and quartiles follow the fx-991.

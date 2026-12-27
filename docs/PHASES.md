@@ -8,7 +8,7 @@ The long-term goal is one mathematical environment in which every tool shares th
 | --- | --- | --- |
 | **1. Base** | Shared engine, scientific calculator, 2D graphs, matrix workbench, questions in words | Done |
 | **2. 3D graphing, statistics and probability** | A 3D Graph section and a Statistics section | Done |
-| **3. Algebra and calculus workbenches** | Limits, series, integration steps, multiple integrals, differential equations | Next |
+| **3. Algebra and calculus workbenches** | A Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, differential equations | In progress |
 | **4. Numerical methods** | Root finders, interpolation, quadrature, ODE and PDE solvers, optimisation | Planned |
 | **5. Engineering, transforms and specialised mathematics** | Units in the engine, transforms, control, number theory, graph theory | Planned |
 | **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
@@ -26,8 +26,12 @@ Shared expression engine, scientific calculator, graphing calculator, matrix wor
 - **Statistics** is a section with one data table. It covers descriptive statistics, regression with several inputs, residuals, ten tests with confidence intervals, twelve distributions, counting, events, Bayes' theorem and expected value.
 - Data columns are lists in the calculator, and the words bar understands requests about both sections.
 
-### Phase 3: Algebra and calculus workbenches (next)
-Limits, continuity, partial fractions, multivariate polynomial GCD, substitution and integration by parts with steps, multiple integrals over regions, vector calculus (divergence, curl, line and surface integrals), series, differential equations, slope fields and phase portraits. The 3D section already draws what multiple integrals and vector calculus need.
+### Phase 3: Algebra and calculus workbenches (in progress)
+Done:
+- **Computer Algebra System**, a page of its own that can open in its own window. It holds thirteen solvers: equations, systems, inequalities, numerical solving, simplify, expand, factor, substitute, polynomial division, derivative, integral, sum and product. They show working and check the answer where they can.
+- **Home**, a page that presents every feature. The base calculator is now called **UltraCalc**.
+
+Still to come: limits, continuity, partial fractions, multivariate polynomial GCD, substitution and integration by parts with steps, multiple integrals over regions, vector calculus (divergence, curl, line and surface integrals), series, differential equations, slope fields and phase portraits. The 3D section already draws what multiple integrals and vector calculus need.
 
 ### Phase 4: Numerical methods
 Root finders, interpolation, quadrature, ODE and PDE solvers and optimisation, each with convergence charts and error estimates. Nonlinear least squares joins the Fit page.

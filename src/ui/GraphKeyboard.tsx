@@ -7,7 +7,7 @@ import { KeyLabel, type MathHandle, Seg, Tex } from './bits'
 import { GRAPH_KEYS } from './keys'
 
 /** On-screen keyboard for graph expressions. Keys do not take focus, so the cursor stays in the expression. */
-export function Keyboard({ three, press, onEnter }: { three: boolean; press: (f: (h: MathHandle) => void) => void; onEnter: () => void }) {
+export function Keyboard({ three, press, onEnter, enter = 'Next expression' }: { three: boolean; enter?: string; press: (f: (h: MathHandle) => void) => void; onEnter: () => void }) {
   const [page, setPage] = useState<'main' | 'functions' | 'letters'>('main')
   const edit = (label: string, name: string, f: (h: MathHandle) => void, cls = '') => <button type="button" className={`key ${cls}`} aria-label={name} title={name} onClick={() => press(f)}>{label}</button>
   return <div className="kb" role="group" aria-label="On-screen keyboard" onPointerDown={e => e.preventDefault()}>
@@ -16,7 +16,7 @@ export function Keyboard({ three, press, onEnter }: { three: boolean; press: (f:
     <div className="kb-edit">
       {edit('←', 'Move left', h => h.command('moveToPreviousChar'))}{edit('→', 'Move right', h => h.command('moveToNextChar'))}
       {edit('DEL', 'Delete', h => h.command('deleteBackward'), 'del')}{edit('AC', 'Clear this expression', h => { h.set(''); h.focus() }, 'del')}
-      <button type="button" className="key eq" aria-label="Next expression" title="Next expression" onClick={onEnter}>↵</button>
+      <button type="button" className="key eq" aria-label={enter} title={enter} onClick={onEnter}>↵</button>
     </div>
   </div>
 }

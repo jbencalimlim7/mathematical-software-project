@@ -35,13 +35,13 @@ Syne for headings and workspace names, DM Sans for everything else, with tabular
 
 ## Shape and motion
 
-Cards have a 16px radius and controls 8px. Transitions take 200 to 300ms. The 1100px content width in the brief suits reading pages; the graph and matrix workspaces use the full window, because their content is the canvas.
+Cards have a 16px radius and controls 8px. Transitions take 200 to 300ms. The 1100px content width in the brief suits reading pages, such as Home; the graph and matrix workspaces use the full window, because their content is the canvas.
 
 The gradient orbs and grid overlay sit behind the app shell at low opacity and never behind a graph or a matrix, where they would read as data. `prefers-reduced-motion` turns off motion.
 
 ## Layout
 
-A slim rail switches workspaces. A bar at the top accepts words anywhere. Under 1100px side panels stack, and in Statistics the data table comes first. Under 820px the rail moves to the bottom of the screen.
+The app opens on Home, which shows real results from the engine and never a mock-up. A slim rail switches workspaces. A bar at the top accepts words anywhere. Under 1100px side panels stack, and in Statistics the data table comes first. Under 820px the rail moves to the bottom of the screen.
 
 ## Mathematics on screen
 

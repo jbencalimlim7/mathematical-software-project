@@ -1,3 +1,11 @@
+import type { Workspace } from './store'
+
+/** The workspaces in the order of the menu. `guide` is the guide section that explains each one, and `key` opens it with Alt. */
+export const SPACES: { id: Workspace; name: string; title: string; key: number; guide: string }[] = [
+  { id: 'home', name: 'Home', title: 'Home', key: 0, guide: 'Start here' }, { id: 'calculator', name: 'UltraCalc', title: 'UltraCalc', key: 1, guide: 'UltraCalc' }, { id: 'graph', name: 'Graph', title: '2D Graph', key: 2, guide: '2D Graph' },
+  { id: 'graph3d', name: '3D Graph', title: '3D Graph', key: 3, guide: '3D Graph' }, { id: 'matrix', name: 'Matrix', title: 'Matrix', key: 4, guide: 'Matrix' }, { id: 'stats', name: 'Statistics', title: 'Statistics', key: 5, guide: 'Statistics' },
+  { id: 'cas', name: 'CAS', title: 'Computer Algebra System', key: 6, guide: 'Computer Algebra System' },
+]
 /** Pages of the Statistics section and its tests, with the question that each one answers. */
 export type Page = 'describe' | 'fit' | 'tests' | 'dist' | 'prob'
 export const PAGES: { id: Page; name: string; hint: string }[] = [

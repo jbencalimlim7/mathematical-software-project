@@ -101,7 +101,7 @@ function Equation() {
     {mode === 'system' ? <div className="stack" style={{ gap: 6 }}>{names.map((_, i) => <div key={i} style={{ display: 'grid', gridTemplateColumns: `repeat(${n}, 1fr auto) 1fr`, gap: 5, alignItems: 'center' }}>{names.map((x, j) => <Fragment key={x}>{cell(`${i},${j}`, `Equation ${i + 1}, coefficient of ${x}`)}<span className="small">{x} {j < n - 1 ? '+' : '='}</span></Fragment>)}{cell(`${i},b`, `Equation ${i + 1}, right side`)}</div>)}</div>
       : <div style={{ display: 'grid', gridTemplateColumns: `repeat(${n + 1}, 1fr)`, gap: 6 }}>{Array.from({ length: n + 1 }, (_, i) => <label className="lab" key={i}><Tex s={n - i > 1 ? `x^${n - i}` : n - i ? 'x' : '1'} />{cell(`p${n - i}`, `Coefficient of x to the ${n - i}`)}</label>)}</div>}
     <div className="row">{mode === 'ineq' && <select className="field" aria-label="Relation" style={{ width: 90 }} value={op} onChange={e => setOp(e.target.value)}><option value=">">&gt; 0</option><option value=">=">≥ 0</option><option value="<">&lt; 0</option><option value="<=">≤ 0</option></select>}<button className="btn main-btn" onClick={go}>Solve</button>{mode === 'poly' && <button className="btn" onClick={() => showGraph({ items: [`y = ${poly}`], three: false })}>Graph</button>}</div>
-    <p className="small dim">For any other equation, type it with <b>solve(…, x)</b>, or ask in words.</p><Out v={v} /></>
+    <p className="small dim">For any other equation, with the working shown, use the <a href="#cas">Computer Algebra System</a>.</p><Out v={v} /></>
 }
 type Row = ({ main: Shown; approx: Shown; error?: undefined } | { error: string })[]
 function Table() {
