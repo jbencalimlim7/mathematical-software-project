@@ -147,7 +147,8 @@ class Tex {
       }
       case 'operatorname': case 'mathrm': case 'text': case 'textrm': case 'mathbf': case 'mathit': case 'boldsymbol': case 'operatorname*': {
         const raw = this.peek() === '{' ? (this.i++, this.collectRaw()) : (this.t[this.i++] ?? '')
-        const name = raw.trim()
+        // The editor wraps names again, as in \operatorname{\mathrm{abs}}.
+        const name = raw.replace(/\\(?:operatorname|math[a-z]+|text[a-z]*|boldsymbol)(?![a-zA-Z])\*?|[{}]/g, '').trim()
         if (!name) return out
         const map: Record<string, string> = { Re: 're', Im: 'im', tr: 'trace', sgn: 'sign' }
         return `${out} ${map[name] ?? name} `
