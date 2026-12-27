@@ -14,6 +14,7 @@ import {
 import './calculus'
 import './solve'
 import './stats'
+import './statfns'
 import './linalg/index'
 
 export type AngleMode = 'deg' | 'rad' | 'grad'

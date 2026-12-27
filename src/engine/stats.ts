@@ -24,6 +24,8 @@ const spread = (x: Expr[], ddof: number) => {
   return div_(add_(...x.map(v => pow_(sub_(v, m), 2))), num(x.length - ddof))
 }
 const mid = (s: Expr[]) => (s.length % 2 ? s[s.length >> 1] : mul_(HALF, add_(s[s.length / 2 - 1], s[s.length / 2])))
+/** Shared by the functions in statfns.ts. */
+export const gather = { data, sorted, mean, mid }
 rules.mean = (...a) => mean(data(a))
 rules.total = (...a) => add_(...data(a))
 rules.median = (...a) => mid(sorted(data(a)))
