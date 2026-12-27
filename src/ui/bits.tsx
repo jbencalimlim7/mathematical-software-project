@@ -3,6 +3,7 @@ import katex from 'katex'
 import { MathfieldElement } from 'mathlive'
 import { useStore } from '../state/store'
 import { TRANSPOSE } from './keys'
+import { editLogBase } from './logBase'
 import { Spin, stepKey } from './Spin'
 
 MathfieldElement.soundsDirectory = null
@@ -77,7 +78,7 @@ export function MathField({ value, onChange, onEnter, onArrow, label, placeholde
       if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && cb.current.onArrow && (f.value === '' || e.altKey || f.dataset.replay === f.value)) { e.preventDefault(); e.stopPropagation(); cb.current.onArrow(e.key === 'ArrowUp' ? -1 : 1) }
     }
     const focus = () => cb.current.onFocus?.()
-    f.addEventListener('input', input); f.addEventListener('keydown', key, { capture: true }); f.addEventListener('focusin', focus)
+    f.addEventListener('input', input); f.addEventListener('keydown', key, { capture: true }); f.addEventListener('focusin', focus); editLogBase(f, input)
     if (autoFocus) requestAnimationFrame(() => f.focus())
     return () => { f.remove(); field.current = null }
     // The element is created once; later values arrive through the effect below.

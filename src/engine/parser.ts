@@ -345,7 +345,9 @@ class Parser {
       let power: Expr | null = null
       if (v === 'log' && this.eat('_')) {
         const base = this.is('(') ? (this.i++, this.args()[0]) : this.atom()
-        return fn('log', this.eat('(') ? this.args()[0] : this.bareArg(), base)
+        if (this.eat('^')) power = this.exponent()
+        const l = fn('log', this.eat('(') ? this.args()[0] : this.bareArg(), base)
+        return power ? pow(l, power) : l
       }
       if (this.eat('^')) power = this.eat('-') ? neg(this.exponent()) : this.exponent()
       let a: Expr[]

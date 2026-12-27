@@ -51,6 +51,7 @@ it.each(guide.flatMap(b => (b.k === 'table' && b.rows[0][0] === 'Kind' ? b.rows.
 it('names every tool in the guide', () => { const names = [...toolsSrc.matchAll(/\{ id: '\w+', name: '([^']+)'/g)].map(m => m[1]); expect(names).toHaveLength(15); expect(guide.find(b => b.k === 'table' && b.rows[0][0] === 'Tool')).toMatchObject({ rows: expect.arrayContaining(names.map(n => expect.arrayContaining([n]))) }) })
 
 it.each(Object.keys(FUNCTIONS))('%s from the function search is read by name', n => expect(latexToText(edited(`\\operatorname{${n}}\\left(2,3\\right)`)).replace(/\s/g, '')).toBe(`${n}(2,3)`))
+it.each([['\\log_{10}\\left(1000\\right)', '3'], ['\\log_4\\left(8\\right)', '3/2'], ['\\log_{\\frac{1}{2}}\\left(8\\right)', '-3'], ['\\log_{10}^3\\left(100\\right)', '8'], ['\\log_{2}^{3}8', '27'], ['\\log^{3}_{2}\\left(8\\right)', '27'], ['\\log^{3}\\left(100\\right)', '8']])('a logarithm with a changed base: %s', (tex, want) => expect(evaluate(tex, scope()).main.text).toBe(want))
 it('abs(150) from the function search', () => expect(evaluate('\\operatorname{\\mathrm{abs}}\\left(150\\right)', scope()).main.text).toBe('150'))
 const heads = guide.flatMap(b => (b.k === 'h2' || b.k === 'h3' ? [b.text] : []))
 it('has no broken link and no repeated heading in the guide', () => { expect(new Set(heads.map(slug)).size).toBe(heads.length); for (const [, to] of guideMd.matchAll(/\]\(#([^)]+)\)/g)) expect(heads.map(slug)).toContain(to) })
