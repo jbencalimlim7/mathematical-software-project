@@ -56,6 +56,23 @@ Use the on-screen keys, your own keyboard, or both. Mathematics appears as in a 
 - `f(x) := x^2 - 1` stores a function. Then `f(3)` gives 8.
 - The Variables tool lists everything you have stored.
 
+### Matrices: det and Aᵀ
+
+**det** (determinant) and **Aᵀ** (transpose: rows become columns) are in the **3rd** set. They work on a matrix, and there are two ways to give them one.
+
+**Type it in (2 × 2)**
+
+- Determinant: press **3rd**, **det**, then **[ ]**. Type a number in each box, then press **=**. With 1, 2, 3 and 4 the answer is -2.
+- Transpose: press **[ ]** and fill in the boxes. Then press **3rd**, **Aᵀ** and **=**.
+- Tab goes to the next box. On a phone, tap the box.
+
+**Use a saved matrix (any size)**
+
+- In the Matrix workspace, fill in A or make a new matrix.
+- Back in Calculate, type `det(A)` or `A^T`. Or press **3rd** and **det**, then select A in the Variables tool. For the transpose, select A first, then press **3rd** and **Aᵀ**.
+- The app starts with an example A, so `det(A)` gives 5 until you change it.
+- Try: `transpose of A`
+
 ### Tools
 
 The panel beside the keys holds the tools. On a phone it is below them.

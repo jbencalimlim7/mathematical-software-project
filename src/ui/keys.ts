@@ -1,5 +1,6 @@
 /** [label, LaTeX to insert, name]. `#@` is the item before the cursor; `#?` and `#0` are empty boxes. */
 export type Key = [label: string, tex: string, name: string]
+export const TRANSPOSE = '#@^{T}'
 const T = (s: string) => `$${s}`
 // Each key: normal, after 2nd, after 3rd. "$" marks a label set as mathematics.
 export const FN: [Key, Key, Key][] = [
@@ -28,7 +29,7 @@ export const FN: [Key, Key, Key][] = [
   [[T('\\int_□^□'), '\\int_{#?}^{#?}#?\\,dx', 'Definite integral'], [T('\\int'), '\\int #?\\,dx', 'Antiderivative'], ['factor', '\\operatorname{factor}\\left(#0\\right)', 'Factor an expression']],
   [[T('\\tfrac{d}{dx}'), '\\frac{d}{dx}\\left(#0\\right)', 'Derivative'], [T('\\tfrac{d}{dx}|_a'), '\\operatorname{diffat}\\left(#?,x,#?\\right)', 'Derivative at a point'], [T('\\tfrac{d^2}{dx^2}'), '\\frac{d^2}{dx^2}\\left(#0\\right)', 'Second derivative']],
   [[T('\\sum'), '\\sum_{k=#?}^{#?}#?', 'Sum'], [T('\\prod'), '\\prod_{k=#?}^{#?}#?', 'Product'], ['mean', '\\operatorname{mean}\\left(#0\\right)', 'Mean of a list']],
-  [[T('x^{-1}'), '#@^{-1}', 'Reciprocal'], ['mod', '#@\\bmod #?', 'Remainder'], [T('A^T'), '#@^{T}', 'Transpose a matrix']],
+  [[T('x^{-1}'), '#@^{-1}', 'Reciprocal'], ['mod', '#@\\bmod #?', 'Remainder'], [T('A^T'), TRANSPOSE, 'Transpose a matrix']],
   [['e', 'e', "Euler's number"], ['∞', '\\infty', 'Infinity'], ['i', 'i', 'Imaginary unit']],
   [['STO', '\\coloneq', 'Store: a := 5'], ['f(x)', 'f\\left(x\\right)\\coloneq', 'Define a function'], ['solve', '\\operatorname{solve}\\left(#0\\right)', 'Solve an equation']],
 ]

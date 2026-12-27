@@ -2,6 +2,7 @@ import { type ReactNode, memo, useEffect, useImperativeHandle, useMemo, useRef, 
 import katex from 'katex'
 import { MathfieldElement } from 'mathlive'
 import { useStore } from '../state/store'
+import { TRANSPOSE } from './keys'
 
 MathfieldElement.soundsDirectory = null
 MathfieldElement.fontsDirectory = null
@@ -33,6 +34,20 @@ export const Field = ({ label, value, onChange, onEnter, ...rest }: { label: str
 
 export interface MathHandle { insert: (tex: string) => void; command: (c: 'deleteBackward' | 'moveToPreviousChar' | 'moveToNextChar' | 'moveToPreviousPlaceholder' | 'moveToNextPlaceholder') => void; set: (tex: string) => void; get: () => string; focus: () => void }
 /** The textbook editor. Value goes in and out as LaTeX. */
+/** Where the matrix that ends at the cursor starts, or -1. */
+function matrixBefore(f: MathfieldElement): number {
+  for (let s = f.position - 1; s >= 0; s--) if (/^\\begin\{\w*matrix\}(?:(?!\\begin)[\s\S])*\\end\{\w*matrix\}$/.test(f.getValue(s, f.position, 'latex'))) return Math.max(0, s - 1)
+  return -1
+}
+/** The editor's own "item before the cursor" skips matrices, so select the matrix for it. Transpose also works from inside a cell. */
+function takeMatrix(f: MathfieldElement, leaveCell: boolean) {
+  if (!f.selectionIsCollapsed) return
+  const start = f.position
+  let s = matrixBefore(f)
+  for (let last = -1; leaveCell && s < 0 && f.position !== last; s = matrixBefore(f)) { last = f.position; f.executeCommand('moveAfterParent') }
+  if (s < 0) f.position = start
+  else f.selection = { ranges: [[s, f.position]], direction: 'forward' }
+}
 export function MathField({ value, onChange, onEnter, onArrow, label, placeholder, autoFocus, handle, onFocus }: {
   value: string; onChange: (tex: string) => void; onEnter?: () => void; onArrow?: (d: -1 | 1) => void; label: string; placeholder?: string; autoFocus?: boolean; handle?: Ref<MathHandle>; onFocus?: () => void
 }) {
@@ -61,7 +76,7 @@ export function MathField({ value, onChange, onEnter, onArrow, label, placeholde
   }, [])
   useEffect(() => { const f = field.current; if (f && f.getValue('latex') !== value) f.setValue(value, { silenceNotifications: true }) }, [value])
   useImperativeHandle(handle, () => ({
-    insert: t => { const f = field.current!; f.insert(t, { focus: true, format: 'latex', selectionMode: /#\?|#0|placeholder/.test(t) ? 'placeholder' : 'after' }); cb.current.onChange(f.getValue('latex')) },
+    insert: t => { const f = field.current!; if (t.includes('#@')) takeMatrix(f, t === TRANSPOSE); f.insert(t, { focus: true, format: 'latex', selectionMode: /#\?|#0|placeholder/.test(t) ? 'placeholder' : 'after' }); cb.current.onChange(f.getValue('latex')) },
     command: c => { const f = field.current!; f.executeCommand(c); f.focus(); cb.current.onChange(f.getValue('latex')) },
     set: t => { const f = field.current!; f.setValue(t, { silenceNotifications: true }); f.dataset.replay = f.value; f.executeCommand('moveToMathfieldEnd'); cb.current.onChange(f.getValue('latex')) },
     get: () => field.current!.getValue('latex'), focus: () => field.current?.focus(),
