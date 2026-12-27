@@ -1,0 +1,46 @@
+# Design system
+
+Dark first, with a light theme derived from the same roles. Tokens live in [src/ui/theme.css](../src/ui/theme.css), and components use tokens only.
+
+## Colour
+
+| Role | Dark | Light | Use |
+| --- | --- | --- | --- |
+| Background | `#0B0C10` | `#F5F6FA` | Page |
+| Secondary background | `#111217` | `#ECEEF4` | Side panels, wells |
+| Surface | `#16181F` | `#FFFFFF` | Cards |
+| Elevated | `#1E2029` | `#FFFFFF` with shadow | Keys, menus, dialogs |
+| Primary accent | `#5B9CF6` | `#1F5FD0` | Interactive elements |
+| Secondary accent | `#A78BFA` | `#6B4BD6` | Secondary emphasis |
+| Positive | `#34D399` | `#0A7A53` | Verified, success |
+| Text | `#E8EAF0` | `#14161D` | |
+| Secondary text | `#8B90A0` | `#555B6E` | Labels, metadata |
+| Muted | `#4A4F63` | `#A3A9BA` | Decoration and disabled states only |
+| Border | `rgba(255,255,255,.07)` | `rgba(15,18,30,.10)` | |
+
+Two adjustments to the brief:
+
+- **The light accents are darker, not the same hex values.** `#5B9CF6` on white has a contrast ratio below 3:1, which is too low for text and controls.
+- **Muted text is not used for anything that must be read.** `#4A4F63` on `#0B0C10` is about 2.4:1. Readable labels use secondary text.
+
+An error colour (`#F87171` dark, `#C02B2B` light) is added because the brief had none.
+
+## Type
+
+Syne for headings and workspace names, DM Sans for everything else, with tabular figures for numbers. Mathematics uses KaTeX's own fonts, because textbook notation depends on their metrics. Fonts are bundled, so the app works offline.
+
+## Shape and motion
+
+Cards have a 16px radius and controls 8px. Transitions take 200 to 300ms. The 1100px content width in the brief suits reading pages; the graph and matrix workspaces use the full window, because their content is the canvas.
+
+The gradient orbs and grid overlay sit behind the app shell at low opacity and never behind a graph or a matrix, where they would read as data. `prefers-reduced-motion` turns off motion.
+
+## Layout
+
+A slim rail switches workspaces. A bar at the top accepts words anywhere. Under 820px the rail moves to the bottom of the screen and side panels stack.
+
+## Mathematics on screen
+
+- Input is echoed in textbook notation, so the user sees how it was read.
+- Exact and decimal forms appear together, with a label that says which is which.
+- An error says what went wrong and, where possible, how to fix it.
