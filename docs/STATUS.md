@@ -4,7 +4,7 @@ What exists after phase 1 (the base), phase 2 (3D graphing, statistics and proba
 
 ## What works
 
-**Home and navigation.** Home shows every feature as a card in groups, and live examples that the engine works out when the page opens. A menu bar holds every feature, an Advanced menu for curve fitting and optimization, editing, view, settings and help. The All features page lists each feature with its tools and solvers, finds them by name, and has a switch for each one that puts it in the side bar. Home to Geometry are there by default.
+**Home and navigation.** Home has a grid of small icon boxes, one for each feature and colored by group, above detailed cards in the same groups, and live examples that the engine works out when the page opens. A menu bar holds every feature, an Advanced menu for curve fitting and optimization, editing, view, settings and help. The All features page lists each feature with its tools and solvers, finds them by name, and has a switch for each one that puts it in the side bar. Home to Geometry are there by default.
 
 **UltraCalc (the calculator).** Textbook editor, plain keyboard input and a three-layer keypad (2nd and 3rd keys) on one input. Exact answers (fractions, radicals, pi, e, complex) with decimals beside them, up to 200 digits. History with replay, Ans, M+ / M- / MR / MC, stored variables and user functions, DEG / RAD / GRAD, Norm / Fix / Sci / Eng, rectangular and polar complex numbers. Long calculations can be stopped.
 

@@ -29,6 +29,10 @@ An error colour (`#F87171` dark, `#C02B2B` light) is added because the brief had
 
 Charts use two series colours: `--c1` (`#4A8AE8` dark, `#1F5FD0` light) for the data and `--c2` (`#D9569B` dark, `#C0267E` light) for a fitted curve or a second thing. Both pairs were checked for colour blindness and for contrast on the card surface. Text in a chart never takes a series colour. Each chart has one axis per direction, a tooltip, a legend when there are two series, and its numbers in a table on the same page.
 
+## Feature boxes
+
+The boxes on Home take one palette colour for each group: `--p0` to calculate and solve, `--p2` to draw, `--p5` for data and chance, `--p4` for advanced mathematics and programs. Only the icon and its tint are coloured. The name and the short description use text colours, so nothing depends on colour alone.
+
 ## Type
 
 Syne for headings and workspace names, DM Sans for everything else, with tabular figures for numbers. Mathematics uses KaTeX's own fonts, because textbook notation depends on their metrics. Fonts are bundled, so the app works offline.

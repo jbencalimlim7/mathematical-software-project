@@ -27,7 +27,7 @@ What do you want to do? Select a line to jump to the steps.
 
 ### The screen
 
-UltraMath opens on **Home**, which shows every feature as a card. Select a card to open the feature, or select **Try** on it to see an example. The side bar on the left (at the bottom on a phone) switches between them, and the Back button of the browser works too. Programs, Math Box, Numerical, Optimization and Automata are not in the side bar at first: open them from the **Features** menu, or [add them to the side bar](#menu-bar-and-side-bar).
+UltraMath opens on **Home**, which has a small colored box for every feature near the top, and cards with the details below. Select a box or a card to open the feature, or select **Try** on it to see an example. The side bar on the left (at the bottom on a phone) switches between them, and the Back button of the browser works too. Programs, Math Box, Numerical, Optimization and Automata are not in the side bar at first: open them from the **Features** menu, or [add them to the side bar](#menu-bar-and-side-bar).
 
 | Workspace | Use it for | Keys |
 |---|---|---|

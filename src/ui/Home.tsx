@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type CSSProperties, useEffect, useState } from 'react'
 import { ask, calculate, openNumerical } from '../state/actions'
 import { compute } from '../state/client'
 import { SOLVERS } from '../state/cas'
@@ -46,6 +46,13 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
     { id: 'programs', about: 'Your own steps with loops, conditions, lists and functions, and a guide beside the editor.' },
   ] },
 ]
+/** The small boxes above the cards: every feature once, in the colour of its group, with what it is in a word or two. */
+const BOXES: { tone: string; list: [Workspace, string][] }[] = [
+  { tone: 'var(--p0)', list: [['calculator', 'Calculator'], ['cas', 'Solver'], ['matrix', 'Linear algebra'], ['numerical', 'Step by step']] },
+  { tone: 'var(--p2)', list: [['graph', 'Curves'], ['graph3d', 'Surfaces'], ['geometry', 'Figures']] },
+  { tone: 'var(--p5)', list: [['stats', 'Data and tests'], ['mathbox', 'Experiments']] },
+  { tone: 'var(--p4)', list: [['optimize', 'Best values'], ['automata', 'Machines'], ['programs', 'Your own code']] },
+]
 const LIVE = ['integral(x*e^x, x, 0, 1)', 'solve(x^2 = 5x - 6, x)', 'sqrt(8) + sqrt(18)', 'diff(x^2*sin(x), x)']
 const WORDS = ['what is 15% of 240', 'derivative of x^2 sin x', 'solve x + y = 3 and x - y = 1', 'area between x^2 and x + 2', 'convert 5 miles to km']
 const Open = ({ id, main }: { id: Workspace; main?: boolean }) => <a className={`btn${main ? ' main-btn' : ''}`} href={`#${id}`}>Open {spaceOf(id).name}</a>
@@ -58,6 +65,8 @@ export function Home() {
       <p>A scientific calculator, a computer algebra system, 2D and 3D graphs, a matrix workbench, statistics, optimization, geometry, programs and automata. Type mathematics as in a textbook, or ask in words.</p>
       <div className="row wrap"><Open id="calculator" main /><a className="btn" href="#features">See all features</a><button className="btn quiet" onClick={() => set({ guide: 'Start here' })}><Icon n="help" size={17} />Read the guide</button></div>
     </div><Live /></section>
+
+    <nav className="boxes" aria-label="Open a feature">{BOXES.flatMap(g => g.list.map(([id, what]) => <a key={id} className="card box" href={`#${id}`} style={{ '--tone': g.tone } as CSSProperties}><i><Icon n={id} size={24} /></i><b>{spaceOf(id).name}</b><small>{what}</small></a>))}</nav>
 
     <section className="card feature" aria-labelledby="f-calc">
       <header><Icon n="calculator" size={30} /><div className="grow"><h2 id="f-calc">UltraCalc</h2><p className="dim">The base calculator. It has the tools of a Casio fx-991, on a line that understands algebra and calculus.</p></div><Open id="calculator" main /></header>
