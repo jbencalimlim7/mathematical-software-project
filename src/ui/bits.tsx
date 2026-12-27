@@ -3,7 +3,7 @@ import katex from 'katex'
 import { MathfieldElement } from 'mathlive'
 import { useStore } from '../state/store'
 import { TRANSPOSE } from './keys'
-import { editLogBase } from './logBase'
+import { deleteLogBase, editLogBase } from './logBase'
 import { Spin, stepKey } from './Spin'
 
 MathfieldElement.soundsDirectory = null
@@ -23,7 +23,7 @@ const PATHS: Record<string, string> = {
   graph: 'M4 3v17h17M7 16c4 0 4-10 7-10s3 6 6 6', matrix: 'M7 4H4v16h3M17 4h3v16h-3M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01',
   graph3d: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5', stats: 'M4 20h17M7 20v-6M12 20V5M17 20v-9',
   grid: 'M4 9h16M4 15h16M9 4v16M15 4v16', geometry: 'M12 4 4 19h16zM12 4v15M12 2.5v.01', programs: 'M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14', mathbox: 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01',
-  cas: 'M4 6h6M7 3v6M14 6h6M4.5 15.5l5 5M9.5 15.5l-5 5M14 16h6M14 20h6', window: 'M14 4h6v6M20 4l-9 9M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5',
+  numerical: 'M4 4v16h17M7 7c1 7 4 10 13 10.5M8 13h.01M11.5 16h.01M16 17.5h.01', cas: 'M4 6h6M7 3v6M14 6h6M4.5 15.5l5 5M9.5 15.5l-5 5M14 16h6M14 20h6', window: 'M14 4h6v6M20 4l-9 9M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5',
   sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19', moon: 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z',
   gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5', undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', redo: 'm15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
   help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.1-2.5 3.8M12 17h.01', keyboard: 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM7 10h.01M11 10h.01M15 10h.01M8 14h8',
@@ -74,6 +74,7 @@ export function MathField({ value, onChange, onEnter, onArrow, label, placeholde
     f.value = value
     const input = () => cb.current.onChange(f.getValue('latex'))
     const key = (e: KeyboardEvent) => {
+      if ((e.key === 'Backspace' || e.key === 'Delete') && !e.isComposing && deleteLogBase(f, e.key === 'Backspace', input)) { e.preventDefault(); e.stopPropagation(); return }
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); cb.current.onEnter?.() }
       if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && cb.current.onArrow && (f.value === '' || e.altKey || f.dataset.replay === f.value)) { e.preventDefault(); e.stopPropagation(); cb.current.onArrow(e.key === 'ArrowUp' ? -1 : 1) }
     }
@@ -87,7 +88,7 @@ export function MathField({ value, onChange, onEnter, onArrow, label, placeholde
   useEffect(() => { const f = field.current; if (f && f.getValue('latex') !== value) f.setValue(value, { silenceNotifications: true }) }, [value])
   useImperativeHandle(handle, () => ({
     insert: t => { const f = field.current!; if (t.includes('#@')) takeMatrix(f, t === TRANSPOSE); f.insert(t, { focus: true, format: 'latex', selectionMode: /#\?|#0|placeholder/.test(t) ? 'placeholder' : 'after' }); cb.current.onChange(f.getValue('latex')) },
-    command: c => { const f = field.current!; f.executeCommand(c); f.focus(); cb.current.onChange(f.getValue('latex')) },
+    command: c => { const f = field.current!; if (c !== 'deleteBackward' || !deleteLogBase(f, true, () => {})) f.executeCommand(c); f.focus(); cb.current.onChange(f.getValue('latex')) },
     set: t => { const f = field.current!; f.setValue(t, { silenceNotifications: true }); f.dataset.replay = f.value; f.executeCommand('moveToMathfieldEnd'); cb.current.onChange(f.getValue('latex')) },
     get: () => field.current!.getValue('latex'), focus: () => field.current?.focus(),
   }), [])

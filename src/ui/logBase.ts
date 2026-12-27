@@ -1,7 +1,7 @@
 import type { MathfieldElement } from 'mathlive'
 
 /** `start` to `end` is the whole logarithm sign with its base. `base` is what the base holds, or null when none is written. */
-interface Log { start: number; end: number; base: [number, number] | null }
+interface Log { start: number; end: number; base: [number, number] | null; power: [number, number] | null }
 const isLog = (tex?: string) => !!tex && /^\\log(?![a-zA-Z])/.test(tex)
 /** The box around the items from a to b, on screen. */
 function area(f: MathfieldElement, a: number, b: number) {
@@ -20,7 +20,7 @@ function logAt(f: MathfieldElement, end: number): Log {
   // With a power as well, go by the text, and by the place on screen when both are the same
   const named = parts.filter(p => { const t = f.getValue(...p, 'latex'); return info.latex!.includes(`_{${t}}`) || info.latex!.includes(`_${t}`) })
   const base = low ? (named.length === 1 ? named : parts).sort((a, b) => (area(f, ...b)?.bottom ?? 0) - (area(f, ...a)?.bottom ?? 0))[0] ?? null : null
-  return { start: i, end, base }
+  return { start: i, end, base, power: parts.find(p => p !== base) ?? null }
 }
 /** The logarithm whose base is at this point of the screen. Without a base, the place where one goes counts. */
 function logUnder(f: MathfieldElement, x: number, y: number): Log | null {
@@ -32,6 +32,45 @@ function logUnder(f: MathfieldElement, x: number, y: number): Log | null {
       : !log.base && word && x >= edge - 0.25 * em && x <= edge + 0.4 * em && y >= (word.top + word.bottom) / 2 && y <= word.bottom + 0.4 * em) return log
   }
   return null
+}
+/** Deleting the base of a logarithm goes back to base 10 and keeps the logarithm. The 10 is marked, ready to type over.
+ *  Deleting that 10 as well leaves a plain log. Gives false when the deletion is about something else. */
+export function deleteLogBase(f: MathfieldElement, back: boolean, changed: () => void): boolean {
+  const [from, to] = f.selection.ranges[0] ?? [f.position, f.position], s = Math.min(from, to), e = Math.max(from, to)
+  let log: Log | null = null
+  for (let i = 1; i <= f.lastOffset; i++) {
+    if (!isLog(f.getElementInfo(i)?.latex)) continue
+    const l = logAt(f, i), size = (q: Log) => q.base![1] - q.base![0]
+    if (l.base && ((s >= l.base[0] && e <= l.base[1]) || (back && s === e && s === l.end)) && (!log || size(l) < size(log))) log = l
+  }
+  if (!log?.base) return false
+  const [a, b] = log.base, mark = (r: [number, number]) => { f.selection = { ranges: [r], direction: 'forward' } }
+  const depth = f.getElementInfo(a)?.depth, level = (i: number) => f.getElementInfo(i)?.depth === depth
+  let [p, q] = s === e && s === log.end ? [b, b] : [s, e]
+  // Inside a fraction or a power in the base, the editor's own way is right
+  if (!level(p) || !level(q)) return false
+  if (p === q && b > a) {
+    // At the edge of the base, mark it first: the sign is safe
+    if (p === (back ? a : b)) { mark(log.base); return true }
+    if (back) do p--; while (!level(p)); else do q++; while (!level(q))
+  }
+  if (p !== a || q !== b) {
+    // The editor would remove the whole logarithm with a part of its base
+    const rest = [[a, p], [q, b]].filter(r => r[1] > r[0]).map(r => f.getValue(r[0], r[1], 'latex')).join(' ')
+    mark(log.base); f.insert(rest, { format: 'latex', insertionMode: 'replaceSelection', selectionMode: 'after' }); f.position = p
+    changed(); return true
+  }
+  const before = f.lastOffset, plain = s < e && b > a && f.getValue(a, b, 'latex') === '10'
+  if (plain) {
+    const power = log.power && f.getValue(...log.power, 'latex')
+    mark([log.start, log.end]); f.insert(`\\log${power ? `^{${power}}` : ''}`, { format: 'latex', insertionMode: 'replaceSelection', selectionMode: 'after' })
+    f.position = log.end + f.lastOffset - before
+  } else {
+    mark(log.base); f.insert('10', { format: 'latex', insertionMode: 'replaceSelection', selectionMode: 'after' })
+    const now = logAt(f, log.end + f.lastOffset - before); if (now.base) mark(now.base)
+  }
+  changed()
+  return true
 }
 /** Selecting the base of a logarithm marks all of it, so that typing replaces it. A logarithm without a base shows its 10 first.
  *  A second click puts the cursor inside the base, as usual. */

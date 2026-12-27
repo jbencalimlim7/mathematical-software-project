@@ -97,7 +97,7 @@ UltraCalc is the main calculator. Use the on-screen keys, your own keyboard, or 
 
 - **2nd** changes the function keys to their second meaning, for example sin to its inverse.
 - **3rd** gives a third set: ln, log₂, cube root, sec, csc, cot, gcd, lcm, factor, second derivative, min, max, round, solve, i and more. After you press one of these keys, the main keys come back.
-- **Base of a logarithm:** select the small number under log₂ and type another base. For **log**, select the spot at its lower right. It shows 10, ready to change. This works in every line where mathematics looks like a textbook, also in the graphs.
+- **Base of a logarithm:** select the small number under log₂ and type another base. For **log**, select the spot at its lower right. It shows 10, ready to change. If you delete the base, the logarithm stays and its base goes back to 10. This works in every line where mathematics looks like a textbook, also in the graphs.
 - **/** starts a fraction and **^** starts a power. Press the right arrow key to leave the fraction or power.
 - Type words such as `sqrt`, `pi` and `theta` to get the symbol.
 - **=** or Enter calculates. **S⇔D** swaps exact and decimal answers.
