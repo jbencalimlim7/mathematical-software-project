@@ -1,0 +1,238 @@
+import { MathError } from '../engine/errors'
+import { FUNCTIONS } from '../engine/functions'
+import { latexToText, looksLikeLatex } from '../engine/latexInput'
+import { GREEK, parse } from '../engine/parser'
+import { findUnit } from '../engine/units'
+import { names, type Scope } from '../engine/evaluate'
+import { type Expr, contains, freeSyms } from '../engine/ast'
+import { ORDINAL, wordsToMath } from './words'
+
+/**
+ * What a sentence asks for. An Intent never carries a computed value, only the
+ * operation and its operands. A language model added later would produce these same objects.
+ */
+export type Intent =
+  | { op: 'evaluate'; expr: string; domain: Domain; say: string }
+  | { op: 'graph'; items: string[]; range?: [string, string]; three: boolean; say: string }
+  | { op: 'analyze'; expr: string; say: string }
+  | { op: 'area'; f: string; g: string; range?: [string, string]; say: string }
+  | { op: 'matrix'; id: string; A: string; B?: string; k?: string; say: string }
+  | { op: 'steps'; expr: string; variable: string; say: string }
+  | { op: 'convert'; value: string; from: string; to: string; say: string }
+  | { op: 'base'; expr: string; base: number; say: string }
+  | { op: 'setting'; key: 'angle' | 'theme' | 'digits'; value: string; say: string }
+  | { op: 'open'; workspace: 'calculator' | 'graph' | 'matrix'; say: string }
+  | { op: 'unsupported'; phase: string; say: string }
+export type Domain = 'arithmetic' | 'algebra' | 'calculus' | 'matrix' | 'statistics' | 'probability'
+
+const MATRIX_OPS: [RegExp, string][] = [
+  [/\bpseudo[\s-]?inverse\b/, 'pinv'], [/\binverse\b|\binvert\b/, 'inverse'], [/\bdeterminant\b|\bdet\b/, 'det'], [/\beigen\s?(?:values?|vectors?)\b/, 'eigen'], [/\bcharacteristic\s+polynomial\b/, 'charpoly'], [/\bminimal\s+polynomial\b/, 'minpoly'],
+  [/\b(?:singular\s+values?|svd)\b/, 'svd'], [/\bcholesky\b/, 'cholesky'], [/\bldl\b/, 'ldl'], [/\bp?lu\b/, 'plu'], [/\bqr\b/, 'qr'], [/\bschur\b/, 'schur'], [/\bjordan\b(?!.*elimination)/, 'jordan'], [/\bhessenberg\b/, 'hessenberg'], [/\bpolar\s+decomposition\b/, 'polar'],
+  [/\bdiagonali[sz]e|\bdiagonali[sz]ation\b/, 'eigdecomp'], [/\breduced\s+row|\brref\b|\brow\s+reduce/, 'rref'], [/\brow\s+echelon\b|\bref\b/, 'ref'], [/\bconjugate\s+transpose\b/, 'ctranspose'], [/\btranspose\b/, 'transpose'],
+  [/\bgram[\s-]?schmidt\b|\borthogonali[sz]e/, 'gram-schmidt'], [/\b(?:null|column|row)\s*space\b|\bsubspaces?\b|\bkernel\b/, 'spaces'], [/\blinear(?:ly)?\s+independen/, 'independence'], [/\bproperties\b|\bcondition\s+number\b|\brank\b|\btrace\b|\bnullity\b|\bpositive\s+definite\b|\bnorms?\b/, 'properties'],
+  [/\bmatrix\s+exponential\b|\bexponential\b/, 'expm'], [/\bmatrix\s+log(?:arithm)?\b/, 'logm'], [/\bmatrix\s+square\s+root\b/, 'sqrtm'],
+]
+const LATER: [RegExp, string][] = [
+  [/\blimit\s+(?:of|as)\b/, 'Limits come with the algebra and calculus phase'], [/\b(?:taylor|maclaurin|fourier)\s+series\b/, 'Series come with the algebra and calculus phase'], [/\bdifferential\s+equation\b/, 'Differential equations come with the algebra and calculus phase'],
+  [/\b(?:laplace|fourier|z)[\s-]transform\b/, 'Transforms come with the engineering and transforms phase'], [/\b(?:hypothesis|t|chi[\s-]?square)[\s-]test\b|\banova\b/, 'Statistical tests come with the statistics phase'], [/\bpartial\s+fractions?\b/, 'Partial fractions come with the algebra and calculus phase'],
+]
+const FILLER = /^(?:(?:hey|hi|ok|okay|so|now|and|then|please|also|could you|can you|would you|will you|kindly|i want to|i want|i need to|i need|i'd like to|help me|let's|let us|show me|tell me|give me|find me)\b[\s,]*)+/i
+const REF = /\b(?:(?:this|that|the)\s+(?:result|answer|last (?:one|result|answer)|expression|function|equation|matrix)|it|that|this)\b/i
+
+export interface NlContext {
+  scope: Scope
+  /** Most recent expression, for "graph it" and "differentiate that". */
+  last?: string
+  matrices: string[]
+  lastMatrix?: string
+}
+
+const clean = (s: string) => s.trim().replace(/^(?:the\s+)?(?:function|expression|equation|curve|graph|polynomial|value|number|matrix)s?\s+(?:of\s+)?(?=\S)/i, '').replace(/^of\s+/i, '').trim()
+
+/** Natural language to Intent. Throws MathError with a suggestion when the request is not understood. */
+export function interpret(input: string, ctx: NlContext): Intent {
+  let s = input.trim().replace(/[’‘]/g, "'").replace(/\s+/g, ' ')
+  if (!s) throw new MathError('Type a calculation or a request', 'syntax')
+  const n = names(ctx.scope)
+  const read = (t: string): string => {
+    t = clean(t)
+    if (!t || REF.test(t) && t.replace(REF, '').trim() === '') { if (!ctx.last) throw new MathError('There is no earlier result to refer to yet'); return ctx.last }
+    if (looksLikeLatex(t)) return latexToText(t)
+    const w = wordsToMath(t.replace(new RegExp(REF.source, 'gi'), () => `(${ctx.last ?? 'Ans'})`))
+    checkWords(w, n)
+    parse(w, n)
+    return w
+  }
+  // Plain mathematics needs no interpretation.
+  const direct = tryMath(s, ctx)
+  if (direct) return direct
+  s = s.replace(FILLER, '').replace(/[?.]+$/, '').trim()
+  s = s.replace(/^(?:what(?:'s| is| are)|calculate|compute|evaluate|work out|find|determine|get|how much is)\s+(?:the\s+)?(?:value\s+of\s+)?/i, '').trim()
+  const low = s.toLowerCase()
+  let m: RegExpExecArray | null
+
+  for (const [re, say] of LATER) if (re.test(low)) return { op: 'unsupported', phase: say, say }
+
+  // settings and navigation
+  if ((m = /\b(?:use|switch to|set|change to|in)\b.*\b(degrees?|radians?|gradians?|grads?)(?:\s+mode)?$/.exec(low)) && !/\d/.test(low)) { const v = m[1].startsWith('d') ? 'deg' : m[1].startsWith('r') ? 'rad' : 'grad'; return { op: 'setting', key: 'angle', value: v, say: `Angle mode: ${v.toUpperCase()}` } }
+  if ((m = /\b(dark|light)\s+(?:mode|theme)\b/.exec(low))) return { op: 'setting', key: 'theme', value: m[1], say: `${m[1][0].toUpperCase()}${m[1].slice(1)} theme` }
+  if ((m = /\b(\d+)\s+(?:significant\s+)?(?:digits|figures)$/.exec(low)) && /^(?:use|set|show|with)\b/.test(low)) return { op: 'setting', key: 'digits', value: m[1], say: `Show ${m[1]} significant digits` }
+  if ((m = /^(?:open|go to|switch to|show)\s+(?:the\s+)?(calculator|graph(?:ing|s)?|matri(?:x|ces))(?:\s+(?:workspace|workbench|calculator|page))?$/.exec(low))) { const w = m[1][0] === 'c' ? 'calculator' : m[1][0] === 'g' ? 'graph' : 'matrix'; return { op: 'open', workspace: w, say: `Open the ${w} workspace` } }
+
+  // units: convert 5 miles to km
+  if ((m = /^(?:convert\s+)?(-?[\d.,/ ]+?(?:e-?\d+)?)\s*([a-z°²³/·' ]+?[²³23]?)\s+(?:to|in|into|as)\s+([a-z°²³/· ]+?[²³23]?)$/i.exec(wordsNum(s)))) {
+    const a = findUnit(m[2].replace('°', '')), b = findUnit(m[3].replace('°', ''))
+    if (a && b) return { op: 'convert', value: m[1].replace(/,/g, '').trim(), from: a.id, to: b.id, say: `Convert ${m[1].trim()} ${a.id} to ${b.id}` }
+  }
+  if ((m = /^(?:convert\s+)?(.+?)\s+(?:to|in|into|as)\s+(binary|octal|hexadecimal|hex|decimal|base\s+(\d+))$/i.exec(s))) {
+    const base = m[3] ? +m[3] : { binary: 2, octal: 8, hexadecimal: 16, hex: 16, decimal: 10 }[m[2].toLowerCase()]!
+    if (base < 2 || base > 36) throw new MathError('The base must be from 2 to 36')
+    const e = read(m[1])
+    return base === 10 ? { op: 'evaluate', expr: `approx(${e})`, domain: 'arithmetic', say: 'Decimal value' } : { op: 'base', expr: e, base, say: `Convert to base ${base}` }
+  }
+  if ((m = /^(?:(?:calculate|show|write|give)\s+)?(.*?)\s*(?:as a decimal|numerically|in decimals?|approximately)$/i.exec(s))) { const e = read(m[1]); return { op: 'evaluate', expr: `approx(${e})`, domain: 'arithmetic', say: 'Decimal value' } }
+
+  // area between curves
+  if ((m = /^area\s+(?:between|enclosed by|bounded by)\s+(?:the\s+)?(?:curves?\s+|graphs?\s+)?(?:of\s+)?(.+?)\s+and\s+(.+?)(?:\s+(?:from|between)\s+(.+?)\s+(?:to|and)\s+(.+))?$/i.exec(s))) {
+    const strip = (t: string) => read(t).replace(/^y\s*=\s*/, '')
+    return { op: 'area', f: strip(m[1]), g: strip(m[2]), range: m[3] ? [bound(read, m[3]), bound(read, m[4])] : undefined, say: 'Area between two curves' }
+  }
+
+  // systems: solve x + y = 3 and x - y = 1
+  if ((m = /^solve\s+(?:the\s+)?(?:system\s+(?:of\s+equations\s+)?(?:of\s+)?)?(.+?)(?:\s+for\s+([a-z](?:\s*(?:,|and)\s*[a-z])*))?$/i.exec(s)) && (m[1].match(/=|\bequals?\b/gi)?.length ?? 0) > 1) {
+    const eqs = m[1].split(/\s*(?:,|;|\band\b)\s*/i).filter(Boolean).map(read)
+    const vars = m[2] ? m[2].split(/\s*(?:,|and)\s*/) : [...new Set(eqs.flatMap(e => [...freeSyms(parse(e, n))]))].sort()
+    return { op: 'evaluate', expr: `solve({${eqs.join(', ')}}, {${vars.join(', ')}})`, domain: 'algebra', say: `Solve ${eqs.length} equations for ${vars.join(', ')}` }
+  }
+  // matrix requests, when an operand really is a matrix
+  const mi = matrixIntent(s, low, ctx)
+  if (mi) return mi
+
+  if ((m = /^(?:solve|roots?(?:\s+of)?|zeros?(?:\s+of)?|solutions?(?:\s+(?:of|to))?)\s+(.+?)(?:\s+for\s+([a-z]\w*))?$/i.exec(s))) {
+    const e = read(m[1]), v = m[2] ?? pick(e, n)
+    return { op: 'evaluate', expr: `solve(${e}, ${v})`, domain: 'algebra', say: `Solve for ${v}` }
+  }
+
+  // graphs
+  if ((m = /^(?:plot|graph|draw|sketch|visuali[sz]e|show (?:the |a )?graph of)\s+(?:the\s+)?(?:graphs?\s+of\s+)?(?:the\s+)?(?:(?:functions?|surface|curves?|circle|ellipse|parabola|hyperbola|line|sphere|plane|equation|inequality|region|points?)\s+)?(.+)$/i.exec(s))) {
+    let body = m[1], range: [string, string] | undefined
+    const r = /\s+(?:from|between|for\s+x\s+from)\s+(?:x\s*=\s*)?(.+?)\s+(?:to|and)\s+(.+)$/i.exec(body)
+    if (r) { range = [bound(read, r[1]), bound(read, r[2])]; body = body.slice(0, r.index) }
+    const parts = REF.test(body) && !/\band\b/.test(body) ? [body] : splitTop(body)
+    const items = parts.map(read), three = items.some(e => { const t = parse(e, n), f = freeSyms(t); return f.has('z') || (!/[=<>]/.test(e) && f.has('x') && f.has('y')) })
+    return { op: 'graph', items, range, three, say: `Graph ${items.join(' and ')}${range ? ` from ${range[0]} to ${range[1]}` : ''}` }
+  }
+  if ((m = /^(?:analy[sz]e|(?:local\s+)?(?:maxim(?:a|um)|minim(?:a|um)|extrema|critical points?|inflection points?|asymptotes?|intercepts?|domain(?:\s+and\s+range)?|range)(?:\s+(?:and|or)\s+(?:maxim(?:a|um)|minim(?:a|um)|range))?\s+(?:of|for))\s+(.+)$/i.exec(s))) return { op: 'analyze', expr: read(m[1]).replace(/^y\s*=\s*/, ''), say: 'Analyze the function' }
+
+  // calculus
+  if ((m = /^(?:(?:show|give)?\s*(?:the\s+)?steps?\s+(?:for|to|of)\s+)(?:the\s+)?(?:differentiat\w+|derivative\s+of)\s+(.+)$/i.exec(s))) { const e = read(m[1]); return { op: 'steps', expr: e, variable: pick(e, n), say: 'Differentiate, with steps' } }
+  if ((m = /^(?:(\w+)\s+derivative\s+of|derivative\s+of|differentiate|d\s*\/\s*dx(?:\s+of)?)\s+(.+?)(?:\s+(twice))?(?:\s+with\s+respect\s+to\s+([a-z]\w*))?(?:\s+at\s+(?:[a-z]\s*=\s*)?(.+))?$/i.exec(s)) && (!m[1] || m[1].toLowerCase() in ORDINAL || m[1].toLowerCase() === 'partial')) {
+    const e = read(m[2]).replace(/^y\s*=\s*/, ''), v = m[4] ?? pick(e, n), k = m[3] ? 2 : m[1] ? ORDINAL[m[1].toLowerCase()] ?? 1 : 1
+    if (m[5]) { const f = k > 1 ? `diff(${e}, ${v}, ${k - 1})` : e; return { op: 'evaluate', expr: `diffat(${f}, ${v}, ${read(m[5])})`, domain: 'calculus', say: `Derivative with respect to ${v} at ${v} = ${read(m[5])}` } }
+    return k === 1 ? { op: 'steps', expr: e, variable: v, say: `Differentiate with respect to ${v}` } : { op: 'evaluate', expr: `diff(${e}, ${v}, ${k})`, domain: 'calculus', say: `Derivative of order ${k} with respect to ${v}` }
+  }
+  if ((m = /^(?:(?:definite\s+|indefinite\s+)?integral\s+of|integrate|anti-?derivative\s+of|area under)\s+(.+?)(?:\s+(?:d|with\s+respect\s+to\s+)([a-z]))?(?:\s+(?:from|between)\s+(?:[a-z]\s*=\s*)?(.+?)\s+(?:to|and)\s+(.+))?$/i.exec(s))) {
+    const e = read(m[1]).replace(/^y\s*=\s*/, ''), v = m[2] ?? pick(e, n)
+    if (!m[3]) return { op: 'evaluate', expr: `integral(${e}, ${v})`, domain: 'calculus', say: `Integrate with respect to ${v}` }
+    const [a, b] = [bound(read, m[3]), bound(read, m[4])]
+    return { op: 'evaluate', expr: `integral(${e}, ${v}, ${a}, ${b})`, domain: 'calculus', say: `Integrate with respect to ${v} from ${a} to ${b}` }
+  }
+  if ((m = /^(sum|product)\s+of\s+(.+?)\s+(?:for\s+([a-z])\s+)?(?:from|for)\s+(?:([a-z])\s*(?:=|from)?\s*)?(-?\w+)\s+to\s+(-?\w+)$/i.exec(s))) {
+    const e = read(m[2]), v = m[3] ?? m[4] ?? pick(e, n)
+    return { op: 'evaluate', expr: `${m[1].toLowerCase() === 'sum' ? 'sum' : 'prod'}(${e}, ${v}, ${read(m[5])}, ${read(m[6])})`, domain: 'calculus', say: `${m[1]} over ${v}` }
+  }
+  // algebra and integers
+  if ((m = /^(simplify|expand|multiply out|factori[sz]e|factor)\s+(.+)$/i.exec(s))) { const f = /^s/i.test(m[1]) ? 'simplify' : /^f/i.test(m[1]) ? 'factor' : 'expand'; return { op: 'evaluate', expr: `${f}(${read(m[2])})`, domain: 'algebra', say: `${f[0].toUpperCase()}${f.slice(1)}` } }
+  if ((m = /^prime\s+factor(?:s|i[sz]ation)?\s+(?:of\s+)?(.+)$/i.exec(s))) return { op: 'evaluate', expr: `factorint(${read(m[1])})`, domain: 'arithmetic', say: 'Prime factorization' }
+  if ((m = /^is\s+(.+?)\s+(?:a\s+)?prime(?:\s+number)?$/i.exec(s))) return { op: 'evaluate', expr: `isprime(${read(m[1])}) = 1`, domain: 'arithmetic', say: 'Prime test' }
+  if ((m = /^(greatest common (?:divisor|factor)|gcd|gcf|hcf|highest common factor|least common multiple|lowest common multiple|lcm)\s+(?:of\s+)?(.+)$/i.exec(s))) { const f = /^(?:l)/i.test(m[1]) ? 'lcm' : 'gcd'; return { op: 'evaluate', expr: `${f}(${listOf(m[2], read)})`, domain: 'arithmetic', say: f === 'gcd' ? 'Greatest common divisor' : 'Least common multiple' } }
+  if ((m = /^(sample\s+standard\s+deviation|standard\s+deviation|sample\s+variance|variance|mean|average|median|mode|maximum|minimum|sum|total)\s+(?:of\s+)?(.+)$/i.exec(s)) && /,|\band\b/.test(m[2])) {
+    const f: Record<string, string> = { mean: 'mean', average: 'mean', median: 'median', mode: 'mode', variance: 'variance', 'sample variance': 'svariance', 'standard deviation': 'stdev', 'sample standard deviation': 'sstdev', maximum: 'max', minimum: 'min', sum: 'total', total: 'total' }
+    const k = m[1].toLowerCase().replace(/\s+/g, ' ')
+    return { op: 'evaluate', expr: `${f[k]}({${listOf(m[2].replace(/^[({[]|[)}\]]$/g, ''), read)}})`, domain: 'statistics', say: `${m[1][0].toUpperCase()}${m[1].slice(1).toLowerCase()}${k === 'standard deviation' || k === 'variance' ? ' (population)' : ''}` }
+  }
+  if ((m = /^(?:(?:number\s+of\s+)?(combinations?|permutations?)|(?:how\s+many\s+)?ways\s+to\s+(choose|arrange))\s+(?:of\s+)?(.+?)\s+(?:taken\s+)?(?:choose|items?\s+from|from|out\s+of|taken|at a time)\s*(.+?)(?:\s+at\s+a\s+time)?$/i.exec(s))) {
+    const f = /^p|^arr/i.test(m[1] ?? m[2]) ? 'nPr' : 'nCr', flip = /from|out\s+of/i.test(s), a = read(m[3]), b = read(m[4])
+    return { op: 'evaluate', expr: flip ? `${f}(${b}, ${a})` : `${f}(${a}, ${b})`, domain: 'probability', say: f === 'nCr' ? 'Combinations' : 'Permutations' }
+  }
+  if ((m = /^round\s+(.+?)\s+to\s+(\w+)\s+(decimal|significant)/i.exec(s))) return { op: 'evaluate', expr: `${m[3].toLowerCase() === 'decimal' ? 'round' : 'roundsig'}(${read(m[1])}, ${read(m[2])})`, domain: 'arithmetic', say: 'Round' }
+
+  // everything else: a spoken formula
+  try { const e = read(s); return { op: 'evaluate', expr: e, domain: 'arithmetic', say: 'Calculate' } } catch (err) {
+    const w = /[a-z]{4,}/i.exec(s.replace(new RegExp(Object.keys(FUNCTIONS).join('|'), 'g'), ''))
+    if (w) throw new MathError(`I didn't understand "${input.trim()}". Try something like "derivative of x^2 sin x", "plot x^2 from -3 to 3", or "determinant of A".`, 'syntax')
+    throw err
+  }
+}
+/** Ordinary words must not be read as products of letters. */
+function checkWords(t: string, n: { vars: string[]; fns: string[] }) {
+  const fnsRe = new RegExp(`^(?:[a-z]?(?:${Object.keys(FUNCTIONS).sort((a, b) => b.length - a.length).join('|')}))`)
+  for (const w of t.match(/[A-Za-z]{4,}/g) ?? []) {
+    if (n.vars.includes(w) || n.fns.includes(w) || w in FUNCTIONS || GREEK.includes(w)) continue
+    if (w.replace(fnsRe, '').length <= 1) continue
+    throw new MathError(`I don't know the word "${w}" here`, 'syntax')
+  }
+}
+const wordsNum = (s: string) => wordsToMath(s).replace(/°$/, '').replace(/ ?° ?(?=[cf]\b)/gi, ' ')
+const bound = (read: (t: string) => string, t: string) => { const x = t.trim().toLowerCase(); return /^(?:-|minus |negative )\s*(?:inf\w*|∞)$/.test(x) ? '-inf' : /^(?:inf\w*|∞)$/.test(x) ? 'inf' : read(t) }
+const listOf = (t: string, read: (t: string) => string) => t.split(/\s*,\s*(?:and\s+)?|\s+and\s+/).filter(Boolean).map(read).join(', ')
+function pick(e: string, n: { vars: string[]; fns: string[] }): string {
+  const f = [...freeSyms(parse(e, n))].filter(v => v !== 'Ans')
+  return f.includes('x') ? 'x' : f.find(v => !n.vars.includes(v)) ?? f[0] ?? 'x'
+}
+/** Splits "sin x and cos x" or "x^2, x^3" outside of brackets. */
+function splitTop(s: string): string[] {
+  const out: string[] = []
+  let depth = 0, cur = ''
+  for (const t of s.split(/(\s+and\s+|,|[()[\]{}])/i)) {
+    if (/^[([{]$/.test(t)) depth++
+    if (/^[)\]}]$/.test(t)) depth--
+    if (!depth && /^(?:\s+and\s+|,)$/i.test(t)) { out.push(cur); cur = '' } else cur += t
+  }
+  return [...out, cur].map(x => x.trim()).filter(Boolean)
+}
+function tryMath(s: string, ctx: NlContext): Intent | null {
+  // English words that are also legal products of letters must not be read as mathematics.
+  if (!looksLikeLatex(s)) {
+    const known = new Set([...names(ctx.scope).vars, ...names(ctx.scope).fns])
+    for (const w of s.match(/[A-Za-z]{2,}/g) ?? []) {
+      if (known.has(w) || w in FUNCTIONS && !['mode', 'total', 'factor', 'solve', 'expand', 'simplify', 'round', 'sum', 'mean', 'not', 'angle', 'unit', 'norm'].includes(w)) continue
+      if (w in FUNCTIONS && new RegExp(`\\b${w}\\(`).test(s)) continue
+      if (/^(?:pi|Ans|PreAns|mod|theta|inf|phi|alpha|lambda|arc(?:sin|cos|tan))$/.test(w)) continue
+      if (/^(?:and|or|xor|xnor)$/.test(w) && /\d/.test(s)) { if (/[=<>]|^\s*(?:0[xbo])?[\da-f]+\s+(?:and|or|xor|xnor)\s+(?:0[xbo])?[\da-f]+\s*$/i.test(s) && !/=.*\band\b.*=/.test(s)) continue; return null }
+      if (w.length === 2 && !/^(?:is|it|in|of|to|by|at|as|an|be|do|me|my|we|if|on|so|up|us|no|go|or)$/.test(w)) continue
+      return null
+    }
+  }
+  try {
+    const t = looksLikeLatex(s) ? latexToText(s) : s
+    const e = parse(t, names(ctx.scope))
+    return { op: 'evaluate', expr: t, domain: hasMatrix(e) ? 'matrix' : 'arithmetic', say: 'Calculate' }
+  } catch (err) {
+    if (/[a-z]{3,}\s+[a-z]{2,}/i.test(s)) return null
+    throw err
+  }
+}
+const hasMatrix = (e: Expr) => contains(e, x => x.k === 'mat')
+
+function matrixIntent(s: string, low: string, ctx: NlContext): Intent | null {
+  const lit = /\[.*\]/.exec(s)?.[0], named = [...s.matchAll(/\b([A-Z]\w*)\b/g)].map(x => x[1]).filter(x => ctx.matrices.includes(x))
+  const refers = /\bmatrix\b|\bit\b|\bthis\b|\bthat\b/.test(low)
+  const A = lit ?? named[0] ?? (refers ? ctx.lastMatrix : undefined)
+  let m: RegExpExecArray | null
+  if ((m = /^solve\s+([A-Z]\w*)\s*\*?\s*[xX]\s*=\s*([A-Z]\w*|\[.*\])(?:\s+(?:using|by|with)\s+(.+))?$/.exec(s)) && ctx.matrices.includes(m[1])) {
+    const how = (m[3] ?? '').toLowerCase()
+    const id = /cramer/.test(how) ? 'cramer' : /\blu\b/.test(how) ? 'solve-lu' : /\bqr\b/.test(how) ? 'solve-qr' : /svd/.test(how) ? 'solve-svd' : /least/.test(how) ? 'lsq' : /seidel/.test(how) ? 'gauss-seidel' : /jacobi/.test(how) ? 'jacobi' : /conjugate/.test(how) ? 'cg' : /^gauss(?:ian)?(?:\s+elimination)?$/.test(how) ? 'gauss' : 'gauss-jordan'
+    return { op: 'matrix', id, A: m[1], B: m[2], say: `Solve ${m[1]}X = ${m[2]}` }
+  }
+  const found = MATRIX_OPS.find(([re]) => re.test(low))
+  if (!A) {
+    if (found && (/\bmatrix\b/.test(low) || /^(?:det|determinant|eigen|rref|svd|transpose)/.test(low))) throw new MathError('Which matrix? Enter one like [1, 2; 3, 4], or name one from the matrix workspace, such as "determinant of A".', 'syntax')
+    return null
+  }
+  if (/\b(?:least\s+squares)\b/.test(low) && named.length > 1) return { op: 'matrix', id: 'lsq', A: named[0], B: named[1], say: `Least squares for ${named[0]} and ${named[1]}` }
+  if ((m = /\bproject(?:ion)?\s+(?:of\s+)?([A-Z]\w*)\s+on(?:to)?\s+(?:the\s+column\s+space\s+of\s+)?([A-Z]\w*)/i.exec(s)) && named.length > 1) return { op: 'matrix', id: 'projection', A: m[2], B: m[1], say: `Project ${m[1]} onto the column space of ${m[2]}` }
+  if ((m = /^(?:multiply\s+)?([A-Z]\w*)\s+(?:by|times)\s+([A-Z]\w*)$/.exec(s)) && named.length > 1) return { op: 'matrix', id: 'mul', A: m[1], B: m[2], say: `${m[1]} · ${m[2]}` }
+  if (!found) return null
+  return { op: 'matrix', id: found[1], A, say: `${found[1] === 'det' ? 'Determinant' : 'Matrix operation'} on ${A.length > 20 ? 'the matrix' : A}` }
+}
