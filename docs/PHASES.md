@@ -12,7 +12,7 @@ The long-term goal is one mathematical environment in which every tool shares th
 | **4. Numerical methods** | Root finders, interpolation, differentiation, quadrature, optimisation, ODE and PDE solvers, nonlinear least squares | Done |
 | **5. Engineering, transforms and specialised mathematics** | Units in the engine, transforms, control, number theory, graph theory | Planned |
 | **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
-| **7. Workspace and export** | Sessions, panels, notebooks, reports, desktop packaging | Planned |
+| **7. Workspace, export and public launch** | Sessions, panels, notebooks, reports, desktop packaging, search engine optimisation (SEO) | Planned |
 
 Commit messages use these numbers: `phase 2: activity description`.
 
@@ -48,8 +48,14 @@ Quantities with units as engine values, so that dimension checks happen inside t
 ### Phase 6: Tutor and richer input
 An optional language model that emits `Intent` objects, hints, practice problems, answer checking, handwriting, image and voice input.
 
-### Phase 7: Workspace and export
+### Phase 7: Workspace, export and public launch
 Several sessions and tabs, split and floating panels, notebooks, LaTeX and PDF reports, custom shortcuts and toolbars, desktop packaging.
+
+**Public launch and SEO** come last, when the project owner says the app is ready to be found. Until then `index.html` carries a `noindex` tag, which asks search engines not to list the site. Anyone with the link can still open it.
+- Remove the `noindex` tag.
+- Add a page description, a canonical address, a preview image and text for shared links, and structured data.
+- Add a `robots.txt` and a sitemap, and register the site with Google Search Console and Bing Webmaster Tools.
+- Give the main features addresses and readable text of their own, so that searches such as "math solver" can find them.
 
 ## Where the original phases went
 
@@ -71,6 +77,7 @@ Several sessions and tabs, split and floating panels, notebooks, LaTeX and PDF r
 | Interactive geometry, programs and the Math Box joined phase 3. | Requested by the project owner, to match the leading graphing calculators. They need only the base. |
 | Numerical methods were split from statistics. | Statistics needed only a few numerical routines. Solvers and convergence charts are a subject of their own, and differential equations (phase 3) come first. |
 | Natural language is a **deterministic grammar** first. A language model comes later and is optional. | It works offline and is testable, and it cannot invent a number. |
+| SEO waits for the end of phase 7. | Requested by the project owner. The site is online, but should not appear in searches while features are still being added. |
 | Algebra and calculus come before the tutor. | A tutor can only explain steps that an engine can produce. |
 | The final audit is a gate at the end of **every** phase. | Errors in a shared engine spread to everything above it. |
 
