@@ -1,4 +1,5 @@
 import { MathError } from './errors'
+import { reduceFraction } from './multipoly'
 import { D, withPrec } from './numeric'
 import { evalC } from './evalnum'
 import { Q, Q0, Q1, babs, bgcd, factorInt, isqrt } from './rational'
@@ -318,7 +319,7 @@ export function numDen(e: Expr): [Expr, Expr] {
   }
   return [e, ONE]
 }
-/** Puts everything over one denominator and cancels common polynomial factors in one variable. */
+/** Puts everything over one denominator and cancels common polynomial factors. */
 export function cancel(e: Expr): Expr {
   e = simplify(e)
   const [n, d] = numDen(e)
@@ -335,6 +336,8 @@ export function cancel(e: Expr): Expr {
       return mul_(top, pow_(bottom, -1))
     }
   }
+  const less = reduceFraction(N, Den)
+  if (less) return isConst(less[1]) ? expand(div_(less[0], less[1])) : mul_(less[0], pow_(less[1], -1))
   // Several variables: use exact division when one side divides the other.
   const q = divideMulti(N, Den)
   if (q) return q
@@ -443,5 +446,4 @@ export const synthDiv = (p: P, r: Q): { row: Q[]; carry: Q[] } => {
 
 rules.expand = expand
 rules.simplify = simplifyFull
-rules.factor = factorExpr
 export { I, babs, factorInt, isqrt }

@@ -1,9 +1,10 @@
 import { MathError } from './errors'
 import { cancel, factorQ, fromPoly, numDen, type P, pDivMod, pGcd, pMul, qPoly, toPoly } from './algebra'
+import { commonDivisor, multiple } from './multipoly'
 import { guessVar } from './calculus'
 import { Q, Q0, Q1 } from './rational'
 import { add_, mul_, pow_, rules } from './simplify'
-import { type Expr, num, type Of, sym } from './ast'
+import { type Expr, freeSyms, num, type Of, sym } from './ast'
 
 /** One partial fraction: top / (f^k), with the degree of top below the degree of f. */
 export interface Part { top: P; f: P; k: number }
@@ -44,4 +45,8 @@ export function apart(e: Expr, x: string): { a: Apart; result: Expr } {
   return { a, result: apartExpr(a, x) }
 }
 rules.apart = (e, v) => { if (v && v.k !== 'sym') throw new MathError('Name the variable, for example apart(1/(x^2-1), x)', 'type'); return apart(e, (v as Of<'sym'>)?.name ?? guessVar(e)).result }
+const whole = [rules.gcd, rules.lcm], wordy = (a: Expr[]) => a.length > 1 && a.some(x => freeSyms(x).size)
+const both = (a: Expr, b: Expr): Expr => { const g = commonDivisor(a, b); if (!g) throw new MathError('A common divisor with letters needs polynomials', 'type'); return g }
+rules.gcd = (...a) => (wordy(a) ? a.reduce(both) : whole[0](...a))
+rules.lcm = (...a) => (wordy(a) ? a.reduce((s, x) => multiple(s, x, both(s, x))) : whole[1](...a))
 export { back as polyExpr }

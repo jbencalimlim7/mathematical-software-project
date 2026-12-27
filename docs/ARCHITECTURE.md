@@ -70,6 +70,11 @@ The fields of the Statistics pages live in the store as one record of text (`for
 - [limits.ts](../src/engine/limits.ts) moves a limit to infinity and uses Gruntz's method. The same series code gives Taylor series.
 - [apart.ts](../src/engine/apart.ts) splits quotients of polynomials, also for the integrals.
 - [ode.ts](../src/engine/ode.ts) reads differential equations with its own reader, because `'` means transpose in the calculator. Each method proposes solutions, and only those that satisfy the equation at many points are used.
+- [odesys.ts](../src/engine/odesys.ts) solves linear systems through eigenvalues and generalized eigenvectors, and checks each formula by putting it back. It also finds and names equilibrium points, and prepares the paths of a phase portrait, which [Phase.tsx](../src/ui/Phase.tsx) draws.
+- [multipoly.ts](../src/engine/multipoly.ts) finds common divisors and factors of polynomials with several letters. It puts a large number in place of one letter, solves the smaller problem and reads the letter back from the digits. Only results that divide exactly are used.
+- [continuity.ts](../src/engine/continuity.ts) lists the places where a part of a function can break, and judges each by its two limits and its value.
+- [infsum.ts](../src/engine/infsum.ts) tests for convergence, then looks for an exact value. That value is used only when adding the terms with numbers agrees.
+- [regions.ts](../src/engine/regions.ts) integrates from the inside out and measures the whole region again with numbers. [vector.ts](../src/engine/vector.ts) turns line and surface integrals into such integrals.
 
 ## Geometry, programs and the Math Box
 

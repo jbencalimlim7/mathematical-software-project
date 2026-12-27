@@ -29,19 +29,21 @@ export interface OdeAnswer {
 const d_ = (y: string, k: number) => (k ? `${y}_9${k}` : y)
 const MAX = 6
 
-/** Rewrites primes and dy/dx, in calculator text or LaTeX, as the letters that stand for the derivatives. */
-function plain(src: string): { text: string; y: string | null; x: string | null } {
+/** Rewrites primes and dy/dx, in calculator text or LaTeX, as the letters that stand for the derivatives. With `many`, several unknowns are allowed and collected there. */
+export function plain(src: string, many?: Set<string>): { text: string; y: string | null; x: string | null } {
   let t = src.replace(/\\(?:mathrm|operatorname|differentialD)\s*(?:\{\s*d\s*\}|(?![a-zA-Z{]))/g, 'd').replace(/\\d?frac/g, '\\frac').replace(/[′’]/g, "'").replace(/″/g, "''").replace(/\\left|\\right/g, '').replace(/\\[,;:! ]/g, ' ')
   // The editor writes y'' as y^{\prime}^{\prime}, so all primes in a row are counted together
   t = t.replace(/(?:\s*\^\s*(?:\{\s*(?:(?:\\prime|\\doubleprime|')\s*)+\}|\\prime(?![a-zA-Z])|\\doubleprime(?![a-zA-Z])))+/g, p => "'".repeat((p.match(/\\prime|'/g) ?? []).length + 2 * (p.match(/\\doubleprime/g) ?? []).length))
   let y: string | null = null, x: string | null = null
-  const put = (f: string, k: number, v?: string) => { if (k > MAX) throw new MathError(`Derivatives up to the order ${MAX} are supported`); if (y && y !== f) throw new MathError('Only one unknown function can be solved for at a time', 'unsupported'); y = f; if (v) { if (x && x !== v) throw new MathError('All derivatives must be taken with respect to the same letter', 'syntax'); x = v } return ` ${d_(f, k)} ` }
+  const put = (f: string, k: number, v?: string) => { if (k > MAX) throw new MathError(`Derivatives up to the order ${MAX} are supported`); if (many) many.add(f); else if (y && y !== f) throw new MathError('Only one unknown function can be solved for at a time', 'unsupported'); y = f; if (v) { if (x && x !== v) throw new MathError('All derivatives must be taken with respect to the same letter', 'syntax'); x = v } return ` ${d_(f, k)} ` }
   t = t.replace(/\\frac\s*\{\s*d\s*(?:\^\s*\{?\s*(\d)\s*\}?)?\s*([a-zA-Z])\s*\}\s*\{\s*d\s*([a-zA-Z])\s*(?:\^\s*\{?\s*(\d)\s*\}?)?\s*\}/g, (_, n, f, v) => put(f, Number(n ?? 1), v))
   t = t.replace(/\(?\bd(?:\^\{?(\d)\}?)?\s?([a-zA-Z])\s*\/\s*d([a-zA-Z])(?:\^\{?(\d)\}?)?(?![a-zA-Z])\)?/g, (m, n, f, v) => { const s = put(f, Number(n ?? 1), v); return `${m[0] === '(' && !m.endsWith(')') ? '(' : ''}${s}${m[0] !== '(' && m.endsWith(')') ? ')' : ''}` })
   t = t.replace(/([a-zA-Z])\s*\^\s*\{?\s*\(\s*(\d)\s*\)\s*\}?/g, (_, f, n) => put(f, Number(n)))
   t = t.replace(/([a-zA-Z])\s*('+|")/g, (_, f, p) => put(f, p === '"' ? 2 : p.length))
   if (/'|"|\\(?:double)?prime/.test(t)) throw new MathError("A prime can only follow the unknown function, as in y'", 'syntax')
-  if (y) t = t.replace(new RegExp(`(${y}(?:_9\\d)?)\\s*\\(\\s*([a-zA-Z])\\s*\\)`, 'g'), (_, f, v) => { x ??= v; return ` ${f} ` }).replace(new RegExp(`${y}_9(\\d)`, 'g'), /[\\{]/.test(src) ? `${y}_{9$1}` : `${y}_9$1`)
+  const own = (f: string) => { t = t.replace(new RegExp(`(?<![a-zA-Z])(${f}(?:_9\\d)?)\\s*\\(\\s*([a-zA-Z])\\s*\\)`, 'g'), (all, w, v) => { if (many?.has(v)) return all; x ??= v; return ` ${w} ` }).replace(new RegExp(`${f}_9(\\d)`, 'g'), /[\\{]/.test(src) ? `${f}_{9$1}` : `${f}_9$1`) }
+  if (many) many.forEach(own)
+  else if (y) own(y)
   return { text: t, y, x }
 }
 export function readOde(src: string, s: Scope, letter?: string): Ode {
@@ -60,10 +62,11 @@ export function readOde(src: string, s: Scope, letter?: string): Ode {
   return { F, l, r, x, y, order }
 }
 /** LaTeX with primes in place of the letters for the derivatives. */
-export const odeLatex = (e: Expr, y: string) => toLatex(e).replace(new RegExp(`${y}_\\{9(\\d)\\}(\\^)?`, 'g'), (_, k, p) => { const t = +k > 3 ? `${y}^{(${k})}` : `${y}${"'".repeat(+k)}`; return p ? `\\left(${t}\\right)^` : t })
+export const odeLatex = (e: Expr, y: string) => primes(toLatex(e), y)
+const primes = (latex: string, y: string) => latex.replace(new RegExp(`(?<![a-zA-Z\\\\])${y}_\\{9(\\d)\\}(\\^)?`, 'g'), (_, k, p) => { const t = +k > 3 ? `${y}^{(${k})}` : `${y}${"'".repeat(+k)}`; return p ? `\\left(${t}\\right)^` : t })
 export const odeText = (e: Expr, y: string) => toText(e).replace(new RegExp(`${y}_9(\\d)`, 'g'), (_, k) => (+k > 3 ? `${y}^(${k})` : `${y}${"'".repeat(+k)}`))
 /** An equation in calculator text as LaTeX, with primes. */
-export function odeTypeset(src: string, known: { vars: string[]; fns: string[] }): string { const { text, y } = plain(src); return y ? odeLatex(parse(text, known), y) : toLatex(parse(text, known)) }
+export function odeTypeset(src: string, known: { vars: string[]; fns: string[] }): string { const all = new Set<string>(), { text } = plain(src, all); return [...all].reduce(primes, toLatex(parse(text, known))) }
 /** Starting values such as "y(0) = 1, y'(0) = 0". */
 export function readStart(src: string | undefined, o: Ode, s: Scope): Start[] {
   if (!src?.trim()) return []

@@ -14,6 +14,7 @@ import {
 import './calculus'
 import './apart'
 import './limits'
+import './infsum'
 import './solve'
 import './stats'
 import './statfns'

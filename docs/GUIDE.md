@@ -358,7 +358,7 @@ This page holds the solvers. Each one gives the answer and, where it can, the wo
 
 ### Solve step by step
 
-1. Choose a solver from the list. On a phone the list is at the top.
+1. Choose a solver from the list. Select a group, such as **Calculus**, to see the solvers in it. On a phone the list is at the top.
 2. Fill in the boxes, or select one of the **Examples**. Boxes marked optional may stay empty.
 3. Press Enter, or the blue button.
 4. Read the answer, then **Working** for the steps. A green tick says how the answer was checked.
@@ -385,15 +385,22 @@ You can also ask in the words bar. On this page the right solver opens by itself
 | Write a polynomial as a product | Factor |
 | Put a value in place of a letter | Substitute |
 | Divide one polynomial by another | Divide polynomials |
+| Find what two polynomials have in common | Common divisor |
 | Split a fraction into simpler fractions | Partial fractions |
 | Find a slope or rate of change | Derivative |
 | Find an antiderivative, F(x) + C | Indefinite integral |
 | Find an area, or the value between two limits | Definite integral |
 | See what a function approaches | Limit |
+| Find holes, jumps and gaps | Continuity |
 | Write a function as a sum of powers | Series |
-| Add the terms of a sequence | Sum |
+| Add the terms of a sequence, also without end | Sum |
 | Multiply the terms of a sequence | Product |
+| Integrate over a region, or find a volume | Multiple integral |
+| Study a function or field of x, y and z | Gradient, divergence, curl |
+| Integrate along a path, or find the work of a field | Line integral |
+| Integrate over a surface, or find a flow through it | Surface integral |
 | Solve an equation with y' or dy/dx | Differential equation |
+| Solve several of them together | System of differential equations |
 
 - **System of equations:** write one equation on each line.
 - **Solve for** may stay empty when there is only one letter.
@@ -412,6 +419,65 @@ When a limit does not exist, the page shows what happens on each side. When no f
 - Try: `limit of (1+1/x)^x as x goes to infinity`
 - Try: `taylor series of ln x around x = 1 to degree 4`
 
+### Continuity
+
+1. Choose **Continuity** and type the function.
+2. Leave **At the point** empty to see every place where it breaks. Type a number there to test one point.
+3. Select **Test**.
+
+| The page says | It means |
+|---|---|
+| Hole | Both sides meet, but the value is missing or different. One value would close it. |
+| Jump | The two sides end at different heights |
+| Grow without bound | The graph runs up or down next to a vertical line |
+| Edge of the domain | The function exists on one side only |
+
+A function that repeats, such as tan x, is tested between -10 and 10.
+
+- Try: `is sin(x)/x continuous at 0`
+- Try: `where is 1/(x^2-1) continuous`
+
+### Sums without end
+
+Choose **Sum** and type `inf` under **To**. The page first tests whether the sum settles, and names the test. Then it looks for the exact value. When there is no known formula, it adds the terms with numbers and marks the answer as numerical.
+
+- With a letter in it, such as x^k, the answer says for which values it holds.
+- A sum that grows or swings without end has no value. The page says so.
+
+- Try: `sum of 1/k^2 from k = 1 to infinity`
+- Try: `does the sum of 1/k converge`
+
+### Multiple integrals
+
+1. Choose **Multiple integral** and type the function. Use `1` to get the area or the volume of the region itself.
+2. Fill in one line for each letter: the letter, where it starts and where it stops.
+3. **Put the innermost letter first.** Its limits can use the letters on the lines below it. For the triangle under y = x, write y from 0 to x, and below it x from 0 to 1.
+4. For a circle, a cylinder or a ball, choose other **Coordinates**. You can still write the function with x, y and z. The page changes the letters and adds the extra factor.
+
+| Coordinates | Letters |
+|---|---|
+| polar | r and θ. Type `theta` for θ. |
+| cylindrical | r, θ and z |
+| spherical | ρ is the distance from the centre, φ the angle from the z-axis, θ the angle around it. Type `rho`, `phi` and `theta`. |
+
+- Try: `double integral of x y for y from 0 to x and x from 0 to 1`
+- Try: `double integral of x^2 + y^2 for r from 0 to 2 and theta from 0 to 2pi`
+
+### Fields, paths and surfaces
+
+A field is written with brackets and commas, one part for each direction: `(x y, y z, z x)`. A path is written the same way with the letter t, and a surface with u and v.
+
+- **Gradient, divergence, curl:** type a function to get its gradient and Laplacian. Type a field to get its divergence and curl, and its potential when it has one.
+- **Line integral:** type a field to get the work along the path. Type a function to add it up along the length. With the function `1` you get the length of the path.
+- **Surface integral:** type a field to get the flow through the surface. Type a function to add it up over the area. With the function `1` you get the area.
+- **Graph in 3D** draws surfaces, paths and fields in space.
+
+Angles are always in radians on these pages.
+
+- Try: `gradient of x^2 y at (1, 2)`
+- Try: `curl of (x y, y z, z x)`
+- Try: `line integral of (-y, x) along (cos(t), sin(t)) from 0 to 2pi`
+
 ### Differential equations
 
 1. Choose **Differential equation**.
@@ -424,11 +490,33 @@ When a limit does not exist, the page shows what happens on each side. When no f
 - When no formula is found, give starting values. The page then follows the solution with numbers.
 - Angles are always in radians here.
 
+### Systems and phase portraits
+
+1. Choose **System of differential equations**.
+2. Write one equation on each line, such as `x' = x + y` and `y' = 4x + y`. Select **Add an equation** for a third.
+3. To follow one solution, type a starting value for every letter, such as `x(0) = 1, y(0) = 0`.
+4. Select **Solve**.
+
+With two letters you also see the **phase portrait**. Each line is one solution, followed in the direction of its arrow. The horizontal axis is the first letter and the vertical axis is the second.
+
+| In the picture | Meaning |
+|---|---|
+| Filled dot | Stable: paths close to it stay or end there |
+| Open dot | Unstable: paths leave it |
+| Grey dot | Paths circle around it, or the test does not decide |
+| Square and thick line | Your starting values and their path |
+
+- Systems with fixed numbers in front of the letters get a formula where one exists. Other systems are shown by their equilibrium points, the portrait, and values at a few times.
+- An equation with x'' becomes two: write x' = v, and v' for the rest.
+
+- Try: `solve x' = x + y, y' = 4x + y`
+- Try: `solve x' = y, y' = -sin(x) with x(0) = 1, y(0) = 0`
+
 ### Use the answer elsewhere
 
 The buttons under the answer appear when they fit it.
 
-- **Graph** draws the problem in the 2D graph.
+- **Graph** draws the problem in the 2D graph, and **Graph in 3D** in the 3D graph.
 - **Send to UltraCalc** puts the calculation in the calculator history.
 - **Copy** and **LaTeX** copy the answer as text or for a document.
 

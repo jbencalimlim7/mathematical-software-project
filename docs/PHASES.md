@@ -8,7 +8,7 @@ The long-term goal is one mathematical environment in which every tool shares th
 | --- | --- | --- |
 | **1. Base** | Shared engine, scientific calculator, 2D graphs, matrix workbench, questions in words | Done |
 | **2. 3D graphing, statistics and probability** | A 3D Graph section and a Statistics section | Done |
-| **3. Algebra, calculus, geometry and programs** | Interactive geometry, programs and a Math Box, and a Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, differential equations | In progress |
+| **3. Algebra, calculus, geometry and programs** | Interactive geometry, programs and a Math Box, and a Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, vector calculus, differential equations | Done |
 | **4. Numerical methods** | Root finders, interpolation, quadrature, ODE and PDE solvers, optimisation | Planned |
 | **5. Engineering, transforms and specialised mathematics** | Units in the engine, transforms, control, number theory, graph theory | Planned |
 | **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
@@ -26,17 +26,14 @@ Shared expression engine, scientific calculator, graphing calculator, matrix wor
 - **Statistics** is a section with one data table. It covers descriptive statistics, regression with several inputs, residuals, ten tests with confidence intervals, twelve distributions, counting, events, Bayes' theorem and expected value.
 - Data columns are lists in the calculator, and the words bar understands requests about both sections.
 
-### Phase 3: Algebra, calculus, geometry and programs (in progress)
-Done:
-- **Computer Algebra System**, a page of its own that can open in its own window. It holds eighteen solvers: equations, systems, inequalities, numerical solving, simplify, expand, factor, substitute, polynomial division, partial fractions, derivative, indefinite and definite integral, limit, series, sum, product and differential equations. They show working and check the answer where they can.
+### Phase 3: Algebra, calculus, geometry and programs (done)
+- **Computer Algebra System**, a page of its own that can open in its own window. It holds twenty-five solvers: equations, systems, inequalities, numerical solving, simplify, expand, factor, substitute, polynomial division, common divisor, partial fractions, derivative, indefinite and definite integral, limit, continuity, series, finite and infinite sum, product, multiple integrals, gradient with divergence and curl, line and surface integrals, differential equations, and systems of them with phase portraits. They show working and check the answer where they can.
 - **Geometry**: figures from points, lines, circles and polygons that keep their properties while points move, with measurements, transformations and loci.
 - **Programs**: a language in the style of Python, with a guide on the page, loops, conditions, lists and functions on the exact engine.
 - **Math Box**: dice and coin experiments, number line, unit circle, half circle and clock, as on the Casio fx-991CW, and sequences with recursion and cobwebs.
 - **Loans and savings** in UltraCalc, and **logistic and sine regression** in Statistics.
 - **Home**, a page that presents the features. The base calculator is now called **UltraCalc**.
 - **Menu bar and All features page**, with a side bar that people can change.
-
-Still to come: continuity, multivariate polynomial GCD, infinite sums, multiple integrals over regions, vector calculus (divergence, curl, line and surface integrals), systems of differential equations and phase portraits. The 3D section already draws what multiple integrals and vector calculus need.
 
 ### Phase 4: Numerical methods
 Root finders, interpolation, quadrature, ODE and PDE solvers and optimisation, each with convergence charts and error estimates. Nonlinear least squares joins the Fit page.

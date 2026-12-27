@@ -31,7 +31,7 @@ export type Intent =
   | { op: 'setting'; key: 'angle' | 'theme' | 'digits'; value: string; say: string }
   | { op: 'open'; workspace: 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'features'; set?: Record<string, string>; say: string }
   /** Opens a solver of the Computer Algebra System, for a question that has no form in the calculator. */
-  | { op: 'solver'; id: SolverId; fields: { f: string; v?: string; c?: string }; say: string }
+  | { op: 'solver'; id: SolverId; fields: { f: string; g?: string; v?: string; a?: string; b?: string; n?: string; c?: string }; say: string }
   /** Fills in a page of the Statistics section and opens it. */
   | { op: 'stats'; set: Record<string, string>; say: string }
   | { op: 'unsupported'; phase: string; say: string }
@@ -119,6 +119,9 @@ export function interpret(input: string, ctx: NlContext): Intent {
   }
   if ((m = /^(?:(?:calculate|show|write|give)\s+)?(.*?)\s*(?:as a decimal|numerically|in decimals?|approximately)$/i.exec(s))) { const e = read(m[1]); return { op: 'evaluate', expr: `approx(${e})`, domain: 'arithmetic', say: 'Decimal value' } }
 
+  const more = severalLetters(s, read)
+  if (more) return more
+
   // area between curves
   if ((m = /^area\s+(?:between|enclosed by|bounded by)\s+(?:the\s+)?(?:curves?\s+|graphs?\s+)?(?:of\s+)?(.+?)\s+and\s+(.+?)(?:\s+(?:from|between)\s+(.+?)\s+(?:to|and)\s+(.+))?$/i.exec(s))) {
     const strip = (t: string) => read(t).replace(/^y\s*=\s*/, '')
@@ -201,12 +204,38 @@ export function interpret(input: string, ctx: NlContext): Intent {
     throw err
   }
 }
-/** A differential equation, such as y' = x y with y(0) = 1. */
+/** Continuity, convergence, and calculus with several letters. These have pages of their own. */
+function severalLetters(s: string, read: (t: string) => string): Intent | null {
+  let m: RegExpExecArray | null
+  const to = (id: SolverId, fields: Extract<Intent, { op: 'solver' }>['fields'], say: string): Intent => ({ op: 'solver', id, fields, say }), fun = (t: string) => read(t).replace(/^y\s*=\s*/, ''), at = (t?: string) => (t ? { a: read(t.replace(/^[a-z]\s*=\s*/i, '')) } : {})
+  if ((m = /^(?:is|check (?:if|whether)|test (?:if|whether))\s+(.+?)\s+(?:is\s+)?continuous(?:\s+(?:at|when|where|for)\s+(.+))?$/i.exec(s)) || (m = /^(?:where\s+is|when\s+is)\s+(.+?)\s+(?:dis)?continuous$/i.exec(s)) || (m = /^(?:continuity|discontinuit(?:y|ies)|holes?(?:\s+and\s+jumps?)?|jumps?)\s+(?:of|in|for)\s+(.+?)(?:\s+at\s+(.+))?$/i.exec(s))) return to('continuity', { f: fun(m[1]), ...at(m[2]) }, 'Test for continuity')
+  if ((m = /^(?:does|do|will|test (?:if|whether))\s+(?:the\s+)?(?:infinite\s+)?(?:sum|series)\s+(?:of\s+)?(.+?)(?:\s+(?:for\s+\w+\s+)?from\s+(?:([a-z])\s*=\s*)?(-?\d+)(?:\s+to\s+(?:inf\w*|∞))?)?\s+(?:converges?|diverges?)$/i.exec(s))) { const f = read(m[1]), v = m[2] ?? ['k', 'n', 'i', 'j', 'm'].find(l => new RegExp(`(?<![a-z])${l}(?![a-z])`).test(f)) ?? 'k'; return to('sum', { f, v, a: m[3] ?? '1', b: 'inf' }, 'Test the sum for convergence') }
+  const area = /^(?:(?:find|calculate)\s+)?(?:the\s+)?(?:double\s+integral\s+of|triple\s+integral\s+of|(?:double|triple|multiple)\s+integral|volume\s+under|surface\s+integral\s+of|integrate)\s+(.+?)\s+(?:for|over|with|where)\s+([a-z]+\s+from\s+.+)$/i.exec(s)
+  if (area) {
+    const parts = area[2].split(/\s*(?:,|\band\b)\s*(?=[a-z]+\s+from\s)/i).map(p => /^([a-z]+)\s+from\s+(.+?)\s+to\s+(.+)$/i.exec(p.trim())), rows = parts.every(p => p) ? { v: parts.map(p => p![1]).join('\n'), a: parts.map(p => bound(read, p![2])).join('\n'), b: parts.map(p => bound(read, p![3])).join('\n') } : null
+    if (rows && parts.length > 1) {
+      const over = /^surface/i.test(s.replace(/^the\s+/i, '')) ? /^(.+?)\s+over\s+(.+)$/i.exec(area[1]) : null
+      if (over) return to('surface', { f: read(over[1]), g: read(over[2]), ...rows }, 'Surface integral')
+      const vs = parts.map(p => p![1]), n = vs.includes('rho') ? 'spherical' : vs.includes('r') && vs.includes('theta') ? (vs.length > 2 ? 'cylindrical' : 'polar') : ''
+      return to('multi', { f: fun(area[1].replace(/^z\s*=\s*/, '')), n, ...rows }, `${parts.length > 2 ? 'Triple' : 'Double'} integral`)
+    }
+  }
+  if ((m = /^(?:the\s+)?(?:gradient|grad|divergence|div|curl|rotation|laplacian|potential)(?:\s+(?:and|,)\s+(?:gradient|divergence|curl|laplacian|potential))*\s+(?:function\s+)?(?:of|for)\s+(?:the\s+)?(?:(?:vector\s+)?field\s+)?(.+?)(?:\s+at\s+(\(.+\)))?$/i.exec(s))) return to('field', { f: read(m[1]), ...at(m[2]) }, 'Gradient, divergence and curl')
+  if ((m = /^(?:is\s+)(?:the\s+)?(?:(?:vector\s+)?field\s+)?(\(.+\))\s+(?:a\s+)?conservative(?:\s+field)?$/i.exec(s))) return to('field', { f: read(m[1]) }, 'Test whether the field is conservative')
+  if ((m = /^(?:the\s+)?(?:line|path|contour|curve)\s+integral\s+of\s+(.+?)\s+(?:along|over|on)\s+(?:the\s+(?:path|curve)\s+)?(\(.+\))\s+(?:from|for)\s+(?:([a-z])\s*(?:=|from)\s*)?(.+?)\s+to\s+(.+)$/i.exec(s))) return to('line', { f: read(m[1]), g: read(m[2]), v: m[3] ?? '', a: read(m[4]), b: read(m[5]) }, 'Line integral')
+  return null
+}
+/** A differential equation, such as y' = x y with y(0) = 1, or several at once. */
 function odeIntent(s: string): Intent | null {
   const t = s.replace(FILLER, '').replace(/[?.]+$/, '').replace(/^(?:(?:solve|find|what is)\s+)?(?:the\s+)?(?:solution\s+(?:of|to)\s+)?(?:the\s+)?(?:(?:ordinary\s+)?differential\s+equation|ode)?\s*(?:of\s+)?/i, '').trim()
   if (!/=/.test(t) || !/\b[a-zA-Z]\s*'+(?!\w)|\bd(?:\^?2)?[a-zA-Z]\s*\/\s*d[a-zA-Z]|\\frac\s*\{\s*(?:\\mathrm\{d\}|d)\s*(?:\^\{?2\}?)?\s*[a-zA-Z]\s*\}|\^\{(?:\\prime)+\}/.test(t)) return null
   // A transposed matrix such as A' is not a derivative
   if (/^[A-Z]\s*'|=\s*[A-Z]'/.test(t) || /\[/.test(t)) return null
+  const unknown = new Set([...t.matchAll(/\b([a-zA-Z])\s*'|\bd([a-zA-Z])\s*\/\s*d[a-zA-Z]|\\frac\s*\{\s*(?:\\mathrm\{d\}|d)\s*([a-zA-Z])\s*\}|([a-zA-Z])\s*\^\{(?:\\prime)+\}/g)].map(x => x[1] ?? x[2] ?? x[3] ?? x[4]))
+  if (unknown.size > 1) {
+    const all = splitTop(t.replace(/;|\s+(?:with|where|when|if|given)\s+(?:that\s+)?/gi, ',').replace(/^(?:the\s+)?system\s+(?:of\s+(?:differential\s+)?equations\s+)?/i, '')).map(p => p.trim()), start = all.filter(p => /^[a-z]\s*\(\s*-?[\d.]+\s*\)\s*=/i.test(p)), eqs = all.filter(p => !start.includes(p))
+    if (eqs.length === unknown.size) return { op: 'solver', id: 'odes', fields: { f: eqs.join('\n'), v: '', c: start.join(', ') }, say: 'Solve the system of differential equations' }
+  }
   const m = /^(.+?)(?:\s*[,;]\s*|\s+(?:with|where|when|if|given|and)\s+(?:that\s+)?)([a-z]\s*'*\s*\(.+\)\s*=.+)$/i.exec(t)
   return { op: 'solver', id: 'ode', fields: { f: (m ? m[1] : t).trim(), v: '', ...(m && { c: m[2].trim() }) }, say: 'Solve the differential equation' }
 }

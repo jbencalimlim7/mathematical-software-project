@@ -150,7 +150,7 @@ const hasDec = (e: Expr): boolean => e.k === 'dec' || ('a' in e && e.a.some(hasD
 export function eigenvectors(a: M, l: Expr): Expr[][] {
   return nullspace(map(a, (x, i, j) => (i === j ? sub_(x, l) : x))).map(clearDenominators)
 }
-function clearDenominators(v: Expr[]): Expr[] {
+export function clearDenominators(v: Expr[]): Expr[] {
   if (!v.every(isNum)) return v
   const q = v.map(x => (x as { v: import('../rational').Q }).v), l = q.reduce((s, x) => (s * x.d) / gcd(s, x.d), 1n)
   return v.map(x => mul_(x, num(l)))

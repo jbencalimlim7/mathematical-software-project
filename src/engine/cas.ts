@@ -6,6 +6,12 @@ import { antiderivative, diff, type Step, verifyAntiderivative } from './calculu
 import { apart, partExpr, polyExpr } from './apart'
 import { infSign, limitOf, limitText, type LimitAnswer, sameValue, seriesExpr, seriesOf } from './limits'
 import { odeLatex, readOde, readStart, slopeOf, solveOde } from './ode'
+import { type Phase, readStarts, readSystem, solveOdeSystem } from './odesys'
+import { continuity, judge, type Place } from './continuity'
+import { infiniteSum } from './infsum'
+import { commonDivisor, factorFull, multiple } from './multipoly'
+import { changeOf, type Coordinates, integralLatex, type Range, reachOf, regionIntegral, TILT } from './regions'
+import { AXES, curl, divergence, gradient, laplacian, lineIntegral, partsOf, potential, surfaceIntegral, vec } from './vector'
 import { expand, factorExpr, fromPoly, numDen, pDivMod, qPoly, simplifyFull, toPoly } from './algebra'
 import { C, D, withPrec } from './numeric'
 import { toLatex, toText } from './print'
@@ -14,7 +20,7 @@ import { Q0 } from './rational'
 import { contains, dec, type Expr, fn, freeSyms, has, intOf, isConst, isNum, isSym, isZero, key, list, num, type Of, rel, subst, sym, ZERO } from './ast'
 
 /** The solvers of the Computer Algebra System. Each one is a question to the shared engine, plus its working and a check. */
-export type SolverId = 'equation' | 'system' | 'inequality' | 'numeric' | 'simplify' | 'expand' | 'factor' | 'substitute' | 'divide' | 'apart' | 'derivative' | 'indefinite' | 'integral' | 'limit' | 'series' | 'ode' | 'sum' | 'product'
+export type SolverId = 'equation' | 'system' | 'inequality' | 'numeric' | 'simplify' | 'expand' | 'factor' | 'substitute' | 'divide' | 'apart' | 'derivative' | 'indefinite' | 'integral' | 'limit' | 'series' | 'ode' | 'sum' | 'product' | 'gcd' | 'continuity' | 'multi' | 'field' | 'line' | 'surface' | 'odes'
 /** What is filled in, as LaTeX or calculator text. An empty letter is chosen from the expression. A system has one equation on each line of `f`. */
 export interface CasQuery { id: SolverId; f: string; g?: string; v?: string; a?: string; b?: string; n?: string; c?: string }
 export interface Working { title: string; latex: string }
@@ -29,6 +35,12 @@ export interface CasAnswer {
   parts: Form[]
   /** Expressions that show the question on the 2D graph. */
   graph: string[]
+  /** Expressions for the 3D graph. */
+  graph3?: string[]
+  /** How far the 3D graph must reach to show a path or a surface well. */
+  reach?: number
+  /** A phase portrait, for a system of two differential equations. */
+  phase?: Phase | null
 }
 
 /** The rules that a derivative used, ready to show. */
@@ -191,6 +203,15 @@ function limitSteps(f: Expr, v: string, a: Expr, side: number, value: Expr | nul
   return out
 }
 const ORDER = ['First', 'Second', 'Third']
+const words = (t: string) => `\\text{${t}}`
+/** An answer in words. */
+const inWords = (r: Result, text: string, latex = words(text)): Result => ({ ...r, kind: 'relation', main: { text, latex }, approx: null, forms: [], status: trace.numerical ? 'numerical' : 'exact' })
+const BREAKS: Record<Place['kind'], string> = { continuous: 'Continuous', hole: 'Hole', jump: 'Jump', infinite: 'No limit, because the values grow without bound', swings: 'No limit, because the values keep swinging', edge: 'Edge of the domain', outside: 'Not defined around this point' }
+/** The limits from both sides and the value at a point where a function was tested. */
+function sidesOf(p: Place, v: string): string {
+  const X = toLatex(sym(v)), A = toLatex(p.at), one = (s: 'left' | 'right', m: string) => { const L = p.L?.[s]; return L ? `\\lim_{${X}\\to ${A}^{${m}}}f=${L.value ? sayLimit(L.value) : L.real ? words('none') : words('not defined')}` : '' }
+  return [one('left', '-'), one('right', '+'), `f\\left(${A}\\right)${p.value ? `=${toLatex(p.value)}` : `\\;${words('is not defined')}`}`].filter(Boolean).join(',\\quad ')
+}
 
 export function solveCas(q: CasQuery, s: Scope): CasAnswer {
   trace.reset()
@@ -201,7 +222,102 @@ export function solveCas(q: CasQuery, s: Scope): CasAnswer {
   const onX = (e: Expr, v: string) => `y = ${toText(v === 'x' ? e : subst(e, new Map([[v, sym('x')]])))}`
   const plot = (v: string, ...es: Expr[]) => (es.every(e => [...freeSyms(resolve(e, s, [v]))].every(x => x === v)) ? es.map(e => onX(e, v)) : [])
 
+  /** Calculus with several letters measures angles in radians. */
+  const rad: Scope = { ...s, settings: { ...s.settings, angle: 'rad' } }, turned = (...es: Expr[]) => { const t = s.settings.angle !== 'rad' && es.some(e => contains(e, x => x.k === 'fn' && ['sin', 'cos', 'tan', 'sec', 'csc', 'cot'].includes(x.name))); if (t) trace.notes.add('Angles are in radians here.'); return t }
+  const form = (label: string, e: Expr): Form => ({ label, text: toText(e), latex: toLatex(e) })
+  /** The ranges on the lines of v, a and b, from the inside out. */
+  const ranges = (own: string[] = [], swap = new Map<string, Expr>()): Range[] => {
+    const [vs, as, bs] = [q.v, q.a, q.b].map(t => (t ?? '').split('\n')), n = vs.filter(t => t.trim()).length
+    if (!n) throw new MathError('Name the letters to integrate over', 'syntax')
+    const names_ = vs.slice(0, n).map(t => { const e = simplify(subst(readInput(t || ' ', rad), swap)); if (!isSym(e) || isConst(e)) throw new MathError(`"${t}" is not a letter to integrate over`, 'syntax'); return e.name }), all = [...names_, ...own]
+    return names_.map((v, i) => { const [a, b] = [as[i], bs[i]].map((t, j) => simplify(resolve(subst(read(t, `where ${v === TILT ? 'φ' : v} ${j ? 'stops' : 'starts'}`, rad), swap), rad, all))); return { v, a, b } })
+  }
+  const measured = (check: boolean | null): CasAnswer['check'] => (check ? { ok: true, text: 'A separate numerical integration over the whole region gives the same value.' } : null)
   switch (q.id) {
+    case 'gcd': {
+      const a = read(q.f, 'the first polynomial', s), b = read(q.g, 'the second polynomial', s), [A, B] = [a, b].map(e => simplify(resolve(e, s))), g = commonDivisor(A, B), call = fn('gcd', a, b)
+      if (!g) throw new MathError('A common divisor needs two polynomials', 'type')
+      const G = factorFull(g), L = multiple(A, B, g), [fa, fb] = [A, B].map(factorFull)
+      return { ...none, ...show(G, call, toLatex(call)), steps: [{ title: 'Factor both', latex: `${toLatex(a)}=${toLatex(fa)}` }, { title: 'Take every factor that is in both', latex: `${toLatex(b)}=${toLatex(fb)}` }], parts: [form('Least common multiple', L)], check: same(mul_(g, L), mul_(A, B), 'The common divisor times the common multiple equals the product of the two.') }
+    }
+    case 'continuity': {
+      const f0 = functionIn(q.f, s), v = letter(q, f0, s), f = resolve(f0, s, [v]), X = toLatex(sym(v)), out = show(ZERO, f0, `f\\left(${X}\\right)=${toLatex(f0)}`), graph = plot(v, f0)
+      if (q.a?.trim()) {
+        const a = simplify(resolve(read(q.a, 'a point', s), s)), p = judge(f, simplify(f), v, a), yes = p.kind === 'continuous', at = toText(a), side = p.kind === 'edge' && p.value && [p.L?.left, p.L?.right].some(l => l?.value && sameValue(l.value, p.value!))
+        const say = yes ? `Continuous at ${v} = ${at}` : side ? `Continuous at ${v} = ${at} from the side where it is defined` : `Not continuous at ${v} = ${at}`
+        if (p.kind === 'hole' && p.L?.value) out.result.notes.push(`Setting f(${at}) = ${toText(p.L.value)} would close the hole.`)
+        return { ...none, expr: '', result: inWords(out.result, say), parts: yes ? [] : [{ label: 'Kind', text: BREAKS[p.kind], latex: words(BREAKS[p.kind]) }], steps: [{ title: 'Both one-sided limits and the value must be the same', latex: sidesOf(p, v) }], check: p.L ? nearCheck(simplify(f), v, a, p.L) : null, graph }
+      }
+      const c = continuity(f, v), end = (e: Expr | null, k: number) => (e ? toLatex(e) : k < 0 ? '-\\infty' : '\\infty'), endT = (e: Expr | null, k: number) => (e ? toText(e) : k < 0 ? '-inf' : 'inf')
+      if (c.repeats) out.result.notes.push('The function repeats or has many steps, so the points between -10 and 10 are listed.')
+      const text = c.repeats ? (c.places.length ? `Not continuous at ${c.places.length} ${c.places.length > 1 ? 'points' : 'point'} between -10 and 10` : 'No break between -10 and 10') : c.spans.length ? `Continuous on ${c.spans.map(p => `${p.loIn ? '[' : '('}${endT(p.lo, -1)}, ${endT(p.hi, 1)}${p.hiIn ? ']' : ')'}`).join(' ∪ ')}` : 'Not defined on any interval'
+      const latex = c.repeats || !c.spans.length ? words(text) : `${words('Continuous on ')}\\;${c.spans.map(p => `\\left${p.loIn ? '[' : '('}${end(p.lo, -1)},\\;${end(p.hi, 1)}\\right${p.hiIn ? ']' : ')'}`).join('\\cup ')}`
+      return { ...none, expr: '', result: inWords(out.result, text, latex), parts: c.places.slice(0, 30).map(p => ({ label: `At ${v} = ${toText(p.at)}`, text: BREAKS[p.kind], latex: words(BREAKS[p.kind]) })), steps: c.places.slice(0, 8).map(p => ({ title: `Look at ${v} = ${toText(p.at)} from both sides`, latex: sidesOf(p, v) })), graph }
+    }
+    case 'multi': {
+      const kind = (q.n?.trim() || 'cartesian') as Coordinates, change = changeOf(kind), swap = new Map<string, Expr>(kind === 'spherical' ? [['phi', sym(TILT)]] : []), rs = ranges([], swap), f0 = read(q.f, 'a function', rad)
+      if (rs.length < 2 || rs.length > 3) throw new MathError('Give two or three ranges. For one, use Definite integral.', 'syntax')
+      if (['rel', 'list', 'mat', 'assign'].includes(f0.k)) throw new MathError('Enter a function, such as x y', 'syntax')
+      const need = { cartesian: [], polar: ['r', 'theta'], cylindrical: ['r', 'theta', 'z'], spherical: ['rho', TILT, 'theta'] }[kind]
+      if (!need) throw new MathError('Choose the coordinates', 'syntax')
+      if (need.length && (need.length !== rs.length || need.some(v => !rs.some(r => r.v === v)))) throw new MathError(`These coordinates use ${need.map(v => ({ [TILT]: 'φ', theta: 'θ', rho: 'ρ' })[v] ?? v).join(', ')}`, 'syntax')
+      const f = simplify(resolve(subst(f0, swap), rad, [...rs.map(r => r.v), ...(change ? AXES : [])])), g = change ? simplifyFull(mul_(subst(f, change.put), change.factor)) : f, m = regionIntegral(g, rs), bracket = (e: Expr) => (e.k === 'add' ? `\\left(${toLatex(e)}\\right)` : toLatex(e)), asked = `${change ? `${rs.length > 2 ? '\\iiint' : '\\iint'}${bracket(subst(f0, swap))}\\,\\mathrm{d}${rs.length > 2 ? 'V' : 'A'}=` : ''}${integralLatex(bracket(change ? g : f0), rs)}`, t = turned(g, ...rs.flatMap(r => [r.a, r.b]))
+      const steps = change ? [{ title: `Write x${kind === 'polar' ? ' and y' : ', y and z'} in the new coordinates, and multiply by ${change.say}`, latex: `${[...change.put].map(([k, e]) => `${k}=${toLatex(e)}`).join(',\\;')}\\quad\\Rightarrow\\quad ${toLatex(g)}` }, ...m.steps] : m.steps
+      const plainF = change ? subst(g, new Map([[TILT, sym('p')]])) : f0, call = rs.reduce((e, r) => fn('integral', e, sym(r.v === TILT ? 'p' : r.v), r.a, r.b), plainF), out = show(m.value, call, asked)
+      return { ...none, ...out, expr: t || trace.numerical ? '' : out.expr, steps, check: measured(m.check), graph3: !change && rs.length === 2 && [...freeSyms(f)].every(v => v === 'x' || v === 'y') ? [`z = ${toText(f)}`] : [] }
+    }
+    case 'field': {
+      const raw = read(q.f, 'a function or a field', rad), e = resolve(raw, rad, AXES), F = partsOf(e, 'A field')?.map(x => simplify(x)) ?? null, f = F ? null : simplify(e), vars = AXES.slice(0, F ? F.length : has(f!, 'z') ? 3 : 2), P = q.a?.trim() ? partsOf(resolve(read(q.a, 'a point', rad), rad), 'A point') : null
+      if (['rel', 'assign'].includes(e.k)) throw new MathError('Enter a function such as x^2 y, or a field such as (x y, y z, z x)', 'syntax')
+      if (F?.length === 2 && F.some(x => has(x, 'z'))) throw new MathError('A field with two parts cannot use z. Add a third part.', 'type')
+      if (P && P.length !== vars.length) throw new MathError(`The point needs ${vars.length} coordinates, one for each of ${vars.join(', ')}`, 'type')
+      const at = P && new Map(vars.map((v, i) => [v, P[i]])), here = (x: Expr) => simplifyFull(subst(x, at!)), parts: Form[] = [], steps: Working[] = [], list_ = (label: string, xs: Expr[]) => { const one = (ys: Expr[]) => (ys.length > 1 ? { text: `(${ys.map(toText).join(', ')})`, latex: vec(ys) } : { text: toText(ys[0]), latex: toLatex(ys[0]) }); parts.push({ label, ...one(xs) }); if (at) parts.push({ label: `${label} at ${one(P!).text}`, ...one(xs.map(here)) }) }
+      let lead: Expr, sign: string
+      turned(e)
+      if (f) {
+        const g = gradient(f, vars)
+        lead = list(g); sign = '\\nabla f'
+        vars.forEach((v, i) => steps.push({ title: `Differentiate with respect to ${v}, and treat the other letters as numbers`, latex: `\\frac{\\partial f}{\\partial ${v}}=${toLatex(g[i])}` }))
+        list_('Gradient', g); list_('Laplacian', [laplacian(f, vars)])
+        if (P) parts.push(form('Steepest slope at this point', simplifyFull(pow_(add_(...g.map(x => pow_(here(x), 2))), num(1, 2)))))
+      } else {
+        const D_ = divergence(F!), C_ = curl(F!), own: Working[] = [], p = potential(F!, own), closed = C_.every(isZero), [a, b, c] = F!.map(toLatex)
+        lead = D_; sign = '\\nabla\\cdot\\mathbf{F}'
+        steps.push({ title: 'Divergence: differentiate each part by its own letter and add up', latex: `${F!.map((x, i) => `\\frac{\\partial}{\\partial ${vars[i]}}\\left(${toLatex(x)}\\right)`).join('+')}=${toLatex(D_)}` }, { title: F!.length === 2 ? 'Curl: how much the field turns' : 'Curl: compare the parts in pairs', latex: F!.length === 2 ? `\\frac{\\partial}{\\partial x}\\left(${b}\\right)-\\frac{\\partial}{\\partial y}\\left(${a}\\right)=${toLatex(C_[0])}` : `\\begin{vmatrix}\\mathbf{i}&\\mathbf{j}&\\mathbf{k}\\\\\\partial_{x}&\\partial_{y}&\\partial_{z}\\\\${a}&${b}&${c}\\end{vmatrix}=${vec(C_)}` }, ...(p ? own : []))
+        list_('Divergence', [D_]); list_('Curl', C_)
+        if (p) parts.push(form('Potential', p))
+        trace.notes.add(p ? 'The curl is zero, so the field is conservative wherever it is defined without holes: it is the gradient of the potential.' : closed ? 'The curl is zero, but no formula for a potential was found.' : 'The curl is not zero, so the field is not conservative. It has no potential.')
+      }
+      const out = show(lead, lead, f ? `f=${toLatex(raw)}` : `\\mathbf{F}=${vec(partsOf(raw, 'A field') ?? F!)}`), flat = [...freeSyms(e)].every(v => vars.includes(v)), items = F ? [`field(${F.map(toText).join(', ')})`] : [`z = ${toText(f!)}`]
+      out.result = { ...out.result, main: { ...out.result.main, latex: `${sign}=${f ? vec((lead as Of<'list'>).a as Expr[]) : toLatex(lead)}` }, approx: null }
+      return { ...none, ...out, expr: '', steps, parts: parts.slice(1), graph: flat && F?.length === 2 ? items : [], graph3: flat && F?.length !== 2 && !(f && vars.length > 2) ? items : [] }
+    }
+    case 'line': case 'surface': {
+      const f0 = read(q.f, 'a function or a field', rad), r0 = partsOf(read(q.g, q.id === 'line' ? 'the path' : 'the surface', rad), q.id === 'line' ? 'A path' : 'A surface')
+      if (!r0) throw new MathError(q.id === 'line' ? 'A path needs two or three parts, such as (cos(t), sin(t))' : 'A surface needs three parts, such as (u, v, u^2 + v^2)', 'syntax')
+      const line = q.id === 'line', rs = line ? [] : ranges(), t = line ? (q.v?.trim() ? letter(q, list(r0), rad) : letters(list(r0), rad).find(v => v === 't') ?? letters(list(r0), rad)[0] ?? 't') : '', own = line ? [t] : rs.map(r => r.v)
+      if (own.some(v => AXES.includes(v) && has(f0, v))) throw new MathError('Use letters other than x, y and z for the path or the surface, such as t, u and v', 'syntax')
+      const f = simplify(resolve(f0, rad, AXES)), r = r0.map(p => simplify(resolve(p, rad, own))), [a, b] = line ? [read(q.a, `where ${t} starts`, rad), read(q.b, `where ${t} stops`, rad)].map(x => simplify(resolve(x, rad))) : [ZERO, ZERO]
+      const m = line ? lineIntegral(f, r, t, a, b) : surfaceIntegral(f, r, rs), twist = turned(f, ...r), call = m.ranges.reduce((e, x) => fn('integral', e, sym(x.v), x.a, x.b), m.integrand), out = show(m.value, call, `${m.asked},\\quad ${partsOf(f, 'A field') ? '\\mathbf{F}' : 'f'}=${partsOf(f, 'A field') ? vec(partsOf(f, 'A field')!) : toLatex(f)},\\quad\\mathbf{r}=${vec(r)}`)
+      let check = measured(m.check)
+      if (m.potential) {
+        const end = (x: Expr) => simplify(subst(m.potential!, new Map(r.map((p, i) => [AXES[i], simplify(subst(p, new Map([[t, x]])))])))), z = (() => { try { return vanishes(sub_(sub_(end(b), end(a)), m.value)) } catch (err) { if (err instanceof MathError) return null; throw err } })()
+        if (z) { check = { ok: true, text: 'The field is conservative, and the potential at the end minus the potential at the start gives the same value.' }; out.result.notes.push('The field is conservative, so only the two ends of the path matter.') }
+      }
+      if (!line && partsOf(f, 'A field')) out.result.notes.push(`This is the flow in the direction of the normal r_${rs[0].v} × r_${rs[1].v}. The flow the other way has the opposite sign.`)
+      const F = partsOf(f, 'A field'), path = `(${r.map(toText).join(', ')})`, items = [path, ...(F && [...freeSyms(f)].every(v => AXES.includes(v)) ? [`field(${F.map(toText).join(', ')})`] : [])], drawn = r.every(p => [...freeSyms(p)].every(v => own.includes(v))) && (line ? t === 't' : own.every(v => v === 'u' || v === 'v'))
+      return { ...none, ...out, expr: twist || trace.numerical ? '' : out.expr, steps: m.steps, parts: m.potential ? [form('Potential', m.potential)] : [], check, graph: drawn && r.length === 2 ? items : [], graph3: drawn && r.length === 3 ? items : [], reach: drawn && r.length === 3 ? reachOf(r, m.ranges) : undefined }
+    }
+    case 'odes': {
+      const { sys, latex } = readSystem(q.f.split('\n').filter(t => t.trim()), s, q.v), start = readStarts(q.c, sys, s), r = solveOdeSystem(sys, start), asked = `${latex}${start ? `\\quad ${sys.vars.map((v, i) => `${v}\\left(${toLatex(start.at)}\\right)=${toLatex(start.values[i])}`).join(',\\;')}` : ''}`
+      trace.notes = new Set(r.notes)
+      turned(...sys.f)
+      const eqs = r.solution?.map((e, i) => rel('=', sym(sys.vars[i]), e)), out = show(eqs ? list(eqs) : ZERO, eqs ? list(eqs) : ZERO, asked), at = (p: Expr[]) => ({ text: `(${p.map(toText).join(', ')})`, latex: vec(p) })
+      if (eqs) out.result = { ...out.result, kind: 'relation', main: { text: eqs.map(toText).join(', '), latex: `\\begin{cases}${eqs.map(toLatex).join('\\\\')}\\end{cases}` }, approx: null }
+      else { const few = r.rests.length > 1 ? 'Equilibrium points' : 'Equilibrium point'; out.result = r.rests.length ? inWords(out.result, `${few}: ${r.rests.map(p => at(p.at).text).join(', ')}`, `${words(few)}\\quad ${r.rests.slice(0, 6).map(p => at(p.at).latex).join(',\\;')}${r.rests.length > 6 ? ',\\;\\ldots' : ''}`) : inWords(out.result, r.values.length ? 'Followed with numbers' : 'No formula was found') }
+      const [x, y] = sys.vars, two = r.phase && x === 'x' && y === 'y', curve = two && start && r.solution && sys.t === 't' && r.solution.every(e => [...freeSyms(e)].every(v => v === 't')) ? [`(${r.solution.map(toText).join(', ')})`] : []
+      return { ...none, ...out, expr: '', steps: r.steps, parts: [...r.rests.slice(0, 12).map(p => ({ label: `At ${at(p.at).text}`, text: p.kind, latex: `${words(p.kind)}${p.values.length ? `\\quad \\lambda=${p.values.join(',\\;')}` : ''}` })), ...r.values], check: r.ok ? { ok: true, text: `Putting the answer into the equations makes both sides agree${start ? ', and it meets the starting values' : ''}.` } : null, graph: two ? [`field(${sys.f.map(toText).join(', ')})`, ...curve] : [], phase: r.phase }
+    }
     case 'equation': case 'numeric': {
       const raw = read(q.f, 'an equation', s)
       if (raw.k === 'list' || raw.k === 'assign') throw new MathError('Enter one equation. For several at once, use System of equations.', 'syntax')
@@ -352,6 +468,14 @@ export function solveCas(q: CasQuery, s: Scope): CasAnswer {
     }
     case 'sum': case 'product': {
       const f = read(q.f, 'an expression', s), v = q.v?.trim() ? letter(q, f, s) : letters(f, s).find(x => x === 'k') ?? letter(q, f, s), a = read(q.a, 'where to start', s), b = read(q.b, 'where to stop', s)
+      if (q.id === 'sum' && isSym(simplify(resolve(b, s)), 'inf')) {
+        const lo = intOf(simplify(resolve(a, s))), call = fn('sum', f, sym(v), a, b)
+        if (lo === null) throw new MathError('The sum must start at a whole number')
+        const r = infiniteSum(simplify(resolve(f, s, [v])), v, lo), out = show(r.value ?? ZERO, call, toLatex(call))
+        if (r.note) out.result.notes.push(r.note)
+        if (!r.value) out.result = inWords(out.result, r.converges ? 'The sum converges' : 'The sum does not converge')
+        return { ...none, ...out, expr: r.value ? out.expr : '', steps: r.steps, check: r.value && !trace.numerical ? { ok: true, text: 'Adding the terms with numbers gives the same value.' } : null }
+      }
       const call = fn(q.id === 'sum' ? 'sum' : 'prod', f, sym(v), a, b), e = settle(call), [lo, hi] = [a, b].map(x => intOf(simplify(resolve(x, s)))), steps: Working[] = []
       if (lo !== null && hi !== null && hi >= lo) {
         const term = (i: number) => { const t = toLatex(simplify(subst(resolve(f, s, [v]), new Map([[v, num(i)]])))); return q.id === 'product' || t[0] === '-' ? `\\left(${t}\\right)` : t }, n = hi - lo + 1, many = n > 7

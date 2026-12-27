@@ -4,7 +4,7 @@ import type { Dec } from './numeric'
 import { type Expr, type Of, ONE, isConst, isFn, isInt, isNum, isOne, num } from './ast'
 import { Q, Q1, bgcd } from './rational'
 
-const SYM_TEX: Record<string, string> = { pi: '\\pi', phi: '\\varphi', inf: '\\infty', eulergamma: '\\gamma_{E}', catalan: 'G', apery: '\\zeta(3)', theta: '\\theta' }
+const SYM_TEX: Record<string, string> = { pi: '\\pi', phi: '\\varphi', inf: '\\infty', eulergamma: '\\gamma_{E}', catalan: 'G', apery: '\\zeta(3)', theta: '\\theta', phi_a: '\\varphi' }
 export function symTex(n: string): string {
   if (SYM_TEX[n]) return SYM_TEX[n]
   const [h, s] = n.split('_')

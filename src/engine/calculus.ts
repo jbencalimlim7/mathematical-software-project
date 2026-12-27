@@ -203,7 +203,7 @@ const bounded = (prod: boolean) => (f: Expr, v: Expr, a: Expr, b: Expr): Expr | 
   const k = variable(v, prod ? 'A product' : 'A sum'), lo = intOf(a), hi = intOf(b)
   if (!isConst(a) || !isConst(b)) return undefined
   if (lo === null || hi === null) {
-    if (isSym(b, 'inf')) throw new MathError('Infinite sums are not available yet. Use a large upper limit for an approximation.', 'unsupported')
+    if (isSym(b, 'inf')) throw new MathError('Infinite products are not available yet. Use a large upper limit for an approximation.', 'unsupported')
     throw new MathError('The limits must be whole numbers')
   }
   const n = hi - lo + 1

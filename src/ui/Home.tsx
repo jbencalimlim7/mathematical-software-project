@@ -19,7 +19,7 @@ const ULTRACALC: [string, string][] = [
   ['Your number format', 'Degrees, radians or gradians. Norm, Fix, Sci or Eng.'],
 ]
 const OTHERS: { id: Workspace; points: string[]; try?: string }[] = [
-  { id: 'cas', points: [`${SOLVERS.length} solvers for equations, algebra and calculus`, 'Exact answers where possible, most with their working', 'Limits, series, integrals and differential equations', 'Most answers are checked by a second method'], try: 'factor x^4 - 1' },
+  { id: 'cas', points: [`${SOLVERS.length} solvers for equations, algebra and calculus`, 'Exact answers where possible, most with their working', 'Series, multiple integrals, vector calculus and phase portraits', 'Most answers are checked by a second method'], try: 'factor x^4 - 1' },
   { id: 'graph', points: ['Functions, equations, inequalities, polar and parametric curves', 'Sliders, animation and tracing', 'Intercepts, extrema, asymptotes, tangents and areas', 'Export to PNG, SVG and PDF'], try: 'plot sin x and cos x from -pi to pi' },
   { id: 'graph3d', points: ['Cartesian, cylindrical, spherical and parametric surfaces', 'Tangent planes, gradients and critical points', 'Volume, surface area, arc length and curvature', 'Cut a surface and study the cut in 2D'], try: 'plot z = sin(x) cos(y)' },
   { id: 'matrix', points: ['Exact, symbolic and complex entries, up to 50 × 50', 'Inverse, determinant, rank and eigenvalues', 'LU, QR, SVD, Cholesky, Jordan and other decompositions', 'Solve A X = B with every row operation shown'], try: 'eigenvalues of A' },
