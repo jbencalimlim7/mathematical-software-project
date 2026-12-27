@@ -15,6 +15,8 @@ import { type CasQuery, solveCas } from '../engine/cas'
 import { contest, fitShape, type ShapeId } from '../engine/fitmore'
 import { fitOwn, type OwnWays, readBox, readGuess, readModel } from '../engine/nlfit'
 import { solveNumerical } from '../engine/numerical/index'
+import { analyze as askNet } from '../engine/graphs/algos'
+import type { Net } from '../engine/graphs/graph'
 import type { NumQuery } from '../engine/numerical/types'
 
 /** Everything the interface can ask the engine to do. Each job is plain data in and plain data out. */
@@ -28,6 +30,7 @@ export type Job =
   | { t: 'space'; src: string; scope: Scope; sliders: Record<string, number>; box: [number, number, number, number, number, number]; u: [number, number]; v: [number, number]; point: [number, number] | null; dir: [number, number] | null; at: number }
   | { t: 'cas'; q: CasQuery; scope: Scope }
   | { t: 'numerical'; q: NumQuery; scope: Scope }
+  | { t: 'net'; net: Net; id: string; from?: number; to?: number }
   | { t: 'fit'; /** A shape from the list, or a formula. */ shape?: ShapeId; f: string; start: string; limits?: string; ways?: OwnWays; x: number[]; y: number[]; level: number; scope: Scope }
   | { t: 'contest'; x: number[]; y: number[]; w?: number[] }
   | { t: 'program'; src: string; py: boolean; inputs: Record<string, string>; scope: Scope }
@@ -43,6 +46,7 @@ export interface SequenceOut { rules: string[]; terms: Record<Letter, Term[]>; s
 export function work(j: Job): unknown {
   switch (j.t) {
     case 'ask': return run(interpret(j.text, j.ctx), j.ctx.scope)
+    case 'net': return askNet(j.net, j.id, { from: j.from, to: j.to })
     case 'eval': return evaluate(j.src, j.scope)
     case 'intent': return run(j.intent, j.scope)
     case 'analyze': {

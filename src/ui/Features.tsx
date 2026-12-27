@@ -7,8 +7,11 @@ import { AUTOMATA, BOXES, inRail, PAGES, RAIL, SPACES, spaceOf } from '../state/
 import { useStore, type Workspace } from '../state/store'
 import { Icon } from './bits'
 import { TOOLS } from './tools'
+import { NUMBERS } from '../engine/integers/topics'
+import { DISCRETE } from '../engine/discrete/topics'
+import { JOBS } from '../engine/graphs/algos'
 
-const GROUPS: [string, Workspace[]][] = [['Calculate and solve', ['calculator', 'cas', 'matrix', 'numerical']], ['Draw', ['graph', 'graph3d', 'geometry']], ['Data and chance', ['stats', 'mathbox']], ['Advanced mathematics', ['optimize', 'automata']], ['Build your own', ['programs']]]
+const GROUPS: [string, Workspace[]][] = [['Calculate and solve', ['calculator', 'cas', 'matrix', 'numerical']], ['Draw', ['graph', 'graph3d', 'geometry']], ['Data and chance', ['stats', 'mathbox']], ['Advanced mathematics', ['optimize', 'numbers', 'networks', 'discrete', 'automata']], ['Build your own', ['programs']]]
 interface Part { name: string; hint: string; /** Other words that find it. */ also?: string; run: () => void }
 const S = useStore.getState
 /** The names of the methods of a topic, so that a search finds them. */
@@ -19,6 +22,9 @@ const PARTS: Partial<Record<Workspace, { title: string; list: Part[] }>> = {
   cas: { title: 'Solvers', list: SOLVERS.map(q => ({ name: q.name, hint: q.hint, run: () => openSolver(q.id) })) },
   numerical: { title: 'Topics', list: TOPICS.map(t => ({ name: t.name, hint: t.hint, also: called(t), run: () => openNumerical(t.id) })) },
   optimize: { title: 'Topics', list: OPTIMA.map(t => ({ name: t.name, hint: t.hint, also: called(t), run: () => { S().fill({ opt: t.id }); S().set({ workspace: 'optimize' }) } })) },
+  numbers: { title: 'Topics', list: NUMBERS.map(t => ({ name: t.name, hint: t.hint, also: called(t), run: () => openNumerical(t.id) })) },
+  discrete: { title: 'Topics', list: DISCRETE.map(t => ({ name: t.name, hint: t.hint, also: called(t), run: () => openNumerical(t.id) })) },
+  networks: { title: 'Questions', list: JOBS.map(j => ({ name: j.name, hint: j.about, run: () => { S().fill({ 'net.job': j.id, 'net.side': 'ask' }); S().set({ workspace: 'networks' }) } })) },
   stats: { title: 'Pages', list: PAGES.map(p => ({ name: p.name, hint: p.hint, run: () => { S().fill({ tab: p.id }); S().set({ workspace: 'stats' }) } })) },
   automata: { title: 'Parts', list: AUTOMATA.map(a => ({ name: a.name, hint: a.hint, run: () => { S().fill({ 'auto.tab': a.id }); S().set({ workspace: 'automata' }) } })) },
   mathbox: { title: 'Pages', list: BOXES.map(b => ({ name: b.name, hint: b.hint, run: () => { S().fill({ box: b.id }); S().set({ workspace: 'mathbox' }) } })) },

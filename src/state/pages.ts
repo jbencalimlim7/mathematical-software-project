@@ -8,6 +8,9 @@ export const SPACES: { id: Workspace; name: string; title: string; key?: number;
   { id: 'geometry', name: 'Geometry', title: 'Geometry', key: 7, guide: 'Geometry', about: 'Figures that stay true while you move them.' }, { id: 'programs', name: 'Programs', title: 'Programs', key: 8, guide: 'Programs', about: 'Write your own calculations in the style of Python.' }, { id: 'mathbox', name: 'Math Box', title: 'Math Box', key: 9, guide: 'Math Box', about: 'Experiments with chance, number lines, circles and sequences.' },
   { id: 'numerical', name: 'Numerical', title: 'Numerical Methods', guide: 'Numerical methods', about: 'Methods that work step by step, with their errors and convergence charts.' },
   { id: 'optimize', name: 'Optimize', title: 'Optimization', guide: 'Optimization', about: 'The best value under limits: linear, whole-number and nonlinear programming, global search, transport and assignment.' },
+  { id: 'numbers', name: 'Numbers', title: 'Number Theory', guide: 'Number theory', about: 'Primes, factors, congruences, Diophantine equations, continued fractions, arithmetic functions and famous sequences.' },
+  { id: 'networks', name: 'Networks', title: 'Graph Theory', guide: 'Graph theory', about: 'Draw nodes and edges, then ask for shortest paths, spanning trees, flows, colorings, matchings and more, with every step.' },
+  { id: 'discrete', name: 'Discrete', title: 'Discrete Mathematics', guide: 'Discrete mathematics', about: 'Counting, recurrences, generating functions, induction, logic, sets, relations and orders.' },
   { id: 'automata', name: 'Automata', title: 'Automata', guide: 'Automata', about: 'Draw state machines, run words through them step by step, and convert between automata, regular expressions and grammars.' },
   { id: 'features', name: 'Features', title: 'All features', guide: 'Menu bar and side bar', about: 'Everything in the app, and what the side bar shows.' },
 ]

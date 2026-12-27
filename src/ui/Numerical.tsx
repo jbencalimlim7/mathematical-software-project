@@ -3,6 +3,10 @@ import { type Box, type Choice, exampleOf, type Fields, type Topic, TOPICS } fro
 import type { Field, Film, NumAnswer, Proof, Region, Table } from '../engine/numerical/types'
 import { calculate, copy, openNumerical, runNumerical, showGraph } from '../state/actions'
 import { homeOf, numericalFields, OPTIMA } from '../state/numerical'
+import { spaceOf } from '../state/pages'
+import { NUMBERS } from '../engine/integers/topics'
+import { DISCRETE } from '../engine/discrete/topics'
+import { DiagramChart, PatternChart } from './Figures'
 import { useStore } from '../state/store'
 import { GuideLink, Icon, IconBtn, MathField, type MathHandle, Tex } from './bits'
 import { Chart, fmt, type G } from './charts'
@@ -15,7 +19,9 @@ import { Spin, stepKey } from './Spin'
 export const Numerical = () => <Topics list={TOPICS} k="num" />
 /** The best value under limits. It has the same page, with other topics. */
 export const Optimize = () => <Topics list={OPTIMA} k="opt" />
-function Topics({ list, k }: { list: Topic[]; k: 'num' | 'opt' }) {
+export const Numbers = () => <Topics list={NUMBERS} k="nums" />
+export const Discrete = () => <Topics list={DISCRETE} k="disc" />
+function Topics({ list, k }: { list: Topic[]; k: 'num' | 'opt' | 'nums' | 'disc' }) {
   const id = useStore(s => s.form[k]), fill = useStore(s => s.fill), topic = list.find(t => t.id === id) ?? list[0]
   return <div className="cas num-page">
     <nav className="card cas-nav" aria-label="Topics"><div>{list.map(t => <button key={t.id} aria-current={t === topic ? 'page' : undefined} title={t.hint} onClick={() => fill({ [k]: t.id })}>{t.name}</button>)}</div></nav>
@@ -25,35 +31,40 @@ function Topics({ list, k }: { list: Topic[]; k: 'num' | 'opt' }) {
 function Page({ topic }: { topic: Topic }) {
   const form = useStore(s => s.form), fill = useStore(s => s.fill), last = useStore(s => s.numerical), busy = useStore(s => s.busy), keyboard = useStore(s => s.keyboard), set = useStore(s => s.set)
   const id = topic.id, q = numericalFields(form, id), active = useRef<MathHandle | null>(null), first = useRef<MathHandle | null>(null), shown = last?.topic === id ? last : null, methods = topic.methods(q), method = methods.find(m => m.id === q.method)!
+  const typed = useRef<[string, HTMLInputElement | HTMLTextAreaElement] | null>(null)
   const out = useRef<HTMLDivElement>(null), seen = useRef(last)
   useEffect(() => { if (shown && !shown.busy && shown !== seen.current) out.current?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, [shown])
   const go = () => { if (!useStore.getState().busy) void runNumerical(id) }, put = (k: string, v: string) => fill({ [`num.${id}.${k}`]: v })
   // Another method answers the same question at once, so that methods are easy to compare
   const change = (k: string, v: string) => { put(k, v); if (shown?.answer && !shown.busy && k !== 'kind') go() }
   const old = !!shown && !shown.busy && shown.asked !== JSON.stringify(q)
-  const boxes = topic.boxes.filter(b => !b.when || b.when(q)), plan = homeOf(id).workspace === 'optimize', here = useStore(s => s.workspace) === 'optimize' || plan, wide = (b: Box) => b.kind === 'lines' || b.kind === 'grid' || (b.kind === 'math' && (b.k === 'f' || b.k === 'g')), more = boxes.filter(b => b.more)
+  const boxes = topic.boxes.filter(b => !b.when || b.when(q)), home = homeOf(id).workspace, plan = home !== 'numerical', now = useStore(s => s.workspace), here = spaceOf(now === 'optimize' ? now : home), theory = home === 'numbers' || home === 'discrete', wide = (b: Box) => !!b.full || b.kind === 'lines' || b.kind === 'grid' || b.kind === 'area' || (b.kind === 'math' && (b.k === 'f' || b.k === 'g' || (theory && 'tFs'.includes(b.k)))), more = boxes.filter(b => b.more), maths = boxes.some(b => b.kind === 'math' || b.kind === 'lines')
   const draw = (b: Box) => {
     const v = q[b.k]
     if (b.kind === 'lines') return <Lines key={b.k} label={b.label} each={b.each ?? 'Equation'} most={b.most ?? 6} value={v} put={x => put(b.k, x)} go={go} active={h => { active.current = h }} first={first} />
     if (b.kind === 'math') return <div className="lab-group" key={b.k}><span className="small dim" aria-hidden>{b.label}</span><MathLine label={b.label} value={v} onChange={x => put(b.k, x)} onEnter={go} onActive={h => { active.current = h }} first={b.k === 'f' ? first : undefined} /></div>
     if (b.kind === 'grid') return <label className="lab" key={b.k}>{b.label}<textarea className="field grid-in num" rows={Math.max(3, Math.min(12, v.split('\n').length + 1))} value={v} spellCheck={false} autoComplete="off" onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go() } }} /><span className="small dim">One row on each line, with commas between the numbers. You can also paste from a spreadsheet, or type the name of a stored matrix.</span></label>
+    if (b.kind === 'area') return <label className="lab" key={b.k}>{b.label}<textarea className="field grid-in" rows={Math.max(2, Math.min(10, v.split('\n').length + 1))} value={v} spellCheck={false} autoComplete="off" autoCapitalize="off" onFocus={e => { typed.current = [b.k, e.target] }} onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go() } }} />{b.hint && <span className="small dim">{b.hint}</span>}</label>
     if (b.kind === 'choice') return <label className="lab" key={b.k}>{b.label}<select className="field" value={v} onChange={e => change(b.k, e.target.value)}>{b.options!.map(([o, t]) => <option key={o} value={o}>{t}</option>)}</select></label>
-    const input = <input className="field" value={v} placeholder={b.hint} inputMode={b.kind === 'whole' ? 'numeric' : undefined} spellCheck={false} autoComplete="off" autoCapitalize="off" onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (b.kind === 'whole') stepKey(e, x => put(b.k, x), b.min, b.max) }} />
-    return <label className={b.kind === 'text' && (b.k === 'x' || b.k === 'y' || b.k === 'supply' || b.k === 'demand' || (id === 'ode' && b.k === 'start')) ? 'lab full' : 'lab'} key={b.k}>{b.k === 'n' && id === 'integral' ? COUNT[q.method] ?? b.label : b.label}{b.kind === 'whole' ? <Spin value={v} onChange={x => put(b.k, x)} min={b.min} max={b.max}>{input}</Spin> : input}</label>
+    const input = <input className="field" value={v} placeholder={b.hint} inputMode={b.kind === 'whole' ? 'numeric' : undefined} spellCheck={false} autoComplete="off" autoCapitalize="off" onFocus={e => { typed.current = b.kind === 'text' ? [b.k, e.target] : null }} onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (b.kind === 'whole') stepKey(e, x => put(b.k, x), b.min, b.max) }} />
+    return <label className={b.full || b.kind === 'text' && (b.k === 'x' || b.k === 'y' || b.k === 'supply' || b.k === 'demand' || (id === 'ode' && b.k === 'start')) ? 'lab full' : 'lab'} key={b.k}>{b.k === 'n' && id === 'integral' ? COUNT[q.method] ?? b.label : b.label}{b.kind === 'whole' ? <Spin value={v} onChange={x => put(b.k, x)} min={b.min} max={b.max}>{input}</Spin> : input}</label>
   }
-  // On the Optimization page the boxes keep their order, with small ones side by side
-  const rows = boxes.filter(b => !b.more).reduce<Box[][]>((l, b) => { const last = l[l.length - 1]; if (!wide(b) && last && !wide(last[0])) last.push(b); else l.push([b]); return l }, []), name = here ? 'Optimization' : 'Numerical Methods', rivals = id === 'nonlinear' || id === 'global' || (!plan && methods.length > 1 && !(id === 'pde' && q.kind === 'bvp'))
+  // Puts a sign where the cursor is, or at the end of the first text box
+  const sign = (c: string) => { const f = typed.current, k = f?.[0] ?? boxes.find(b => b.kind === 'text' || b.kind === 'area')?.k; if (!k) return; const t = q[k], el = f?.[1], a = el?.selectionStart ?? t.length, z = el?.selectionEnd ?? a; put(k, t.slice(0, a) + c + t.slice(z)); if (el) requestAnimationFrame(() => { el.focus(); el.setSelectionRange(a + c.length, a + c.length) }) }
+  // On most pages the boxes keep their order, with small ones side by side
+  const rows = boxes.filter(b => !b.more).reduce<Box[][]>((l, b) => { const last = l[l.length - 1]; if (!wide(b) && last && !wide(last[0])) last.push(b); else l.push([b]); return l }, []), name = here.title, rivals = id === 'nonlinear' || id === 'global' || (!plan && methods.length > 1 && !(id === 'pde' && q.kind === 'bvp'))
   return <section className="cas-page" aria-label={name}>
     <div className="card panel-body stack">
       <header className="row wrap"><div className="grow"><h2 className="cas-title">{topic.name}</h2><p className="dim">{topic.hint}</p></div>
-        <a className="btn quiet s wide-only" href={`#${here ? 'optimize' : 'numerical'}`} target="_blank" rel="noopener" title={`Open ${name} in its own window or tab`}><Icon n="window" size={15} />New window</a>{here ? <GuideLink to="Optimization" /> : <GuideLink to="Numerical methods" />}</header>
+        <a className="btn quiet s wide-only" href={`#${here.id}`} target="_blank" rel="noopener" title={`Open ${name} in its own window or tab`}><Icon n="window" size={15} />New window</a><GuideLink to={here.guide} /></header>
       <form className="stack" onSubmit={e => { e.preventDefault(); go() }}>
-        <div className="num-method">{id === 'pde' && draw(topic.boxes[0])}<label className="lab">Method<select className="field" value={q.method} onChange={e => change('method', e.target.value)}><Methods list={methods} /></select></label><p className="small dim">{method.about}</p></div>
+        {(methods.length > 1 || !theory) && <div className="num-method">{id === 'pde' && draw(topic.boxes[0])}<label className="lab">Method<select className="field" value={q.method} onChange={e => change('method', e.target.value)}><Methods list={methods} /></select></label><p className="small dim">{method.about}</p></div>}
         {plan ? rows.map(l => (wide(l[0]) ? draw(l[0]) : <div className="cas-small" key={l[0].k}>{l.map(draw)}</div>)) : <>{boxes.filter(b => wide(b) && !b.more).map(draw)}
         <div className="cas-small">{boxes.filter(b => !wide(b) && !b.more && b.k !== 'kind').map(draw)}</div></>}
         {(!plan || more.length > 0 || rivals) && <details className="num-more"><summary>More settings</summary><div className="cas-small">{more.map(draw)}{rivals && <label className="lab">Compare with<select className="field" value={q.versus} onChange={e => change('versus', e.target.value)}><option value="">automatic</option><Methods list={methods.filter(m => m.id !== q.method)} /></select></label>}</div></details>}
-        {keyboard && <Keyboard three={false} enter={topic.button} press={f => { const h = active.current ?? first.current; if (h) f(h) }} onEnter={go} />}
-        <div className="row wrap"><button className="btn main-btn" disabled={!!busy}>{topic.button}</button><button type="button" className="btn" aria-pressed={keyboard} onClick={() => set({ keyboard: !keyboard })}><Icon n="keyboard" size={17} />Keyboard</button></div>
+        {topic.keys && <div className="row wrap signs" role="group" aria-label="Signs">{topic.keys.map(c => <button key={c} type="button" className="btn s" title={SIGNS[c]} aria-label={SIGNS[c]} onPointerDown={e => e.preventDefault()} onClick={() => sign(c)}>{c}</button>)}</div>}
+        {keyboard && maths && <Keyboard three={false} enter={topic.button} press={f => { const h = active.current ?? first.current; if (h) f(h) }} onEnter={go} />}
+        <div className="row wrap"><button className="btn main-btn" disabled={!!busy}>{topic.button}</button>{maths && <button type="button" className="btn" aria-pressed={keyboard} onClick={() => set({ keyboard: !keyboard })}><Icon n="keyboard" size={17} />Keyboard</button>}</div>
       </form>
       <div className="row wrap cas-try"><span className="small dim">Examples</span>{topic.examples.map((x, i) => <button key={i} className="btn s" onClick={() => openNumerical(id, exampleOf(topic, i))}>{describe(topic, x)}</button>)}</div>
     </div>
@@ -65,9 +76,12 @@ function Methods({ list }: { list: Choice[] }) {
   const one = (m: Choice) => <option key={m.id} value={m.id}>{m.name}</option>, groups = [...new Set(list.map(m => m.group))]
   return groups.length < 2 ? <>{list.map(one)}</> : <>{groups.map(g => <optgroup key={g ?? ''} label={g ?? 'Other'}>{list.filter(m => m.group === g).map(one)}</optgroup>)}</>
 }
+const SIGNS: Record<string, string> = { '¬': 'not', '∧': 'and', '∨': 'or', '→': 'implies', '↔': 'if and only if', '⊕': 'exclusive or', '∀': 'for all', '∃': 'there exists', '≤': 'at most', '≥': 'at least', '≠': 'not equal', '∪': 'union', '∩': 'intersection', '\\': 'without', '△': 'symmetric difference', '×': 'product', "'": 'complement', '∅': 'empty set', '(': 'open bracket', ')': 'close bracket' }
 const COUNT: Record<string, string> = { trapezoid: 'Strips', midpoint: 'Strips', simpson: 'Strips (even)', romberg: 'Strips (power of 2)', gauss: 'Points', monte: 'Random points' }
 /** An example in a few words: its method and its question. */
 export function describe(t: Topic, x: Fields): string {
+  const home = homeOf(t.id).workspace
+  if (home === 'numbers' || home === 'discrete') { const v = t.boxes.filter(b => x[b.k] && (!b.when || b.when(x)) && b.k !== 'first').slice(0, 3).map(b => b.options?.find(o => o[0] === x[b.k])?.[1] ?? x[b.k].split('\n').join('; ')).join('; '), m = t.methods(x), s = m.length > 1 ? `${m.find(q => q.id === x.method)!.name}: ${v}` : v; return s.length > 72 ? `${s.slice(0, 70)}…` : s }
   if (t.boxes.some(b => b.k === 'limits')) { const say = (g: string) => (g === 'max' ? 'highest' : 'lowest'); return t.id === 'goals' ? `${say(x.goal)[0].toUpperCase()}${say(x.goal).slice(1)} ${x.f}, ${say(x.goal2)} ${x.g}` : `${say(x.goal)[0].toUpperCase()}${say(x.goal).slice(1)} ${x.f}${x.limits ? `, ${x.limits.split('\n').slice(0, 2).join(', ')}${x.limits.split('\n').length > 2 ? ', …' : ''}` : ''}`.replace(/<=/g, '≤').replace(/>=/g, '≥') }
   if (x.cost) { const l = x.cost.split('\n'); return `${t.id === 'assign' ? (x.goal === 'max' ? 'Highest total' : 'Lowest total') : t.methods(x).find(q => q.id === x.method)!.name.replace(/, then.*/, '')}, ${l.length} × ${l[0].split(',').length}` }
   const m = t.methods({ ...x })?.find(q => q.id === x.method)?.name ?? '', what = x.f ? x.f.split('\n').join(', ') : x.x ? `points (${x.x.split(', ').map((v, i) => `${v}, ${x.y.split(', ')[i]}`).join('), (')})` : t.boxes[0].options?.find(o => o[0] === x.kind)?.[1] ?? ''
@@ -86,7 +100,7 @@ function Lines({ label, each, most, value, put, go, active, first }: { label: st
   </div>
 }
 
-const SURE: Record<Proof['level'], [string, string]> = { proved: ['Proved', 'exact'], local: ['Best nearby', 'approximate'], found: ['Best found', 'approximate'] }
+export const SURE: Record<Proof['level'], [string, string]> = { proved: ['Proved', 'exact'], local: ['Best nearby', 'approximate'], found: ['Best found', 'approximate'] }
 const tiny = (v: number) => (v < 2e-16 ? 'less than 2e−16' : fmt(v, 2))
 function Answer({ a, old }: { a: NumAnswer; old: boolean }) {
   const e = a.error, forms = a.facts.filter(f => f.tex).map(f => <div key={f.name}><span className="small dim">{f.name}</span><Tex s={f.tex!} block /></div>)
@@ -96,11 +110,12 @@ function Answer({ a, old }: { a: NumAnswer; old: boolean }) {
     <div className="cas-big"><Tex s={a.answer} block /></div>
     <p>{a.say}</p>
     {e && <p className="num-error"><span className={`tag ${e.kind === 'known' ? 'exact' : 'approximate'}`}>{e.kind === 'known' ? 'Error' : 'Estimated error'}</span> <b className="num">{tiny(e.value)}</b>{e.relative !== null && Number.isFinite(e.relative) && e.value >= 2e-16 && <span className="dim num"> or {e.relative < 2e-16 ? 'less than 2e−14' : fmt(100 * e.relative, 2)}% of the value</span>}</p>}
-    {a.proof && <p className="num-error"><span className={`tag ${SURE[a.proof.level][1]}`}>{SURE[a.proof.level][0]}</span> {a.proof.text}</p>}
+    {a.proof && <p className="num-error"><span className={`tag ${SURE[a.proof.level][1]}`}>{a.proof.tag ?? SURE[a.proof.level][0]}</span> {a.proof.text}</p>}
     {a.warnings.map(w => <p key={w} className="warn">{w}</p>)}
     {!!a.facts.length && <Facts wide rows={a.facts.filter(f => !f.tex).map(f => [f.name, typeof f.value === 'number' ? fmt(f.value, f.digits) : f.value, f.tip])} />}
     {!a.steps && forms}
-    <div className="charts">{a.region && <RegionChart r={a.region} />}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
+    {a.diagram && <DiagramChart d={a.diagram} />}
+    <div className="charts">{a.pattern && <PatternChart p={a.pattern} />}{a.region && <RegionChart r={a.region} />}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
     {a.notes.map(n => <p key={n} className="small dim">{n}</p>)}
     {[...a.tables].reverse().map((t, i) => i ? <details key={t.title} className="num-more"><summary>{t.title}</summary><Rows t={t} /></details> : <section key={t.title} className="stack"><h3>{t.title}</h3><Rows t={t} /></section>)}
     {a.steps && forms.length > 0 && <details className="num-more"><summary>Other ways to write the problem</summary><div className="stack">{forms}</div></details>}
@@ -113,7 +128,7 @@ function Answer({ a, old }: { a: NumAnswer; old: boolean }) {
     </div>
   </article>
 }
-function Rows({ t }: { t: Table }) {
+export function Rows({ t }: { t: Table }) {
   return <><div className="scroll-x num-rows" tabIndex={0} role="region" aria-label={t.title}><table className="data"><thead><tr>{t.head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
     <tbody>{t.rows.map((r, i) => <tr key={i} aria-current={t.chosen === i || undefined}>{r.map((v, j) => typeof v === 'number' ? <td key={j} className="num">{fmt(v, t.digits[j] || 9)}</td> : j ? <td key={j} className={/^[-\d]/.test(v) ? 'num' : undefined}>{v.replace(/^-(?=\d)/, '−')}</td> : <th key={j}>{v}</th>)}</tr>)}</tbody></table></div>{t.note && <p className="small dim">{t.note}</p>}</>
 }

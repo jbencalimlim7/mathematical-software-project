@@ -1,5 +1,6 @@
 import { MathError } from './errors'
 import { FUNCTIONS } from './functions'
+import { WHOLE } from './integers/calc'
 import { C, D, type Dec, decToQ, qToDec, withPrec } from './numeric'
 import { evalC, realValue, truth } from './evalnum'
 import { Q, Q0, Q1, babs, bitLen, factorInt, isqrt } from './rational'
@@ -678,6 +679,7 @@ rules.nPr = (n, r) => {
   for (let i = 0; i < k; i++) t *= BigInt(N - i)
   return num(t)
 }
+for (const [name, w] of Object.entries(WHOLE)) rules[name] = (...a) => { const v = ints(a, name); return v ? num(new Q(w.f(...v))) : undefined }
 rules.isprime = x => { const v = ints([x], 'isprime'); return v ? num(factorInt(v[0]).factors.size === 1 && [...factorInt(v[0]).factors.values()][0] === 1 && v[0] > 1n ? 1 : 0) : undefined }
 rules.factorint = x => {
   const v = ints([x], 'factorint')

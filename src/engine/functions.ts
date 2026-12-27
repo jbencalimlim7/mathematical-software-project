@@ -4,6 +4,7 @@ import {
   csinh, csqrt, gammaP, decToQ, qToDec, withPrec,
 } from './numeric'
 import { Q, blcmAll, bgcdAll } from './intutil'
+import { WHOLE } from './integers/calc'
 
 export type Category =
   | 'Trigonometry' | 'Hyperbolic' | 'Powers and logs' | 'Rounding' | 'Integers' | 'Complex' | 'Special' | 'Probability'
@@ -216,6 +217,7 @@ export const ALIASES: Record<string, string> = {
   derivative: 'diff', integrate: 'integral', int: 'integral', product: 'prod', product_: 'prod', determinant: 'det', inverse: 'inv', eig: 'eigenvalues',
   eigvals: 'eigenvalues', var: 'variance', std: 'stdev', average: 'mean', avg: 'mean', limit: 'limit', cis: 'cis', taylor: 'series', partfrac: 'apart',
 }
+for (const [name, w] of Object.entries(WHOLE)) FUNCTIONS[name] = { n: w.n, cat: 'Integers', doc: w.doc, eg: w.eg, num: (...a) => C.of(w.f(...a.map(z => big(z, name))).toString()) }
 FUNCTIONS.cis = { n: [1, 1], cat: 'Complex', doc: 'cos θ + i sin θ' }
 FUNCTIONS.limit = { n: [3, 4], cat: 'Calculus', doc: 'Limit of f as x goes to a. Add 1 for the right side only, or -1 for the left', eg: 'limit(sin(x)/x, x, 0)', tex: (f, x, a, s) => `\\lim_{${x}\\to ${a}${s ? `^{${s.startsWith('-') ? '-' : '+'}}` : ''}}\\left(${f}\\right)` }
 FUNCTIONS.series = { n: [2, 4], cat: 'Calculus', doc: 'Taylor series of f in x around a, up to the power n', eg: 'series(e^x, x, 0, 4)' }

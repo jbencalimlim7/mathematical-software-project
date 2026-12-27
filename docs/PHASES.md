@@ -10,7 +10,7 @@ The long-term goal is one mathematical environment in which every tool shares th
 | **2. 3D graphing, statistics and probability** | A 3D Graph section and a Statistics section | Done |
 | **3. Algebra, calculus, geometry and programs** | Interactive geometry, programs and a Math Box, and a Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, vector calculus, differential equations | Done |
 | **4. Numerical methods** | Root finders, interpolation, differentiation, quadrature, optimisation, ODE and PDE solvers, nonlinear least squares | Done |
-| **5. Engineering, transforms and specialised mathematics** | Subphases 5.1 to 5.21. Done: curve fitting, linear and nonlinear programming, the first part of advanced optimization, automata | Started |
+| **5. Engineering, transforms and specialised mathematics** | Subphases 5.1 to 5.21. Done: curve fitting, linear and nonlinear programming, the first part of advanced optimization, automata, number theory, graph theory, discrete mathematics | Started |
 | **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
 | **7. Workspace, export and public launch** | Sessions, panels, notebooks, reports, desktop packaging, search engine optimisation (SEO) | Planned |
 
@@ -60,9 +60,9 @@ The project owner set out this phase as subphases 5.1 to 5.21. They are workbenc
 | **5.11** Electrical engineering | Planned | | Circuits, phasors, power, transients |
 | **5.12** Mechanical and civil engineering | Planned | | Beams, trusses, stress, vibration, fluids, heat |
 | **5.13** Chemical engineering | Planned | | Balances, stoichiometry, kinetics, equilibrium |
-| **5.14** Number theory | Partly there | gcd, lcm, prime factors, Base-N | Modular arithmetic, Diophantine equations, continued fractions, primality, cryptography |
-| **5.15** Graph theory | Planned | | Drawing, paths, trees, flows, colouring, matching |
-| **5.16** Discrete mathematics and combinatorics | Partly there | Automata, counting, sequences and recursion | Logic and truth tables, sets, relations, generating functions, solving recurrences |
+| **5.14** Number theory | **Done** | See below | Elliptic curves, algebraic number fields, larger factorizations (quadratic sieve) |
+| **5.15** Graph theory | **Done** | See below | Isomorphism of two graphs, cheapest flow, matching with weights, several edges between the same nodes in every question |
+| **5.16** Discrete mathematics and combinatorics | **Done** | See below, and Automata | Counting with symmetry (Burnside and Pólya), formal proofs step by step, block designs |
 | **5.17** Geometry and computational geometry | Partly there | Interactive geometry | Convex hull, Voronoi, triangulation, solid geometry |
 | **5.18** Complex analysis | Partly there | Complex arithmetic | Residues, contour integrals, conformal maps, domain colouring |
 | **5.19** Tensors and multivariable systems | Partly there | Gradient, divergence, curl, multiple integrals, systems of differential equations | Tensors, index notation, curvilinear coordinates |
@@ -75,6 +75,13 @@ The project owner set out this phase as subphases 5.1 to 5.21. They are workbenc
 - Every answer says whether it is **proved**, the **best nearby** or the **best found**.
 - **Advanced**, a menu of its own, and feature cards on Home.
 - **Automata**, a page that works like JFLAP: finite automata, pushdown automata and Turing machines, regular expressions, context-free grammars, and JFLAP files. It belongs to 5.16.
+
+**What was built second** (5.14, 5.15 and 5.16), three pages in the Advanced menu:
+- **Number theory**, twelve topics with exact whole numbers: divisors, factors, prime tests with a proof where one exists, patterns of the primes, modular arithmetic, congruences and the Chinese remainder theorem, whole-number equations with Pell's equation, squares modulo n, continued fractions, functions of n, famous numbers, and RSA and Diffie-Hellman with small numbers to learn from.
+- **Graph theory**, a page for drawing nodes and edges, with 27 questions from shortest paths to flows, coloring, planarity and round trips. Results are marked on the drawing, and many can be played step by step. Adjacency matrices go to the Matrix page and come back.
+- **Discrete mathematics**, thirteen topics: counting with the list itself, number triangles, the binomial theorem, overlaps, recurrences, generating functions, induction, divide and conquer, logic, quantifiers, sets, relations and orders.
+- Answers say whether they are **proved**, **observed** or an open **conjecture**.
+- Sixteen functions for the calculator, such as `totient(36)` and `nextprime(1000)`.
 
 ### Phase 6: Tutor and richer input
 An optional language model that emits `Intent` objects, hints, practice problems, answer checking, handwriting, image and voice input.

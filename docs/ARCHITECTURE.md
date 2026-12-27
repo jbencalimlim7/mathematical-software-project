@@ -93,6 +93,14 @@ The fields of the Statistics pages live in the store as one record of text (`for
 - Answers are the same `NumAnswer` as on the Numerical page, with a `proof`, a `region` and `steps`. [Numerical.tsx](../src/ui/Numerical.tsx) draws both pages, and `homeOf` in [state/numerical.ts](../src/state/numerical.ts) says which page a topic belongs to.
 - [nl/optimize.ts](../src/nl/optimize.ts) turns sentences into questions, and picks linear, whole-number or nonlinear programming from the formulas.
 
+## Number theory, graph theory and discrete mathematics
+
+- [engine/integers/](../src/engine/integers) and [engine/discrete/](../src/engine/discrete) follow the same pattern of topics as the numerical methods, on `bigint` and exact fractions. `core.ts` has the methods on plain numbers, and `calc.ts` offers some of them to the calculator, with short names so that programs of the user keep theirs.
+- Answers are the same `NumAnswer`, with a `pattern` (a grid of colored cells) or a `diagram` (nodes and lines) where one helps. [Figures.tsx](../src/ui/Figures.tsx) draws both.
+- [engine/graphs/](../src/engine/graphs) knows nothing of the drawing except the places of the nodes. `graph.ts` has the data, typed edges, matrices, ready-made kinds and layouts. `measure.ts`, `planar.ts` and `hard.ts` hold the methods. `algos.ts` lists the questions; `analyze` answers one with colors for the drawing and the frames of its steps. It runs in the worker (job `net`).
+- Searches in `hard.ts` share one budget of steps, so the page never hangs. An answer is called proved only when the search was complete.
+- [Networks.tsx](../src/ui/Networks.tsx) is the page and [NetDraw.tsx](../src/ui/NetDraw.tsx) the drawing. The words are in `numbers.ts`, `graphs.ts` and `discrete.ts` of [src/nl/](../src/nl).
+
 ## Geometry, programs and the Math Box
 
 - [geometry.ts](../src/engine/geometry.ts): a figure is a list of objects, and each one names the earlier objects that it is built from. `shapes()` works all of them out in one pass, so moving a point is only a change to its coordinates. `Builder` adds objects, for the tools and for typed lines alike; the ready-made figures are typed lines.

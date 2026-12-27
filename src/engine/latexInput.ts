@@ -214,4 +214,4 @@ export function latexToText(tex: string): string {
   return p.run(() => false).replace(/\s+/g, ' ').trim()
 }
 /** LaTeX always has a backslash command, or a braced script. */
-export const looksLikeLatex = (s: string) => /\\[a-zA-Z%{}|]|[\^_]\{/.test(s)
+export const looksLikeLatex = (s: string) => /\\[a-zA-Z%{}|,;:!]|[\^_]\{/.test(s)

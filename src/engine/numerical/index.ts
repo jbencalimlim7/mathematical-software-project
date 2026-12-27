@@ -6,11 +6,14 @@ import { solvePde } from './grids'
 import { solveGlobal, solveGoals, solveNonlinear } from '../optimize/curved'
 import { solveInteger, solveLinear } from '../optimize/linear'
 import { solveAssign, solveTransport } from '../optimize/network'
+import { solveCongruence, solveDivisor, solveFactor, solveModular, solvePrime, solveSquares } from '../integers/basic'
+import { solveArith, solveCf, solveCipher, solveDioph, solveExplore, solveFamous } from '../integers/more'
+import { solveDiscrete } from '../discrete/topics'
 import { Reader } from './read'
 import { filled, topicOf } from './topics'
 import type { NumAnswer, NumQuery } from './types'
 
-/** Answers one question of the Numerical page or the Optimization page. */
+/** Answers one question of the Numerical, Optimization, Number Theory or Discrete Mathematics page. */
 export function solveNumerical(q: NumQuery, scope: Scope): NumAnswer {
   const r = new Reader(filled(topicOf(q.topic), q.fields), scope, q.topic === 'ode' || q.topic === 'pde')
   switch (q.topic) {
@@ -28,5 +31,18 @@ export function solveNumerical(q: NumQuery, scope: Scope): NumAnswer {
     case 'goals': return solveGoals(r)
     case 'transport': return solveTransport(r)
     case 'assign': return solveAssign(r)
+    case 'divisor': return solveDivisor(r)
+    case 'factor': return solveFactor(r)
+    case 'prime': return solvePrime(r)
+    case 'explore': return solveExplore(r)
+    case 'modular': return solveModular(r)
+    case 'congruence': return solveCongruence(r)
+    case 'dioph': return solveDioph(r)
+    case 'residue': return solveSquares(r)
+    case 'cfrac': return solveCf(r)
+    case 'arith': return solveArith(r)
+    case 'famous': return solveFamous(r)
+    case 'cipher': return solveCipher(r)
+    default: return solveDiscrete(q.topic, r)
   }
 }

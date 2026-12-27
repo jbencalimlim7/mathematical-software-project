@@ -1,7 +1,11 @@
 /** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
-export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId
 /** The topics of the Optimization page. */
 export type OptId = 'linear' | 'integer' | 'nonlinear' | 'global' | 'goals' | 'transport' | 'assign'
+/** The topics of the Number Theory page. */
+export type NumberId = 'divisor' | 'factor' | 'prime' | 'explore' | 'modular' | 'congruence' | 'dioph' | 'residue' | 'cfrac' | 'arith' | 'famous' | 'cipher'
+/** The topics of the Discrete Mathematics page. */
+export type DiscreteId = 'counting' | 'triangle' | 'theorem' | 'overlap' | 'induct' | 'recurrence' | 'genfun' | 'divide' | 'logic' | 'predicate' | 'sets' | 'relation' | 'order'
 export interface NumQuery { topic: TopicId; fields: Record<string, string> }
 /** `main` is the chosen method, `other` the one it is compared with, and `true` a reference. */
 export interface Series { name: string; points: [number, number][]; look: 'main' | 'other' | 'true' | 'third'; dots?: boolean; line?: boolean }
@@ -13,7 +17,11 @@ export interface Field { title: string; x: number[]; y: number[]; z: number[][];
 /** The places that satisfy limits on two letters: the shaded area, the border of each limit, and lines of equal value. */
 export interface Region { title: string; names: [string, string]; x: [number, number]; y: [number, number]; area: [number, number][]; borders: { name: string; from: [number, number]; to: [number, number] }[]; levels: [number, number][][]; corners: { at: [number, number]; value: number; best: boolean }[]; path?: [number, number][]; whole?: [number, number][]; best?: [number, number]; note?: string }
 /** How sure a result is: proved by the method, the best one nearby, or only the best one that was found. */
-export interface Proof { level: 'proved' | 'local' | 'found'; text: string }
+export interface Proof { level: 'proved' | 'local' | 'found'; text: string; /** A label to show in place of the usual one. */ tag?: string }
+/** Small colored squares in rows. A cell of -1 stays empty. */
+export interface Pattern { title: string; cells: number[][]; colors: number; names?: [string, string]; /** Puts a frame around the cells with this value. */ mark?: number; labels?: string[][]; legend?: string[]; note?: string }
+/** Circles joined by lines, such as a Hasse diagram or a recursion tree. Places are in steps of one circle, with y going down. */
+export interface Diagram { title: string; nodes: { name: string; x: number; y: number; look?: 'main' | 'dim' }[]; edges: { from: number; to: number; label?: string }[]; directed?: boolean; note?: string }
 /** A solution that changes with time, one list of values for each time. */
 export interface Film { title: string; x: number[]; t: number[]; u: number[][]; xLabel: string; note?: string }
 export interface Fact { name: string; value: string | number; digits?: number; tip?: string; /** LaTeX to show in place of the value. */ tex?: string }
@@ -30,7 +38,7 @@ export interface NumAnswer {
   /** How far off the result is. `known` compares with an exact value, and `estimated` does not. */
   error: { value: number; relative: number | null; kind: 'known' | 'estimated' } | null
   facts: Fact[]; notes: string[]; warnings: string[]
-  plots: Plot[]; tables: Table[]; field?: Field; film?: Film; region?: Region; proof?: Proof
+  plots: Plot[]; tables: Table[]; field?: Field; film?: Film; region?: Region; proof?: Proof; pattern?: Pattern; diagram?: Diagram
   /** The tables of a method that works by hand, in their order. */
   steps?: Table[]
   /** Expressions for the 2D graph. */

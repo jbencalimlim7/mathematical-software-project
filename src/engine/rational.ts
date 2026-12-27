@@ -65,7 +65,7 @@ export function isqrt(n: bigint): bigint {
   for (;;) { const y = (x + n / x) >> 1n; if (y >= x) return x; x = y }
 }
 
-function modpow(b: bigint, e: bigint, m: bigint) {
+export function modpow(b: bigint, e: bigint, m: bigint) {
   let r = 1n; b %= m
   while (e > 0n) { if (e & 1n) r = (r * b) % m; b = (b * b) % m; e >>= 1n }
   return r

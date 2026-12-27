@@ -17,7 +17,7 @@ const LETTERS: Letter[] = ['a', 'b'], name = (l: string, k: number) => `${l}_pre
 const REF = /(?<![A-Za-z_])([ab])\s*(?:_\s*n(?![A-Za-z\d_])|_?\s*[({]\s*n\s*(?:([+-])\s*(\d+)\s*)?[)}])/g
 const shift = (sign?: string, d?: string) => (d ? (sign === '-' ? -1 : 1) * +d : 0)
 
-function readRule(src: string, letter: Letter, both: boolean, s: Scope): Rule {
+export function readRule(src: string, letter: Letter, both: boolean, s: Scope): Rule {
   let text = src.replace(/\\left|\\right/g, ''), lead = 0
   const eq = /^([^=<>!]*)=(?!=)(.*)$/s.exec(text)
   if (eq) {

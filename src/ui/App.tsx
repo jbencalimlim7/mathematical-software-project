@@ -7,6 +7,9 @@ import { AUTOMATA, BOXES, PAGES, SPACES, spaceOf, TESTS } from '../state/pages'
 import { SOLVERS } from '../state/cas'
 import { topicOf, TOPICS } from '../engine/numerical/topics'
 import { PLANS } from '../engine/optimize/topics'
+import { NUMBERS } from '../engine/integers/topics'
+import { DISCRETE } from '../engine/discrete/topics'
+import { JOBS } from '../engine/graphs/algos'
 import { OPS } from '../engine/linalg/index'
 import { Icon, IconBtn } from './bits'
 import { MenuBar } from './Menu'
@@ -24,6 +27,9 @@ const Programs = lazy(() => import('./Programs').then(m => ({ default: m.Program
 const MathBox = lazy(() => import('./MathBox').then(m => ({ default: m.MathBox })))
 const Optimize = lazy(() => import('./Numerical').then(m => ({ default: m.Optimize })))
 const Numerical = lazy(() => import('./Numerical').then(m => ({ default: m.Numerical })))
+const Numbers = lazy(() => import('./Numerical').then(m => ({ default: m.Numbers })))
+const Discrete = lazy(() => import('./Numerical').then(m => ({ default: m.Discrete })))
+const Networks = lazy(() => import('./Networks').then(m => ({ default: m.Networks })))
 const Automata = lazy(() => import('./Automata').then(m => ({ default: m.Automata })))
 const Matrix = lazy(() => import('./Matrix').then(m => ({ default: m.Matrix })))
 
@@ -40,6 +46,9 @@ const EXAMPLES: Record<Workspace, string> = {
   mathbox: 'Ask in words: roll 2 dice 100 times, flip a coin 50 times',
   numerical: "Ask in words: newton's method for x^3 - 2x - 5 starting at 2, simpson's rule for e^(-x^2) from 0 to 1",
   optimize: 'Ask in words: maximize 3x + 5y subject to x <= 4, 2y <= 12, 3x + 2y <= 18',
+  numbers: 'Ask in words: factor 360360, is 2^61 - 1 prime, solve 3x = 4 mod 7, inverse of 17 mod 3120',
+  networks: 'Ask in words: shortest path from A to F, graph with edges A-B: 4, B-C: 2, A-C: 9',
+  discrete: 'Ask in words: solve a(n) = a(n-1) + a(n-2) with a(0) = 0, a(1) = 1, truth table of p -> q, arrangements of BANANA',
   automata: 'Ask in words: dfa for (a|b)*abb, does a*b accept aab',
   matrix: 'Ask in words: determinant of A, solve A X = B, eigenvalues of A',
 }
@@ -81,7 +90,7 @@ export function App() {
         <IconBtn n="redo" label="Redo" onClick={s.redo} disabled={!s.future.length} />
         <button className="btn" title="Angle unit. Click to change." onClick={() => s.setting({ angle: s.settings.angle === 'deg' ? 'rad' : s.settings.angle === 'rad' ? 'grad' : 'deg' })}><span className="sr">Angle unit: </span>{s.settings.angle.toUpperCase()}</button>
       </header>
-      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'optimize' ? <Optimize /> : s.workspace === 'features' ? <Features /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : s.workspace === 'numerical' ? <Numerical /> : s.workspace === 'automata' ? <Automata /> : <Matrix />}</Suspense></main>
+      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'optimize' ? <Optimize /> : s.workspace === 'features' ? <Features /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : s.workspace === 'numerical' ? <Numerical /> : s.workspace === 'numbers' ? <Numbers /> : s.workspace === 'networks' ? <Networks /> : s.workspace === 'discrete' ? <Discrete /> : s.workspace === 'automata' ? <Automata /> : <Matrix />}</Suspense></main>
       {s.palette && <Palette />}
       {s.guide !== null && <Suspense><Guide /></Suspense>}
       <div role="status" aria-live="polite">{s.toast && <div key={s.toast.key} className={`toast${s.toast.bad ? ' bad' : ''}`}>{s.toast.text}</div>}</div>
@@ -107,6 +116,8 @@ function Palette() {
       ...SPACES.map(s => ({ name: `Open ${s.title}`, key: s.key === undefined ? undefined : `Alt ${s.key}`, run: go({ workspace: s.id }) })),
       ...SOLVERS.map(q => ({ name: `Solver: ${q.name}`, hint: q.hint, run: () => openSolver(q.id) })),
       ...PLANS.map(t => ({ name: `Optimization: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
+      ...NUMBERS.map(t => ({ name: `Number theory: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...DISCRETE.map(t => ({ name: `Discrete mathematics: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
+      ...JOBS.map(j => ({ name: `Graph theory: ${j.name}`, hint: j.about, run: () => { S().fill({ 'net.job': j.id, 'net.side': 'ask' }); S().set({ workspace: 'networks' }) } })),
       ...TOPICS.map(t => ({ name: `Numerical: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
       ...['roots', 'interpolate', 'optimum'].map(topicOf).flatMap(t => t.methods({}).map(m => ({ name: `${m.name} (${t.name.toLowerCase()})`, hint: m.about, run: () => { useStore.getState().fill({ [`num.${t.id}.method`]: m.id }); openNumerical(t.id) } }))),
       ...TOOLS.map(t => ({ name: `Tool: ${t.name}`, hint: t.hint, run: go({ workspace: 'calculator', tool: t.id }) })),

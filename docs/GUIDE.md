@@ -18,6 +18,9 @@ What do you want to do? Select a line to jump to the steps.
 - [Solve something step by step with numbers, and see the error](#numerical-methods)
 - [Draw a triangle, a circle or another figure](#geometry)
 - [Write a program](#programs)
+- [Work with primes, remainders or whole-number equations](#number-theory)
+- [Find the shortest path in a network, or draw a graph of nodes and edges](#graph-theory)
+- [Count arrangements, solve a recurrence, or make a truth table](#discrete-mathematics)
 - [Draw an automaton or a Turing machine, or test a regular expression](#automata)
 - [Work out a loan or a savings plan](#loans-and-savings)
 - [List and draw a sequence](#sequences)
@@ -27,7 +30,7 @@ What do you want to do? Select a line to jump to the steps.
 
 ### The screen
 
-UltraMath opens on **Home**, which has a small colored box for every feature near the top, and cards with the details below. Select a box or a card to open the feature, or select **Try** on it to see an example. The side bar on the left (at the bottom on a phone) switches between them, and the Back button of the browser works too. Programs, Math Box, Numerical, Optimization and Automata are not in the side bar at first: open them from the **Features** menu, or [add them to the side bar](#menu-bar-and-side-bar).
+UltraMath opens on **Home**, which has a small colored box for every feature near the top, and cards with the details below. Select a box or a card to open the feature, or select **Try** on it to see an example. The side bar on the left (at the bottom on a phone) switches between them, and the Back button of the browser works too. Programs, Math Box, Numerical, Optimization, Number Theory, Graph Theory, Discrete Mathematics and Automata are not in the side bar at first: open them from the **Features** or **Advanced** menu, or [add them to the side bar](#menu-bar-and-side-bar).
 
 | Workspace | Use it for | Keys |
 |---|---|---|
@@ -43,13 +46,16 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Math Box | Dice, coins, number line, unit circle and clock | Alt+9 |
 | Numerical | Methods that work step by step, with their errors and convergence charts | Features menu |
 | Optimize | The best value under limits: linear, whole-number and nonlinear programming, transport and assignment | Advanced menu |
-| Automata | State machines, regular expressions and grammars | Features menu |
+| Numbers | Number theory: primes, remainders, whole-number equations | Advanced menu |
+| Networks | Graph theory: draw nodes and edges, find paths, trees and flows | Advanced menu |
+| Discrete | Counting, recurrences, proofs, logic, sets and orders | Advanced menu |
+| Automata | State machines, regular expressions and grammars | Advanced menu |
 
 All of them share the same memory. A number, a function, a matrix or a column of data that you store in one works in the others.
 
 - **Words bar**, at the top: type a question in plain English and press Enter.
 - **RAD / DEG / GRAD**, at the top right: the angle unit. Check it before you use sin, cos or tan.
-- **Undo and redo** cover variables, graphs, matrices, data, figures, programs and automata.
+- **Undo and redo** cover variables, graphs, matrices, data, figures, programs, automata and the graphs of Graph Theory.
 - The **sun or moon** button at the upper right, beside undo, switches between light and dark mode.
 
 Your work is saved in this browser, so it is still there next time.
@@ -61,7 +67,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 | Menu | What is in it |
 |---|---|
 | Features | Every part of the app, and the page **All features** |
-| Advanced | Curve fitting, interpolation, roots of equations and every topic of the Optimization page |
+| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, number theory, graph theory, discrete mathematics and automata |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -951,6 +957,183 @@ Programs that you saved before, with `end` and `repeat`, still run and can be ch
 - **A red line number** marks the line with the problem, and the output says what is wrong.
 - **"The program was stopped after 10 seconds":** a loop probably never ends. What was printed before stays visible.
 - **"These fractions have become too long":** write `decimals()` on the first line.
+
+## Number theory
+
+Everything about whole numbers: primes, remainders, and equations that must have whole-number answers. Open it from the **Advanced** menu, or type what you want in the bar at the top.
+
+### Ask your first question
+
+1. Open **Advanced**, then **Number Theory**.
+2. Choose **Prime factors and divisors** in the list.
+3. Type a number, such as `360360`, and select **Split it**. You can also type a power, such as `2^64 + 1`.
+
+The answer shows the prime factors. Below it are all divisors, their sum, and other facts about the number.
+
+- Try: `divisors of 360`
+- Try: `test if 2^61 - 1 is prime`
+- Try: `continued fraction of sqrt(23)`
+
+### Which topic?
+
+| You want to | Topic |
+|---|---|
+| Find what several numbers share, step by step | Common divisors |
+| Split a number, or list its divisors | Prime factors and divisors |
+| Know if a number is prime, with a proof | Is it prime? |
+| List or count primes, or see them as a picture | Explore the primes |
+| Calculate with remainders, inverses and powers | Modular arithmetic |
+| Solve `3x = 4 mod 7`, or several of these together | Congruences |
+| Solve `6x + 9y = 21` in whole numbers | Whole-number equations |
+| Ask if a number is a square modulo n | Squares modulo n |
+| Write a number as a continued fraction | Continued fractions |
+| Plot φ, σ, μ and similar functions | Functions of n |
+| See Fibonacci, Bernoulli and partition numbers | Famous numbers |
+| Learn how RSA and key exchange work | Secret messages |
+
+### Remainders and congruences
+
+Write one congruence on each line, such as `x = 2 mod 3`. The page finds the numbers that meet all of them.
+
+- Try: `solve x = 2 mod 3, x = 3 mod 5 and x = 2 mod 7`
+- Try: `solve 14x = 30 mod 100`
+- Try: `modular inverse of 17 mod 3120`
+- Try: `primitive roots of 17`
+
+### Equations in whole numbers
+
+- Try: `solve 6x + 9y = 21 in whole numbers`
+- Try: `pell equation x^2 - 61y^2 = 1`
+- Try: `integer solutions of x^2 + y^2 = 325`
+
+Straight equations, Pell equations and sums of two squares are solved completely. Other equations are searched up to the number that you give in **Search up to**.
+
+### Proved or only observed?
+
+- **Proved**: the result is certain.
+- **Very likely**: a test found no sign against it, but this is not a proof.
+- **Observed**: it is true for every number that was checked. Goldbach's conjecture is an example. Nobody has proved it for all numbers.
+- **Numerical**: a value worked out with decimals.
+
+The secret messages use small numbers to show the idea. Do not use them to protect real data.
+
+### Use these functions in the calculator
+
+UltraCalc also knows `totient(36)`, `mobius(30)`, `numdiv(360)`, `sumdiv(28)`, `nextprime(100)`, `modpow(7, 222, 11)`, `modinv(17, 3120)`, `jacobi(30, 53)`, `fibn(100)`, `lucasn(10)`, `catalann(10)`, `belln(10)`, `stirling1(5, 2)`, `stirling2(5, 2)`, `partn(100)` and `derange(5)`.
+
+- Try: `totient of 36`
+- Try: `modpow(7, 222, 11)`
+
+## Graph theory
+
+A graph here means nodes joined by edges: towns and roads, people and friendships, tasks and what must come first. Draw one, ask a question, and watch the method work. For graphs of functions, use [2D Graph](#2d-graph).
+
+### Find your first shortest path
+
+1. Open **Advanced**, then **Graph Theory**. A small road map is ready.
+2. Under **Question**, choose **Shortest path (Dijkstra)**.
+3. Choose where to start under **From**, and where to end under **To**. The path is marked at once.
+4. Select **Show the steps** to see how it was found.
+
+- Try: `shortest path from A to F`
+- Try: `minimum spanning tree`
+
+### Draw a graph
+
+| You want to | Do this |
+|---|---|
+| Add a node | Choose **Node** and click the empty plane, or double-click it |
+| Add an edge | Choose **Edge** and drag from one node to another |
+| Add a loop | Choose **Edge** and click the same node twice |
+| Change a name or a weight | Choose **Select**, click the node or the edge, and type below |
+| Turn an arrow around | Select it, then **Turn around** |
+| Delete something | Select it and press Delete |
+| Tidy up | Choose a shape under **Arrange** |
+
+Turn on **Arrows** for edges with a direction, and **Weights** for distances, costs or limits. Undo takes back every change.
+
+### Type a graph
+
+On **Edges and matrix**, write one edge on each line: `A - B`, `A -> B` or `A - B: 4`. Under **New** there are examples and well-known graphs.
+
+- Try: `graph with edges A-B: 4, B-C: 2, A-C: 9`
+- Try: `complete graph with 6 nodes`
+- Try: `petersen graph`
+
+### Which question?
+
+| You want to know | Question |
+|---|---|
+| The basics: degrees, distances, cycles | Properties |
+| The shortest way when some weights are negative | Shortest paths with negative weights (Bellman-Ford) |
+| The cheapest way to join everything | Smallest spanning tree (Kruskal) |
+| In which order to do tasks | Topological order |
+| How long a project takes | Longest path and time plan |
+| What breaks if one link fails | Connected parts and weak spots |
+| How much can flow through a network | Largest flow and smallest cut |
+| Who works with whom, one partner each | Largest matching |
+| How many time slots or colors are needed | Coloring |
+| Whether it can be drawn without crossings | Can it be drawn without crossings? |
+| Who matters most in a network | Most important nodes |
+
+Some questions, such as coloring and the largest clique, have no known fast method. On large graphs the search can stop early. The label then says **Best found** in place of **Proved**.
+
+- Try: `is the graph planar`
+- Try: `maximum flow from S to T`
+
+### Graphs and matrices
+
+**Send the adjacency matrix to Matrix** stores the graph as a matrix for the [Matrix](#matrix) page. **Make the graph** goes the other way. A power of the adjacency matrix counts walks: the third power counts walks with three edges.
+
+## Discrete mathematics
+
+Counting, rules that build on earlier terms, logic, sets and orders. Open it from the **Advanced** menu.
+
+### Count your first arrangement
+
+1. Open **Advanced**, then **Discrete Mathematics**.
+2. Under **Method**, choose **Arrange the letters of a word**.
+3. Type `BALLOON` and select **Count**. There are 1260 different arrangements, and the page lists the first ones.
+
+- Try: `arrangements of BANANA`
+- Try: `list the permutations of {a, b, c}`
+- Try: `combinations of 2 from red, green, blue`
+
+### Which discrete topic?
+
+| You want to | Topic |
+|---|---|
+| Count choices and arrangements, and list them | Count and list |
+| See Pascal's triangle, or Stirling, Bell and Catalan numbers | Number triangles |
+| Expand `(2x - 3y)^5`, or find one coefficient | Binomial theorem |
+| Count things that belong to at least one group | Overlaps and pigeonholes |
+| Turn `a(n) = a(n-1) + a(n-2)` into a formula | Recurrences |
+| Read a sequence from its power series | Generating functions |
+| Prove a formula for every n | Induction and identities |
+| Find how the time of an algorithm grows | Divide and conquer |
+| Make a truth table, or test an argument | Logic and truth tables |
+| Test "for all" and "there exists" | For all and there exists |
+| Combine sets, or test a law of sets | Sets |
+| Test if a relation is an equivalence | Relations and functions |
+| Draw a Hasse diagram | Orders and lattices |
+
+### Recurrences and proofs
+
+- Try: `solve a(n) = a(n-1) + a(n-2) with a(0) = 0, a(1) = 1`
+- Try: `find a rule for 2, 5, 13, 35, 97, 275`
+- Try: `prove that 7^n - 1 is divisible by 6`
+- Try: `master theorem for T(n) = 2T(n/2) + n`
+
+A rule that was found from a few terms fits those terms. It is a guess about the rest, and the label says so.
+
+### Logic, sets and orders
+
+Type `and`, `or`, `not`, `->` and `<->`, or use the keys with the signs below the boxes.
+
+- Try: `truth table of p -> q`
+- Try: `is p -> q equivalent to not q -> not p`
+- Try: `{1, 2, 3} union {3, 4}`
+- Try: `hasse diagram of the divisors of 60`
 
 ## Automata
 
