@@ -1,4 +1,6 @@
-# MASAPP
+# UltraMath
+
+by JB Calimlim
 
 A mathematical software package: a scientific calculator, a graphing calculator and a matrix workbench on one exact engine. Type mathematics in textbook notation, or ask in words.
 

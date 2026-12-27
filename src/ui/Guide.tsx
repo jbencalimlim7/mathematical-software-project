@@ -15,7 +15,7 @@ export function Guide() {
     : b.k === 'ul' ? <ul key={i}>{b.items.map((t, j) => { const q = /^Try: `(.+)`$/.exec(t); return q ? <li key={j} className="try"><button className="btn s" onClick={() => run(q[1])}>Try</button><code>{q[1]}</code></li> : <li key={j}>{inline(t)}</li> })}</ul>
       : <div key={i} className="scroll-x"><table className="data"><thead><tr>{b.rows[0].map((c, j) => <th key={j}>{inline(c)}</th>)}</tr></thead><tbody>{b.rows.slice(1).map((r, j) => <tr key={j}>{r.map((c, n) => <td key={n}>{inline(c)}</td>)}</tr>)}</tbody></table></div>
   return <dialog ref={box} className="guide" aria-label="Guide" onClose={close} onPointerDown={e => { if (e.target === e.currentTarget) close() }}>
-    <header><h2>Guide</h2><IconBtn n="x" label="Close the guide" onClick={close} /></header>
+    <header><h2>UltraMath guide</h2><IconBtn n="x" label="Close the guide" onClick={close} /></header>
     <nav aria-label="Guide sections">{blocks.map((b, i) => b.k === 'h2' && <button key={i} onClick={() => { const e = body.current!; e.scrollTop = (e.querySelector(`#g${i}`) as HTMLElement).offsetTop - e.offsetTop }}>{b.text}</button>)}</nav>
     <div className="guide-text" ref={body} tabIndex={0}>{blocks.map(draw)}</div>
   </dialog>

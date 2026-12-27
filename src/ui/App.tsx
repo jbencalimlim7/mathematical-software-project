@@ -43,7 +43,7 @@ export function App() {
         <button className="end" onClick={() => s.set({ theme: s.theme === 'dark' ? 'light' : 'dark' })} aria-label={`Switch to the ${s.theme === 'dark' ? 'light' : 'dark'} theme`}><Icon n={s.theme === 'dark' ? 'sun' : 'moon'} size={20} />{s.theme === 'dark' ? 'Light' : 'Dark'}</button>
       </nav>
       <header className="top">
-        <h1 className="sr">MASAPP</h1>
+        <h1 className="name">UltraMath <small>by JB Calimlim</small></h1>
         <Ask />
         {s.busy && <button className="btn" onClick={cancelAll}><Icon n="stop" size={14} />Stop</button>}
         <span className="spring" />

@@ -2,7 +2,7 @@
 
 ## Getting around
 
-The app has three workspaces: **Calculate**, **Graph** and **Matrix**. Switch with the buttons on the left (at the bottom on a phone), or press Alt+1, Alt+2 and Alt+3.
+UltraMath has three workspaces: **Calculate**, **Graph** and **Matrix**. Switch with the buttons on the left (at the bottom on a phone), or press Alt+1, Alt+2 and Alt+3.
 
 All three share the same memory. A function, a number or a matrix that you store in one of them works in the others.
 

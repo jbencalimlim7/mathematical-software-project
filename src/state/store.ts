@@ -95,6 +95,7 @@ export const useStore = create<State>()(persist((set, get) => ({
   },
   say: (text, bad) => set({ toast: { text, bad, key: Date.now() } }),
 }), {
+  // The app's first name. Changing this key would lose everyone's saved work.
   name: 'masapp', version: 1,
   partialize: ({ workspace, theme, settings, vars, fns, mats, items, sliders, ans, preAns, history, nextId, decimalFirst, three, opts, view, matrix, matrixB, tool, side, keyboard }) => ({
     workspace, theme, settings, vars, fns, mats, items, sliders: Object.fromEntries(Object.entries(sliders).map(([k, v]) => [k, { ...v, play: false }])), ans, preAns, history: history.slice(-100), nextId, decimalFirst, three, opts, view, matrix, matrixB, tool, side, keyboard,
