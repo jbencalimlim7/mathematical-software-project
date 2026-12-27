@@ -1,0 +1,78 @@
+import { type ReactNode, memo, useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react'
+import katex from 'katex'
+import { MathfieldElement } from 'mathlive'
+import { useStore } from '../state/store'
+
+MathfieldElement.soundsDirectory = null
+MathfieldElement.fontsDirectory = null
+
+export const Tex = memo(function Tex({ s, block, label }: { s: string; block?: boolean; label?: string }) {
+  const html = useMemo(() => katex.renderToString(/matrix\}/.test(s) ? `\\def\\arraystretch{${/\\frac/.test(s) ? 1.75 : 1.2}}${s}` : s, { macros: /matrix\}/.test(s) ? { '\\frac': '\\dfrac' } : {}, throwOnError: false, displayMode: block, strict: false, trust: false, output: 'htmlAndMathml' }), [s, block])
+  return <span className={block ? 'scroll-x' : undefined} style={block ? { display: 'block' } : undefined} aria-label={label} dangerouslySetInnerHTML={{ __html: html }} />
+})
+
+/** A key label. A leading "$" marks mathematics. */
+export const KeyLabel = ({ s }: { s: string }) => (s[0] === '$' ? <Tex s={s.slice(1)} /> : <>{s}</>)
+
+const PATHS: Record<string, string> = {
+  calculator: 'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01',
+  graph: 'M4 3v17h17M7 16c4 0 4-10 7-10s3 6 6 6', matrix: 'M7 4H4v16h3M17 4h3v16h-3M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01',
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19', moon: 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z',
+  gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5', undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', redo: 'm15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
+  help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.1-2.5 3.8M12 17h.01', keyboard: 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM7 10h.01M11 10h.01M15 10h.01M8 14h8',
+  plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', x: 'M6 6l12 12M18 6 6 18', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', play: 'M7 4v16l13-8z', pause: 'M8 5v14M16 5v14', home: 'M4 11l8-7 8 7M6 10v10h12V10', more: 'M5 12h.01M12 12h.01M19 12h.01', go: 'M5 12h14M13 6l6 6-6 6', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', download: 'M12 4v11M7 11l5 5 5-5M4 20h16', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', stop: 'M6 6h12v12H6z',
+}
+export const Icon = ({ n, size = 18 }: { n: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={n === 'more' || n === 'calculator' || n === 'matrix' ? 2 : 1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={PATHS[n]} /></svg>
+export const IconBtn = ({ n, label, onClick, small, ...rest }: { n: string; label: string; onClick: () => void; small?: boolean; disabled?: boolean; 'aria-pressed'?: boolean; 'aria-expanded'?: boolean }) => <button type="button" className={`btn icon quiet${small ? ' s' : ''}`} aria-label={label} title={label} onClick={onClick} {...rest}><Icon n={n} size={small ? 16 : 18} /></button>
+export function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
+  return <div className="seg" role="group" aria-label={label}>{options.map(([v, t]) => <button type="button" key={v} aria-pressed={v === value} onClick={() => onChange(v)}>{t}</button>)}</div>
+}
+export const Field = ({ label, value, onChange, onEnter, ...rest }: { label: string; value: string; onChange: (v: string) => void; onEnter?: () => void; placeholder?: string; inputMode?: 'decimal' | 'text' }) => (
+  <label className="lab">{label}<input className="field num" value={value} onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') onEnter?.() }} spellCheck={false} autoComplete="off" {...rest} /></label>
+)
+
+export interface MathHandle { insert: (tex: string) => void; command: (c: 'deleteBackward' | 'moveToPreviousChar' | 'moveToNextChar' | 'moveToPreviousPlaceholder' | 'moveToNextPlaceholder') => void; set: (tex: string) => void; get: () => string; focus: () => void }
+/** The textbook editor. Value goes in and out as LaTeX. */
+export function MathField({ value, onChange, onEnter, onArrow, label, placeholder, autoFocus, handle, onFocus }: {
+  value: string; onChange: (tex: string) => void; onEnter?: () => void; onArrow?: (d: -1 | 1) => void; label: string; placeholder?: string; autoFocus?: boolean; handle?: Ref<MathHandle>; onFocus?: () => void
+}) {
+  const host = useRef<HTMLDivElement>(null), field = useRef<MathfieldElement>(null), cb = useRef({ onChange, onEnter, onArrow, onFocus })
+  cb.current = { onChange, onEnter, onArrow, onFocus }
+  useEffect(() => {
+    const f = new MathfieldElement()
+    f.setAttribute('aria-label', label)
+    host.current!.append(f)
+    field.current = f
+    f.mathVirtualKeyboardPolicy = 'manual'; f.smartFence = true; f.smartMode = false; f.smartSuperscript = true; f.removeExtraneousParentheses = false; f.menuItems = []
+    f.inlineShortcuts = { ...f.inlineShortcuts, asin: '\\arcsin', acos: '\\arccos', atan: '\\arctan', cbrt: '\\sqrt[3]{#?}', sqrt: '\\sqrt{#?}', theta: '\\theta', inf: '\\infty', dx: 'dx', dt: 'dt', dy: 'dy', '*': '\\times', '**': '^' }
+    if (placeholder) f.setAttribute('placeholder', `\\text{${placeholder}}`)
+    f.value = value
+    const input = () => cb.current.onChange(f.getValue('latex'))
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); cb.current.onEnter?.() }
+      if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && cb.current.onArrow && (f.value === '' || e.altKey || f.dataset.replay === f.value)) { e.preventDefault(); e.stopPropagation(); cb.current.onArrow(e.key === 'ArrowUp' ? -1 : 1) }
+    }
+    const focus = () => cb.current.onFocus?.()
+    f.addEventListener('input', input); f.addEventListener('keydown', key, { capture: true }); f.addEventListener('focusin', focus)
+    if (autoFocus) requestAnimationFrame(() => f.focus())
+    return () => { f.remove(); field.current = null }
+    // The element is created once; later values arrive through the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => { const f = field.current; if (f && f.getValue('latex') !== value) f.setValue(value, { silenceNotifications: true }) }, [value])
+  useImperativeHandle(handle, () => ({
+    insert: t => { const f = field.current!; f.insert(t, { focus: true, format: 'latex', selectionMode: /#\?|#0|placeholder/.test(t) ? 'placeholder' : 'after' }); cb.current.onChange(f.getValue('latex')) },
+    command: c => { const f = field.current!; f.executeCommand(c); f.focus(); cb.current.onChange(f.getValue('latex')) },
+    set: t => { const f = field.current!; f.setValue(t, { silenceNotifications: true }); f.dataset.replay = f.value; f.executeCommand('moveToMathfieldEnd'); cb.current.onChange(f.getValue('latex')) },
+    get: () => field.current!.getValue('latex'), focus: () => field.current?.focus(),
+  }), [])
+  return <div ref={host} />
+}
+/** Drag handle between the main area and the side panel. Arrow keys work too. */
+export function Grip() {
+  const side = useStore(s => s.side), set = useStore(s => s.set), to = (w: number) => set({ side: Math.round(Math.max(300, Math.min(720, w))) })
+  return <div className="grip" role="separator" aria-orientation="vertical" aria-label="Resize the side panel" aria-valuenow={side} aria-valuemin={300} aria-valuemax={720} tabIndex={0}
+    onKeyDown={e => { if (e.key === 'ArrowLeft') to(side + 20); if (e.key === 'ArrowRight') to(side - 20) }}
+    onPointerDown={e => { const x = e.clientX, w = side, el = e.currentTarget; el.setPointerCapture(e.pointerId); const move = (m: PointerEvent) => to(w + x - m.clientX); el.addEventListener('pointermove', move); el.addEventListener('pointerup', () => el.removeEventListener('pointermove', move), { once: true }) }} />
+}
+export const Split = ({ main, side }: { main: ReactNode; side: ReactNode }) => { const w = useStore(s => s.side); return <div className="split" style={{ gridTemplateColumns: `minmax(0,1fr) auto min(${w}px, 46vw)` }}>{main}<Grip />{side}</div> }

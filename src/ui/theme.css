@@ -1,0 +1,21 @@
+/* Colour roles. Components use these names only. */
+:root {
+  --bg: #0b0c10; --bg2: #111217; --surface: #16181f; --raised: #1e2029; --hover: #272a35;
+  --accent: #5b9cf6; --accent2: #a78bfa; --good: #34d399; --bad: #f87171; --warn: #fbbf24; --on-accent: #0b0c10;
+  --text: #e8eaf0; --text2: #8b90a0; --muted: #4a4f63; --line: rgba(255, 255, 255, 0.07); --line2: rgba(255, 255, 255, 0.14);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35); --key-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 2px 6px rgba(0, 0, 0, 0.3);
+  --orb: 0.16; --dots: rgba(255, 255, 255, 0.035);
+  --p0: #5b9cf6; --p1: #f472b6; --p2: #34d399; --p3: #fbbf24; --p4: #a78bfa; --p5: #fb923c; --p6: #22d3ee; --p7: #e8eaf0;
+  --display: 'Syne Variable', system-ui, sans-serif; --body: 'DM Sans Variable', system-ui, sans-serif;
+  --r: 16px; --r2: 8px; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: dark;
+}
+[data-theme='light'] {
+  --bg: #f5f6fa; --bg2: #eceef4; --surface: #ffffff; --raised: #ffffff; --hover: #e6eaf3;
+  --accent: #1f5fd0; --accent2: #6b4bd6; --good: #0a7a53; --bad: #c02b2b; --warn: #94600a; --on-accent: #ffffff;
+  --text: #14161d; --text2: #555b6e; --muted: #a3a9ba; --line: rgba(15, 18, 30, 0.1); --line2: rgba(15, 18, 30, 0.2);
+  --shadow: 0 12px 32px rgba(30, 40, 80, 0.12); --key-shadow: 0 1px 2px rgba(30, 40, 80, 0.14), 0 0 0 1px rgba(15, 18, 30, 0.05);
+  --orb: 0.1; --dots: rgba(15, 18, 30, 0.045);
+  --p0: #1f5fd0; --p1: #c0267e; --p2: #0a7a53; --p3: #a16207; --p4: #6b4bd6; --p5: #c2410c; --p6: #0e7490; --p7: #14161d;
+  color-scheme: light;
+}

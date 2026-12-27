@@ -1,0 +1,118 @@
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { ask, copy, runMatrixOp } from '../state/actions'
+import { cancelAll } from '../state/client'
+import { type Workspace, useStore } from '../state/store'
+import { OPS } from '../engine/linalg/index'
+import { Icon, IconBtn, Seg } from './bits'
+import { Calculator } from './Calculator'
+import { TOOLS } from './tools'
+const Graph = lazy(() => import('./Graph').then(m => ({ default: m.Graph })))
+const Guide = lazy(() => import('./Guide').then(m => ({ default: m.Guide })))
+const Matrix = lazy(() => import('./Matrix').then(m => ({ default: m.Matrix })))
+
+const SPACES: [Workspace, string][] = [['calculator', 'Calculate'], ['graph', 'Graph'], ['matrix', 'Matrix']]
+const EXAMPLES: Record<Workspace, string> = {
+  calculator: 'Ask in words: derivative of x^2 sin x, 15% of 240, solve x^2 = 5x - 6',
+  graph: 'Ask in words: plot sin x from -pi to pi, area between x^2 and x + 2',
+  matrix: 'Ask in words: determinant of A, solve A X = B, eigenvalues of A',
+}
+export function App() {
+  const s = useStore()
+  useEffect(() => { document.documentElement.dataset.theme = s.theme }, [s.theme])
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement, typing = /^(INPUT|TEXTAREA|SELECT|MATH-FIELD)$/.test(t.tagName), mod = e.ctrlKey || e.metaKey, st = useStore.getState()
+      if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); st.set({ palette: !st.palette }) }
+      else if (e.altKey && ['1', '2', '3'].includes(e.key)) { e.preventDefault(); st.set({ workspace: SPACES[+e.key - 1][0] }) }
+      else if (!typing && mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) st.redo(); else st.undo() }
+      else if (!typing && mod && e.key.toLowerCase() === 'y') { e.preventDefault(); st.redo() }
+      else if (!typing && e.key === '/') { e.preventDefault(); document.getElementById('ask')?.focus() }
+      else if (!typing && e.key === '?') { e.preventDefault(); st.set({ guide: true }) }
+      else if (e.key === 'Escape' && st.busy) cancelAll()
+    }
+    addEventListener('keydown', key)
+    return () => removeEventListener('keydown', key)
+  }, [])
+  useEffect(() => { if (!s.toast) return; const t = setTimeout(() => useStore.getState().set({ toast: null }), s.toast.bad ? 7000 : 2600); return () => clearTimeout(t) }, [s.toast])
+  return (
+    <div className="app">
+      <div className="backdrop" aria-hidden><i /><i /></div>
+      <nav className="rail" aria-label="Workspaces">
+        <svg className="brand" viewBox="0 0 40 40" aria-hidden><rect width="40" height="40" rx="11" fill="var(--raised)" /><path d="M7 27C14 27 14 11 20 11s6 16 13 16" fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" /><circle cx="20" cy="11" r="3" fill="var(--accent2)" /></svg>
+        {SPACES.map(([id, name], i) => <button key={id} aria-current={s.workspace === id ? 'page' : undefined} title={`${name} (Alt+${i + 1})`} onClick={() => s.set({ workspace: id })}><Icon n={id} size={22} />{name}</button>)}
+        <button className="end" onClick={() => s.set({ theme: s.theme === 'dark' ? 'light' : 'dark' })} aria-label={`Switch to the ${s.theme === 'dark' ? 'light' : 'dark'} theme`}><Icon n={s.theme === 'dark' ? 'sun' : 'moon'} size={20} />{s.theme === 'dark' ? 'Light' : 'Dark'}</button>
+      </nav>
+      <header className="top">
+        <h1 className="sr">MASAPP</h1>
+        <Ask />
+        {s.busy && <button className="btn" onClick={cancelAll}><Icon n="stop" size={14} />Stop</button>}
+        <span className="spring" />
+        <IconBtn n="undo" label="Undo a change to variables, graphs or matrices" onClick={s.undo} disabled={!s.past.length} />
+        <IconBtn n="redo" label="Redo" onClick={s.redo} disabled={!s.future.length} />
+        <button className="btn" title="Angle unit. Click to change." onClick={() => s.setting({ angle: s.settings.angle === 'deg' ? 'rad' : s.settings.angle === 'rad' ? 'grad' : 'deg' })}><span className="sr">Angle unit: </span>{s.settings.angle.toUpperCase()}</button>
+        <Settings />
+        <IconBtn n="help" label="Guide: how to use the app (?)" onClick={() => s.set({ guide: true })} />
+        <button className="btn quiet" onClick={() => s.set({ palette: true })}><Icon n="search" size={16} /><span className="hide-s">Commands</span><kbd className="hide-s">Ctrl K</kbd></button>
+      </header>
+      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : <Matrix />}</Suspense></main>
+      {s.palette && <Palette />}
+      {s.guide && <Suspense><Guide /></Suspense>}
+      <div role="status" aria-live="polite">{s.toast && <div key={s.toast.key} className={`toast${s.toast.bad ? ' bad' : ''}`}>{s.toast.text}</div>}</div>
+    </div>
+  )
+}
+function Ask() {
+  const [text, setText] = useState(''), space = useStore(s => s.workspace), busy = useStore(s => s.busy), past = useRef<string[]>([]), at = useRef(0)
+  const go = async () => { const t = text.trim(); if (!t) return; past.current.push(t); at.current = past.current.length; if (await ask(t)) setText('') }
+  return <form className="ask" role="search" aria-label="Ask in words" onSubmit={e => { e.preventDefault(); void go() }}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9h8M8 12h5" /></svg>
+    <input id="ask" value={text} onChange={e => setText(e.target.value)} placeholder={EXAMPLES[space]} aria-label="Ask in words" autoComplete="off" spellCheck={false}
+      onKeyDown={e => { const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0; if (d && past.current.length) { e.preventDefault(); at.current = Math.max(0, Math.min(past.current.length, at.current + d)); setText(past.current[at.current] ?? '') } }} />
+    <button className="btn main-btn icon" aria-label="Run" disabled={!!busy || !text.trim()}><Icon n="go" size={16} /></button>
+  </form>
+}
+function Settings() {
+  const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), { settings: v, setting } = useStore()
+  useEffect(() => { if (!open) return; const f = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current?.contains(e.target as Node)) setOpen(false) }; addEventListener('pointerdown', f); addEventListener('keydown', f); return () => { removeEventListener('pointerdown', f); removeEventListener('keydown', f) } }, [open])
+  return <div ref={box} style={{ position: 'relative' }}>
+    <IconBtn n="gear" label="Number format" onClick={() => setOpen(!open)} aria-expanded={open} />
+    {open && <div className="pop stack" style={{ right: 0, top: 42, width: 300 }} role="dialog" aria-label="Number format">
+      <div className="lab small dim">Decimal notation<Seg label="Decimal notation" value={v.notation} onChange={notation => setting({ notation })} options={[['norm', 'Norm'], ['fix', 'Fix'], ['sci', 'Sci'], ['eng', 'Eng']]} /></div>
+      {(v.notation === 'fix' || v.notation === 'sci') && <label className="lab">{v.notation === 'fix' ? 'Decimal places' : 'Significant digits'}<input className="field" type="number" min={v.notation === 'fix' ? 0 : 1} max={50} value={v.places} onChange={e => setting({ places: Math.max(0, Math.min(50, +e.target.value || 0)) })} /></label>}
+      <label className="lab">Digits shown (up to 200)<input className="field" type="number" min={3} max={200} value={v.digits} onChange={e => setting({ digits: Math.max(1, Math.min(200, Math.round(+e.target.value) || 12)) })} /></label>
+      <div className="lab small dim">Complex numbers<Seg label="Complex numbers" value={v.complexForm} onChange={complexForm => setting({ complexForm })} options={[['rect', 'a + bi'], ['polar', 'r∠θ']]} /></div>
+    </div>}
+  </div>
+}
+interface Command { name: string; hint?: string; key?: string; run: () => void }
+function Palette() {
+  const [q, setQ] = useState(''), [at, setAt] = useState(0), set = useStore(s => s.set), list = useRef<HTMLUListElement>(null)
+  const all = useMemo<Command[]>(() => {
+    const S = useStore.getState, go = (p: Parameters<typeof set>[0]) => () => S().set(p)
+    return [
+      ...SPACES.map(([w, n], i) => ({ name: `Open ${n.toLowerCase()} workspace`, key: `Alt ${i + 1}`, run: go({ workspace: w }) })),
+      ...TOOLS.map(t => ({ name: `Tool: ${t.name}`, hint: t.hint, run: go({ workspace: 'calculator', tool: t.id }) })),
+      { name: 'Open the guide', hint: 'How to use the app', key: '?', run: go({ guide: true }) }, { name: 'Graph keyboard on or off', run: () => S().set({ workspace: 'graph', keyboard: !S().keyboard }) },
+      { name: 'Ask in words', key: '/', run: () => setTimeout(() => document.getElementById('ask')?.focus()) },
+      { name: 'Use degrees', run: () => S().setting({ angle: 'deg' }) }, { name: 'Use radians', run: () => S().setting({ angle: 'rad' }) }, { name: 'Use gradians', run: () => S().setting({ angle: 'grad' }) },
+      { name: 'Dark theme', run: go({ theme: 'dark' }) }, { name: 'Light theme', run: go({ theme: 'light' }) },
+      { name: 'Two-dimensional graph', run: go({ workspace: 'graph', three: false }) }, { name: 'Three-dimensional graph', run: go({ workspace: 'graph', three: true }) },
+      { name: 'Undo', key: 'Ctrl Z', run: () => S().undo() }, { name: 'Redo', key: 'Ctrl Y', run: () => S().redo() },
+      { name: 'Copy last answer', run: () => copy(S().ans) }, { name: 'Clear history', run: () => { S().set({ history: [] }); S().say('History cleared') } },
+      ...OPS.map(o => ({ name: `Matrix: ${o.label}`, hint: o.hint, run: () => { S().set({ workspace: 'matrix' }); if (o.needs !== 'Ak') void runMatrixOp(o.id) } })),
+    ]
+  }, [set])
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean), hits = all.filter(c => words.every(w => `${c.name} ${c.hint ?? ''}`.toLowerCase().includes(w))).slice(0, 60)
+  const run = (c?: Command) => { set({ palette: false }); if (c) c.run(); else if (q.trim()) void ask(q) }
+  useEffect(() => { list.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' }) }, [at])
+  return <div className="veil" onPointerDown={e => { if (e.target === e.currentTarget) set({ palette: false }) }}>
+    <div className="palette" role="dialog" aria-modal aria-label="Commands">
+      <input autoFocus role="combobox" aria-expanded aria-controls="cmds" aria-activedescendant={hits[at] ? `cmd${at}` : undefined} value={q} placeholder="Search commands, tools and matrix operations" aria-label="Search commands" onChange={e => { setQ(e.target.value); setAt(0) }}
+        onKeyDown={e => { if (e.key === 'Escape') set({ palette: false }); if (e.key === 'Tab') e.preventDefault(); if (e.key === 'ArrowDown') { e.preventDefault(); setAt(Math.min(hits.length - 1, at + 1)) } if (e.key === 'ArrowUp') { e.preventDefault(); setAt(Math.max(0, at - 1)) } if (e.key === 'Enter') { e.preventDefault(); run(hits[at]) } }} />
+      <ul id="cmds" role="listbox" ref={list}>
+        {hits.map((c, i) => <li key={c.name} id={`cmd${i}`} role="option" aria-selected={i === at} onPointerMove={() => setAt(i)} onClick={() => run(c)}><span>{c.name}</span><span className="dim small grow">{c.hint}</span>{c.key && <kbd>{c.key}</kbd>}</li>)}
+        {!hits.length && <li onClick={() => run()}>Press Enter to ask “{q}”</li>}
+      </ul>
+    </div>
+  </div>
+}

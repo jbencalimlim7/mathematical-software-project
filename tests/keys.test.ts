@@ -1,0 +1,41 @@
+import { expect, it } from 'vitest'
+import { evaluate } from '../src/engine/evaluate'
+import { FN, GRAPH_KEYS } from '../src/ui/keys'
+import { classify } from '../src/graph/model'
+import { itemLatex } from '../src/graph/text'
+import { COMMON2, COMMON3 } from '../src/graph/library'
+import { parseGuide } from '../src/ui/guideText'
+import { ask } from '../src/nl/run'
+import guideMd from '../docs/GUIDE.md?raw'
+import toolsSrc from '../src/ui/tools.tsx?raw'
+import { scope } from './helpers'
+
+// Bare symbols only make sense inside something larger.
+const INSIDE: Record<string, string> = { '\\%': '50\\%', '=': '2=2', '<': '1<2', '>': '2>1', ',': '\\left(1,2\\right)', '(': '(2)', ')': '(2)', '\\lbrace': '\\lbrace1,2\\rbrace', '\\rbrace': '\\lbrace1,2\\rbrace', '\\ge': '2\\ge1', '\\le': '1\\le2', '\\infty': '\\int_1^{\\infty}\\frac{1}{x^2}dx', '\\coloneq': 'a\\coloneq5', 'f\\left(x\\right)\\coloneq': 'f\\left(x\\right)\\coloneq x^2' }
+it.each(FN.flat().map(([, tex, name]) => [name, tex]))('the %s key makes something the engine can read', (_, tex) => {
+  let k = 1
+  const src = INSIDE[tex] ?? tex.replace(/#[@?0]/g, () => String(++k > 3 ? 1 : 4 - k))
+  const r = evaluate(src, scope())
+  expect(r.main.text).toBeTruthy(); expect(r.main.text).not.toMatch(/NaN|undefined/)
+})
+
+it('has the comparison signs without the second layer', () => expect(FN.map(k => k[0][0])).toEqual(expect.arrayContaining(['<', '>', '='])))
+const graphKeys = [...new Map([false, true].flatMap(three => Object.values(GRAPH_KEYS(three)).flat()).map(k => [k[2], k[1]]))]
+it('fills whole rows of seven', () => { for (const three of [false, true]) for (const p of Object.values(GRAPH_KEYS(three))) { expect(p.length % 7).toBe(0); expect(new Set(p.map(k => k[2])).size).toBe(p.length) } })
+const IN: Record<string, string> = { '=': 'y=x', '<': 'y<x', '>': 'y>x', '\\le': 'y\\le x', '\\ge': 'y\\ge x', '(': '(x)', ')': '(x)', ',': '(1,2)', '.': '1.5x', '-': '1-x', '+': '1+x', '\\times': '2\\times x', '\\theta': 'r=\\theta', t: '(t,t)', r: 'r=2', '\\rho': '\\rho=2', '\\varphi': '\\rho=\\varphi', z: 'z=x', u: '(u,v,u)', v: '(u,v,u)' }
+it.each(graphKeys)('graph key %s can be drawn', (_, tex) => {
+  const boxes = tex.startsWith('\\begin{cases}') ? ['x', 'x<0', '1'] : /int|sum/.test(tex) ? ['1', '3', 'x'] : ['x', '2']
+  let i = 0
+  const p = classify(IN[tex] ?? tex.replace(/#[@?0]/g, () => boxes[Math.min(i++, boxes.length - 1)]), scope(), {}, tex === 'z')
+  expect(p.kind).not.toBe('empty')
+})
+it.each([...Object.values(COMMON2).flat().map(p => [p.name, p, false] as const), ...Object.values(COMMON3).flat().map(p => [p.name, p, true] as const)])('common function %s draws, in text and in textbook form', (_, p, three) => {
+  for (const src of [p.src, itemLatex(p.src, scope())]) {
+    const c = classify(src, scope(), p.s ?? {}, three)
+    expect(c.missing).toEqual([]); expect(['empty', 'value']).not.toContain(c.kind); expect(c.three || !three).toBe(true)
+  }
+})
+const guide = parseGuide(guideMd), ctx = { scope: scope({}, { vars: { A: '[2,1;1,3]', B: '[1;2]' } }), matrices: ['A', 'B'], lastMatrix: 'A' }
+it.each(guide.flatMap(b => (b.k === 'ul' ? b.items : [])).flatMap(t => /^Try: `(.+)`$/.exec(t)?.[1] ?? []))('guide example works: %s', q => { const a = ask(q, ctx); expect(a.result ?? a.matrix ?? a.graph).toBeTruthy() })
+it.each(guide.flatMap(b => (b.k === 'table' && b.rows[0][0] === 'Kind' ? b.rows.slice(1) : [])))('guide graph example draws: %s', (_, code) => expect(classify(code.replace(/`/g, ''), scope(), {}, code.includes('z')).kind).not.toBe('empty'))
+it('names every tool in the guide', () => { const names = [...toolsSrc.matchAll(/\{ id: '\w+', name: '([^']+)'/g)].map(m => m[1]); expect(names).toHaveLength(13); expect(guide.find(b => b.k === 'table' && b.rows[0][0] === 'Tool')).toMatchObject({ rows: expect.arrayContaining(names.map(n => expect.arrayContaining([n]))) }) })
