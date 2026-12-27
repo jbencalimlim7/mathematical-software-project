@@ -60,13 +60,13 @@ export function App() {
       <nav className="rail" aria-label="Workspaces">
         <svg className="brand" viewBox="0 0 40 40" aria-hidden><rect width="40" height="40" rx="11" fill="var(--raised)" /><path d="M7 27C14 27 14 11 20 11s6 16 13 16" fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" /><circle cx="20" cy="11" r="3" fill="var(--accent2)" /></svg>
         {SPACES.map(({ id, name, title, key }) => <a key={id} href={`#${id}`} aria-current={s.workspace === id ? 'page' : undefined} title={`${title} (Alt+${key})`}><Icon n={id} size={22} />{name}</a>)}
-        <button className="end" onClick={() => s.set({ theme: s.theme === 'dark' ? 'light' : 'dark' })} aria-label={`Switch to the ${s.theme === 'dark' ? 'light' : 'dark'} theme`}><Icon n={s.theme === 'dark' ? 'sun' : 'moon'} size={20} />{s.theme === 'dark' ? 'Light' : 'Dark'}</button>
       </nav>
       <header className="top">
         <h1 className="name">UltraMath <small>by JB Calimlim</small></h1>
         <Ask />
         {s.busy && <button className="btn" onClick={cancelAll}><Icon n="stop" size={14} />Stop</button>}
         <span className="spring" />
+        <IconBtn n={s.theme === 'dark' ? 'sun' : 'moon'} label={`Switch to ${s.theme === 'dark' ? 'light' : 'dark'} mode`} onClick={() => s.set({ theme: s.theme === 'dark' ? 'light' : 'dark' })} />
         <IconBtn n="undo" label="Undo a change to variables, graphs, matrices or data" onClick={s.undo} disabled={!s.past.length} />
         <IconBtn n="redo" label="Redo" onClick={s.redo} disabled={!s.future.length} />
         <button className="btn" title="Angle unit. Click to change." onClick={() => s.setting({ angle: s.settings.angle === 'deg' ? 'rad' : s.settings.angle === 'rad' ? 'grad' : 'deg' })}><span className="sr">Angle unit: </span>{s.settings.angle.toUpperCase()}</button>

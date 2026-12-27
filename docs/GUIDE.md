@@ -44,7 +44,7 @@ All of them share the same memory. A number, a function, a matrix or a column of
 - **Question mark**: opens this guide at the part for the screen that you are on.
 - **Commands**, or Ctrl+K: search every tool and operation by name.
 - **Undo and redo** cover variables, graphs, matrices, data, figures and programs.
-- **Light / Dark** changes the theme. On a phone it is in Settings.
+- The **sun or moon** button at the upper right, beside undo, switches between light and dark mode.
 
 Your work is saved in this browser, so it is still there next time.
 
