@@ -36,12 +36,13 @@ function logUnder(f: MathfieldElement, x: number, y: number): Log | null {
 /** Selecting the base of a logarithm marks all of it, so that typing replaces it. A logarithm without a base shows its 10 first.
  *  A second click puts the cursor inside the base, as usual. */
 export function editLogBase(f: MathfieldElement, changed: () => void) {
-  let inside = false
+  let inside = false, from = [0, 0]
   const within = (l: Log | null) => !!l?.base && f.hasFocus() && f.position >= l.base[0] && f.position <= l.base[1]
-  f.addEventListener('pointerdown', e => { inside = within(logUnder(f, e.clientX, e.clientY)) }, { capture: true })
-  f.addEventListener('click', e => {
-    if (e.detail > 1 || inside || !f.selectionIsCollapsed) return
-    let log = logUnder(f, e.clientX, e.clientY)
+  f.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; inside = within(logUnder(f, e.clientX, e.clientY)) }, { capture: true })
+  const pick = (x: number, y: number, again: boolean) => {
+    // Right after a key, the new line may not be drawn yet, and nothing has a place on screen
+    if (again && f.lastOffset > 0 && !f.getElementInfo(f.lastOffset)?.bounds) { requestAnimationFrame(() => requestAnimationFrame(() => pick(x, y, false))); return }
+    let log = logUnder(f, x, y)
     if (!log) return
     if (!log.base) {
       const before = f.lastOffset, tex = f.getElementInfo(log.end)!.latex!
@@ -50,5 +51,7 @@ export function editLogBase(f: MathfieldElement, changed: () => void) {
       log = logAt(f, log.end + f.lastOffset - before); changed()
     }
     if (log.base) f.selection = { ranges: [log.base], direction: 'forward' }
-  })
+  }
+  // A drag marks part of the line, and is left alone
+  f.addEventListener('click', e => { if (e.detail <= 1 && !inside && !e.shiftKey && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 5) pick(e.clientX, e.clientY, true) })
 }
