@@ -2,7 +2,8 @@ import { MathError, trace } from './errors'
 import { compileReal } from './compile'
 import { D } from './numeric'
 import { approx, hasNumericForm } from './evalnum'
-import { cancel, expand, fromPoly, simplifyFull, toPoly } from './algebra'
+import { simplifyFull, toPoly } from './algebra'
+import { antiderivative } from './integrate'
 import { add_, div_, fn_, identity, mul_, neg_, pow_, rules, simplify, sub_ } from './simplify'
 import {
   E, type Expr, HALF, MINUS1, type Of, ONE, PI, TWO, ZERO, contains, dec, fn, freeSyms, has, intOf, isConst, isFn, isNum, isSym, isZero, num, subst, sym,
@@ -13,7 +14,9 @@ export interface Step { rule: string; from?: Expr; to: Expr }
 const D1: Record<string, (u: Expr) => Expr> = {
   sin: u => fn_('cos', u), cos: u => neg_(fn_('sin', u)), tan: u => pow_(fn_('cos', u), -2),
   asin: u => pow_(sub_(ONE, pow_(u, 2)), num(-1, 2)), acos: u => neg_(pow_(sub_(ONE, pow_(u, 2)), num(-1, 2))), atan: u => pow_(add_(ONE, pow_(u, 2)), -1),
+  sec: u => mul_(fn_('sec', u), fn_('tan', u)), csc: u => neg_(mul_(fn_('csc', u), fn_('cot', u))), cot: u => neg_(pow_(fn_('sin', u), -2)),
   sinh: u => fn_('cosh', u), cosh: u => fn_('sinh', u), tanh: u => pow_(fn_('cosh', u), -2),
+  sech: u => neg_(mul_(fn_('sech', u), fn_('tanh', u))), csch: u => neg_(mul_(fn_('csch', u), fn_('coth', u))), coth: u => neg_(pow_(fn_('sinh', u), -2)),
   asinh: u => pow_(add_(pow_(u, 2), ONE), num(-1, 2)), acosh: u => mul_(pow_(sub_(u, ONE), num(-1, 2)), pow_(add_(u, ONE), num(-1, 2))), atanh: u => pow_(sub_(ONE, pow_(u, 2)), -1),
   ln: u => pow_(u, -1), abs: u => fn_('sign', u), sign: () => ZERO, floor: () => ZERO, ceil: () => ZERO,
   erf: u => mul_(TWO, pow_(PI, num(-1, 2)), pow_(E, neg_(pow_(u, 2)))), erfc: u => mul_(num(-2), pow_(PI, num(-1, 2)), pow_(E, neg_(pow_(u, 2)))),
@@ -57,134 +60,13 @@ export function diff(e: Expr, x: string, steps?: Step[]): Expr {
 
 // --------------------------------------------------------------- integration
 
-/** Splits u = a x + b with constant a, b. */
-function linear(u: Expr, x: string): [Expr, Expr] | null {
-  const p = toPoly(u, x)
-  return p && p.length === 2 ? [p[1], p[0]] : null
-}
-const TABLE: Record<string, (u: Expr) => Expr> = {
-  sin: u => neg_(fn_('cos', u)), cos: u => fn_('sin', u), tan: u => neg_(fn_('ln', fn_('abs', fn_('cos', u)))),
-  sinh: u => fn_('cosh', u), cosh: u => fn_('sinh', u), tanh: u => fn_('ln', fn_('cosh', u)),
-  ln: u => sub_(mul_(u, fn_('ln', u)), u), asin: u => add_(mul_(u, fn_('asin', u)), pow_(sub_(ONE, pow_(u, 2)), HALF)),
-  acos: u => sub_(mul_(u, fn_('acos', u)), pow_(sub_(ONE, pow_(u, 2)), HALF)),
-  atan: u => sub_(mul_(u, fn_('atan', u)), mul_(HALF, fn_('ln', add_(ONE, pow_(u, 2))))), abs: u => mul_(HALF, u, fn_('abs', u)),
-}
-/**
- * Antiderivative for the common elementary cases: polynomials, powers and standard functions of a
- * linear argument, polynomial times exp/sin/cos/ln, simple rational functions, and f(u)·u′.
- * Returns null when none applies. The caller verifies the result by differentiation.
- */
-export function antiderivative(e: Expr, x: string, depth = 0): Expr | null {
-  e = simplify(e)
-  const X = sym(x)
-  if (!has(e, x)) return mul_(e, X)
-  if (depth > 12) return null
-  const go = (f: Expr) => antiderivative(f, x, depth + 1)
-  if (e.k === 'add') { const p = e.a.map(go); return p.every(Boolean) ? add_(...(p as Expr[])) : null }
-  if (e.k === 'sym') return mul_(HALF, pow_(X, 2))
-  if (e.k === 'mul') {
-    const c = e.a.filter(f => !has(f, x)), v = e.a.filter(f => has(f, x))
-    if (c.length) { const r = go(mul_(...v)); return r && mul_(...c, r) }
-  }
-  if (e.k === 'pow') {
-    const lin = linear(e.b, x)
-    if (lin && !has(e.e, x)) return isNum(e.e) && e.e.v.toNumber() === -1 ? div_(fn_('ln', fn_('abs', e.b)), lin[0]) : div_(pow_(e.b, add_(e.e, ONE)), mul_(lin[0], add_(e.e, ONE)))
-    const le = !has(e.b, x) && linear(e.e, x)
-    if (le) return div_(e, mul_(le[0], fn_('ln', e.b)))
-    if (e.b.k === 'fn' && intOf(e.e) === 2) {
-      const u = e.b.a[0], l = linear(u, x), dbl = fn_('sin', mul_(TWO, u))
-      if (l && e.b.name === 'sin') return sub_(mul_(HALF, X), div_(dbl, mul_(num(4), l[0])))
-      if (l && e.b.name === 'cos') return add_(mul_(HALF, X), div_(dbl, mul_(num(4), l[0])))
-      if (l && e.b.name === 'tan') return sub_(div_(fn_('tan', u), l[0]), X)
-    }
-    if (e.b.k === 'fn' && intOf(e.e) === -2 && e.b.name === 'cos') { const l = linear(e.b.a[0], x); if (l) return div_(fn_('tan', e.b.a[0]), l[0]) }
-    // 1/sqrt(a - x^2)
-    const q = toPoly(e.b, x)
-    if (q?.length === 3 && q.every(isNum) && isZero(q[1]) && isNum(e.e) && e.e.v.eq(num(-1, 2).v)) {
-      const [c, , a] = q as Of<'num'>[]
-      if (a.v.sign() < 0 && c.v.sign() > 0) { const s = pow_(neg_(a), HALF); return div_(fn_('asin', mul_(X, s, pow_(c, num(-1, 2)))), s) }
-      if (a.v.sign() > 0 && c.v.sign() > 0) { const s = pow_(a, HALF); return div_(fn_('asinh', mul_(X, s, pow_(c, num(-1, 2)))), s) }
-    }
-  }
-  if (e.k === 'fn' && e.a.length === 1 && TABLE[e.name]) {
-    const l = linear(e.a[0], x)
-    if (l) return div_(TABLE[e.name](e.a[0]), l[0])
-  }
-  const r = rationalIntegral(e, x)
-  if (r) return r
-  if (e.k === 'mul') {
-    // f(u) * u'
-    for (const f of e.a) {
-      const others = mul_(...e.a.filter(g => g !== f))
-      const us: Expr[] = f.k === 'fn' ? [f.a[0], f] : f.k === 'pow' ? [has(f.e, x) ? f.e : f.b] : []
-      for (const u of us) {
-        if (!has(u, x)) continue
-        let k: Expr
-        try { k = cancel(div_(others, diff(u, x))) } catch { continue }
-        if (has(k, x)) continue
-        const t = sym('u_')
-        const g = u === f ? t : f.k === 'fn' ? fn(f.name, t) : f.k === 'pow' ? { ...f, ...(has(f.e, x) ? { e: t } : { b: t }) } as Expr : null
-        const G = g && antiderivative(g, 'u_', depth + 1)
-        if (G) return mul_(k, simplify(subst(G, new Map([['u_', u]]))))
-      }
-    }
-    // integration by parts: polynomial times exp, sin, cos or ln
-    const poly = e.a.filter(f => toPoly(f, x)), rest = e.a.filter(f => !toPoly(f, x))
-    if (poly.length && rest.length === 1) {
-      const p = mul_(...poly), f = rest[0]
-      if (isFn(f, 'ln') || isFn(f, 'atan') || isFn(f, 'asin')) {
-        const P = go(p)
-        if (P) { const w = go(expandSafe(mul_(P, diff(f, x)))); return w && sub_(mul_(P, f), w) }
-      }
-      const F = go(f)
-      if (F) { const w = go(expandSafe(mul_(diff(p, x), F))); return w && sub_(mul_(p, F), w) }
-    }
-    // e^(ax) sin(bx)
-    const ex = e.a.find(f => f.k === 'pow' && !has(f.b, x) && linear(f.e, x)) as Of<'pow'> | undefined
-    const tr = e.a.find(f => (isFn(f, 'sin') || isFn(f, 'cos')) && linear((f as Of<'fn'>).a[0], x)) as Of<'fn'> | undefined
-    if (ex && tr && e.a.length === 2) {
-      const a = mul_(linear(ex.e, x)![0], fn_('ln', ex.b)), b = linear(tr.a[0], x)![0], u = tr.a[0]
-      const s = fn_('sin', u), c = fn_('cos', u)
-      const inner = tr.name === 'sin' ? sub_(mul_(a, s), mul_(b, c)) : add_(mul_(a, c), mul_(b, s))
-      return div_(mul_(ex, inner), add_(pow_(a, 2), pow_(b, 2)))
-    }
-  }
-  const ex = expandSafe(e)
-  if (ex.k === 'add') return go(ex)
-  return null
-}
-const expandSafe = (e: Expr) => { try { return expand(e) } catch { return e } }
-/** P(x)/(a x^2 + b x + c) and P(x)/(x + a)^n with rational coefficients. */
-function rationalIntegral(e: Expr, x: string): Expr | null {
-  const inv = (e.k === 'mul' ? e.a : [e]).filter(f => f.k === 'pow' && isNum(f.e) && f.e.v.sign() < 0) as Of<'pow'>[]
-  if (inv.length !== 1 || intOf(inv[0].e) !== -1) return null
-  const X = sym(x), d = toPoly(inv[0].b, x), n = toPoly(mul_(e, inv[0].b), x)
-  if (!d || !n || !d.every(isNum) || !n.every(isNum) || d.length > 3) return null
-  const q: Expr[] = [], r = [...n] as Expr[]
-  for (let i = r.length - d.length; i >= 0; i--) {
-    q[i] = div_(r[i + d.length - 1], d[d.length - 1])
-    d.forEach((c, j) => { r[i + j] = sub_(r[i + j], mul_(q[i], c)) })
-  }
-  const head = q.length ? antiderivative(fromPoly(q.map(v => v ?? ZERO), X), x) : ZERO
-  if (d.length === 2) return add_(head!, mul_(r[0], div_(fn_('ln', fn_('abs', inv[0].b)), d[1])))
-  const [c, b, a] = d, r1 = r[1] ?? ZERO, r0 = r[0] ?? ZERO
-  const logC = div_(r1, mul_(TWO, a)), k = sub_(r0, mul_(logC, b))
-  const disc = sub_(mul_(num(4), a, c), pow_(b, 2)) as Of<'num'>
-  const lnPart = isZero(logC) ? ZERO : mul_(logC, fn_('ln', fn_('abs', inv[0].b)))
-  if (isZero(k)) return add_(head!, lnPart)
-  const u = add_(mul_(TWO, a, X), b)
-  let tail: Expr
-  if (disc.v.sign() > 0) { const s = pow_(disc, HALF); tail = mul_(k, TWO, pow_(s, -1), fn_('atan', div_(u, s))) }
-  else if (disc.v.sign() === 0) tail = mul_(k, num(-2), pow_(u, -1))
-  else { const s = pow_(neg_(disc), HALF); tail = mul_(k, pow_(s, -1), fn_('ln', fn_('abs', div_(sub_(u, s), add_(u, s))))) }
-  return add_(head!, lnPart, tail)
-}
 /** Checks F' = f at sample points where both are defined. */
 export function verifyAntiderivative(F: Expr, f: Expr, x: string): boolean {
-  if ([...freeSyms(f)].some(v => v !== x)) return true
-  const a = compileReal(diff(F, x), [x]), b = compileReal(f, [x])
+  // Other letters get a value for the test
+  const at = new Map([...new Set([...freeSyms(f), ...freeSyms(F)])].filter(v => v !== x).map((v, i) => [v, num(13 + 4 * i, 9)]))
+  const a = compileReal(simplify(subst(diff(F, x), at)), [x]), b = compileReal(simplify(subst(f, at)), [x])
   let ok = 0
-  for (const t of [0.137, 0.71, 1.37, 2.9, -0.43, -1.61, 5.3, 0.93]) {
+  for (const t of [0.137, 0.71, 1.37, 2.9, -0.43, -1.61, 5.3, 0.93, -4.1, 11.7]) {
     const p = a(t), q = b(t)
     if (!Number.isFinite(p) || !Number.isFinite(q)) continue
     if (Math.abs(p - q) > 1e-7 * Math.max(1, Math.abs(q))) return false
@@ -243,11 +125,30 @@ const toNum = (e: Expr): number => {
 export function definite(f: Expr, x: string, a: Expr, b: Expr): Expr {
   if ([...freeSyms(f)].some(v => v !== x) || !isConst(a) || !isConst(b)) {
     const F = antiderivative(f, x)
-    if (F && verifyAntiderivative(F, f, x)) return simplifyFull(sub_(simplify(subst(F, new Map([[x, b]]))), simplify(subst(F, new Map([[x, a]])))))
+    const at = (p: Expr) => (isSym(p, 'inf') || (p.k === 'mul' && p.a.some(y => isSym(y, 'inf'))) ? rules.limit(F!, sym(x), p)! : simplify(subst(F!, new Map([[x, p]]))))
+    if (F && verifyAntiderivative(F, f, x)) { const r = simplifyFull(sub_(at(b), at(a))); if (contains(r, y => isSym(y, 'inf'))) throw new MathError('This integral does not converge. Its value grows without limit.'); return r }
     throw new MathError('This integral has symbols in it and no elementary antiderivative was found', 'unsupported')
   }
   const g = compileReal(f, [x]), lo = toNum(a), hi = toNum(b)
+  const far = !Number.isFinite(lo) || !Number.isFinite(hi), never = () => new MathError('This integral does not converge. Its value grows without limit.')
+  if (far && lo !== hi) {
+    // With an infinite limit, the antiderivative needs a limit of its own. A slow divergence such as 1/x looks finite to quadrature.
+    let swings = false
+    const edge = (e: Expr, v: Expr): Expr | null => { try { return rules.limit(e, sym(x), v)! } catch (err) { if (!(err instanceof MathError)) throw err; swings ||= /swinging/.test(err.message); return null } }
+    const F = antiderivative(f, x), infinite = (e: Expr | null) => !!e && contains(e, y => isSym(y, 'inf'))
+    if (F && verifyAntiderivative(F, f, x)) {
+      const at = (p: Expr, n: number) => (Number.isFinite(n) ? simplify(subst(F, new Map([[x, p]]))) : edge(F, p)), [p, q] = [at(a, lo), at(b, hi)]
+      if (infinite(p) || infinite(q)) throw never()
+      if (swings) throw new MathError('This integral does not converge. Its value keeps swinging and does not settle.')
+      if (p && q && !contains(sub_(q, p), y => y.k === 'dec')) {
+        const r = simplifyFull(sub_(q, p)), v = approx(r, 16), n = quad(g, lo, hi, 1e-9).value
+        if (v.im.isZero() && Math.abs(v.re.toNumber() - n) <= 1e-5 * Math.max(1, Math.abs(n))) return r
+      }
+    }
+    for (const [n, p] of [[lo, a], [hi, b]] as const) if (!Number.isFinite(n)) { const s = edge(mul_(sym(x), f), p); if (s && !isZero(s)) throw never() }
+  }
   const { value, error } = quad(g, lo, hi)
+  if (far && (!Number.isFinite(value) || error > 1e-6 * Math.max(1, Math.abs(value)))) throw new MathError('No reliable value was found. The integral may not converge, or it swings too much to be measured.')
   const rough = quad(g, lo, hi, 1e-6)
   if (!Number.isFinite(value) || error > 1e-3 * Math.max(1, Math.abs(value)) || Math.abs(rough.value - value) > 1e-2 * Math.max(1, Math.abs(value)))
     throw new MathError('This integral does not converge, or the function is undefined on part of the interval')
@@ -326,5 +227,4 @@ const bounded = (prod: boolean) => (f: Expr, v: Expr, a: Expr, b: Expr): Expr | 
   return dec(new D(s + c).toSignificantDigits(14))
 }
 rules.sum = bounded(false); rules.prod = bounded(true)
-rules.limit = () => { throw new MathError('Limits are planned for the calculus phase and are not available yet', 'unsupported') }
-export { identity, MINUS1 }
+export { antiderivative, identity, MINUS1 }

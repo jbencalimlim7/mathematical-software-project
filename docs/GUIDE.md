@@ -31,7 +31,7 @@ UltraMath opens on **Home**, which shows every feature. Select one to open it. T
 | 3D Graph | Surfaces and curves in space | Alt+3 |
 | Matrix | Matrices and systems of equations | Alt+4 |
 | Statistics | Data, charts, tests and probability | Alt+5 |
-| CAS (Computer Algebra System) | Solvers for equations, algebra and calculus, with the working | Alt+6 |
+| CAS (Computer Algebra System) | Solvers for equations, algebra, calculus and differential equations, with the working | Alt+6 |
 | Geometry | Figures with points that you can move | Alt+7 |
 | Programs | Your own programs, with loops and functions | Alt+8 |
 | Math Box | Dice, coins, number line, unit circle and clock | Alt+9 |
@@ -325,6 +325,9 @@ You can also ask in the words bar. On this page the right solver opens by itself
 - Try: `solve x + y = 3 and x - y = 1`
 - Try: `factor x^4 - 1`
 - Try: `second derivative of x^4 at 2`
+- Try: `limit of sin(x)/x as x approaches 0`
+- Try: `partial fractions of 1/(x^2-1)`
+- Try: `solve y' = x y with y(0) = 2`
 
 ### Which solver?
 
@@ -339,14 +342,44 @@ You can also ask in the words bar. On this page the right solver opens by itself
 | Write a polynomial as a product | Factor |
 | Put a value in place of a letter | Substitute |
 | Divide one polynomial by another | Divide polynomials |
+| Split a fraction into simpler fractions | Partial fractions |
 | Find a slope or rate of change | Derivative |
-| Find an area or an antiderivative | Integral |
+| Find an antiderivative, F(x) + C | Indefinite integral |
+| Find an area, or the value between two limits | Definite integral |
+| See what a function approaches | Limit |
+| Write a function as a sum of powers | Series |
 | Add the terms of a sequence | Sum |
 | Multiply the terms of a sequence | Product |
+| Solve an equation with y' or dy/dx | Differential equation |
 
 - **System of equations:** write one equation on each line.
 - **Solve for** may stay empty when there is only one letter.
 - Values and functions that you stored in UltraCalc work here too.
+
+### Integrals, limits and series
+
+1. For an antiderivative, choose **Indefinite integral** and type the function. The answer ends with **+ C**, because any constant can be added.
+2. For an area, choose **Definite integral** and fill in **From** and **To**. Type `inf` for infinity, or `-inf`.
+3. For a limit, fill in **Approaches**. Under **From**, choose both sides, the right or the left.
+4. For a series, choose the centre under **Around**, and how far it goes under **Highest power**.
+
+When a limit does not exist, the page shows what happens on each side. When no formula exists for an integral, use **Definite integral** to get a number.
+
+- Try: `integrate 1/(x^2-1)`
+- Try: `limit of (1+1/x)^x as x goes to infinity`
+- Try: `taylor series of ln x around x = 1 to degree 4`
+
+### Differential equations
+
+1. Choose **Differential equation**.
+2. Type the equation with `y'` and `y''`, or with `dy/dx`. Example: `y'' + y = 0`.
+3. To get one solution, type its starting values, such as `y(0) = 1, y'(0) = 0`. A second-order equation needs two.
+4. Select **Solve**, then **Graph**.
+
+- Without starting values, the answer has constants such as C₁. Every value of C₁ gives a solution.
+- For a first-order equation, the graph shows arrows that follow the slope, and some of the solutions.
+- When no formula is found, give starting values. The page then follows the solution with numbers.
+- Angles are always in radians here.
 
 ### Use the answer elsewhere
 

@@ -53,7 +53,7 @@ export const intOf = (e: Expr): number | null =>
   e.k === 'num' && e.v.isInt() && e.v.n < 9007199254740991n && e.v.n > -9007199254740991n ? Number(e.v.n) : null
 
 /** Functions whose second argument is a bound variable. */
-export const BINDERS = new Set(['sum', 'prod', 'integral', 'diff', 'diffat', 'solve', 'nsolve', 'limit'])
+export const BINDERS = new Set(['sum', 'prod', 'integral', 'diff', 'diffat', 'solve', 'nsolve', 'limit', 'series', 'apart'])
 
 export function children(e: Expr): readonly Expr[] {
   switch (e.k) {

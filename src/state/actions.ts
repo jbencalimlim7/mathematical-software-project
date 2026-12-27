@@ -62,6 +62,7 @@ function apply(a: Answer, words?: string) {
     }
     case 'setting': if (i.key === 'theme') s.set({ theme: i.value as State['theme'] }); else if (i.key === 'angle') s.setting({ angle: i.value as 'deg' }); else s.setting({ digits: Math.max(1, Math.min(200, +i.value)) }); s.say(i.say); return
     case 'open': if (i.set) s.fill(i.set); s.set({ workspace: i.workspace }); return
+    case 'solver': openSolver(i.id, i.fields); s.say(i.say); return
     case 'stats': s.fill(i.set); s.set({ workspace: 'stats' }); s.say(i.say); return
     case 'unsupported': s.say(i.phase, true); return
     default:

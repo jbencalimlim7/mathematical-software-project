@@ -1,14 +1,15 @@
 import type { SolverId } from '../engine/cas'
-import { type Expr, isFn, isSym, type Of } from '../engine/ast'
+import { type Expr, intOf, isFn, isSym, type Of } from '../engine/ast'
+import { odeTypeset } from '../engine/ode'
 import { emptyScope, names, readInput, type Scope } from '../engine/evaluate'
 import { parse } from '../engine/parser'
 import { toLatex, toText } from '../engine/print'
 
-export type CasField = 'f' | 'g' | 'v' | 'a' | 'b' | 'n'
+export type CasField = 'f' | 'g' | 'v' | 'a' | 'b' | 'n' | 'c'
 export type CasFields = Partial<Record<CasField, string>>
 export interface Solver {
-  id: SolverId; name: string; group: 'Equations' | 'Algebra' | 'Calculus'; hint: string
-  /** The fields in their order, each with its label. `f`, `g`, `a` and `b` take textbook input; `v` and `n` take plain text. */
+  id: SolverId; name: string; group: 'Equations' | 'Algebra' | 'Calculus' | 'Differential equations'; hint: string
+  /** The fields in their order, each with its label. `f`, `g`, `a` and `b` take textbook input; `v`, `n` and `c` take plain text. */
   fields: [CasField, string][]
   button: string
   /** Fields filled in with calculator text. The first one is shown when the page is new. */
@@ -24,19 +25,24 @@ export const SOLVERS: Solver[] = [
   { id: 'factor', name: 'Factor', group: 'Algebra', hint: 'Write a polynomial as a product', fields: [['f', 'Expression']], button: 'Factor', examples: [{ f: 'x^4 - 1' }, { f: '6x^2 + x - 2' }] },
   { id: 'substitute', name: 'Substitute', group: 'Algebra', hint: 'Put a number or an expression in place of a letter', fields: [['f', 'Expression'], ['v', 'Replace'], ['a', 'With']], button: 'Substitute', examples: [{ f: 'x^2 + 2x', v: 'x', a: 't - 1' }, { f: '(x + 1)/(x - 1)', v: 'x', a: '3' }] },
   { id: 'divide', name: 'Divide polynomials', group: 'Algebra', hint: 'Quotient and remainder by long division', fields: [['f', 'Divide'], ['g', 'By']], button: 'Divide', examples: [{ f: 'x^3 - 2x^2 - 4', g: 'x - 3' }, { f: 'x^4 - 1', g: 'x^2 + 1' }] },
+  { id: 'apart', name: 'Partial fractions', group: 'Algebra', hint: 'Split a quotient of polynomials into simple fractions', fields: [['f', 'Quotient'], ['v', 'Variable']], button: 'Split', examples: [{ f: '1/(x^2 - 1)' }, { f: '(x + 1)/(x^2 (x - 1))' }, { f: '(x^3 + 2)/(x^2 + x)' }] },
   { id: 'derivative', name: 'Derivative', group: 'Calculus', hint: 'With each rule that is used, of any order, also at a point', fields: [['f', 'Function'], ['v', 'With respect to'], ['n', 'Order'], ['a', 'At the point (optional)']], button: 'Differentiate', examples: [{ f: 'x^2 sin(x)' }, { f: 'ln(x^2 + 1)' }, { f: 'x^4', n: '2', a: '2' }] },
-  { id: 'integral', name: 'Integral', group: 'Calculus', hint: 'An antiderivative, or the value between two limits', fields: [['f', 'Function'], ['v', 'With respect to'], ['a', 'From (optional)'], ['b', 'To (optional)']], button: 'Integrate', examples: [{ f: 'x e^x' }, { f: 'x^2', a: '0', b: '3' }, { f: 'e^(-x^2)', a: '-inf', b: 'inf' }] },
+  { id: 'indefinite', name: 'Indefinite integral', group: 'Calculus', hint: 'The antiderivative F(x) + C, with each method that is used', fields: [['f', 'Function'], ['v', 'With respect to']], button: 'Integrate', examples: [{ f: 'x e^x' }, { f: '1/(x^2 - 1)' }, { f: 'sin(x)^3' }, { f: 'sqrt(1 - x^2)' }, { f: '1/(1 + e^x)' }] },
+  { id: 'integral', name: 'Definite integral', group: 'Calculus', hint: 'The value between two limits, which can be infinite', fields: [['f', 'Function'], ['v', 'With respect to'], ['a', 'From'], ['b', 'To']], button: 'Integrate', examples: [{ f: 'x^2', a: '0', b: '3' }, { f: 'e^(-x^2)', a: '-inf', b: 'inf' }, { f: '1/x^2', a: '1', b: 'inf' }] },
+  { id: 'limit', name: 'Limit', group: 'Calculus', hint: 'What a function approaches, from both sides or from one', fields: [['f', 'Function'], ['v', 'Variable'], ['a', 'Approaches'], ['n', 'From']], button: 'Find the limit', examples: [{ f: 'sin(x)/x', a: '0' }, { f: '(1 + 1/x)^x', a: 'inf' }, { f: '(1 - cos(x))/x^2', a: '0' }, { f: '1/x', a: '0' }, { f: '1/x', a: '0', n: 'right' }] },
+  { id: 'series', name: 'Series', group: 'Calculus', hint: 'A Taylor series: the function as a sum of powers around a centre', fields: [['f', 'Function'], ['v', 'Variable'], ['a', 'Around'], ['n', 'Highest power']], button: 'Expand as a series', examples: [{ f: 'sin(x)', a: '0', n: '7' }, { f: 'ln(x)', a: '1', n: '4' }, { f: '1/(1 - x)', a: '0', n: '5' }, { f: 'e^(sin(x))', a: '0', n: '4' }] },
   { id: 'sum', name: 'Sum', group: 'Calculus', hint: 'Add the terms of a sequence', fields: [['f', 'Term'], ['v', 'Counter'], ['a', 'From'], ['b', 'To']], button: 'Add up', examples: [{ f: 'k^2', v: 'k', a: '1', b: '10' }, { f: '1/2^k', v: 'k', a: '0', b: '8' }] },
   { id: 'product', name: 'Product', group: 'Calculus', hint: 'Multiply the terms of a sequence', fields: [['f', 'Factor'], ['v', 'Counter'], ['a', 'From'], ['b', 'To']], button: 'Multiply', examples: [{ f: 'k', v: 'k', a: '1', b: '5' }, { f: '1 - 1/k^2', v: 'k', a: '2', b: '10' }] },
+  { id: 'ode', name: 'Differential equation', group: 'Differential equations', hint: "Equations with y', y'' or dy/dx, with or without starting values", fields: [['f', 'Equation'], ['v', 'y depends on'], ['c', 'Starting values (optional)']], button: 'Solve', examples: [{ f: "y' = x y" }, { f: "y' + 2y = x", c: 'y(0) = 1' }, { f: "y'' + y = 0", c: "y(0) = 1, y'(0) = 0" }, { f: "y'' - 3y' + 2y = e^x" }, { f: "y' = x^2 + y^2", c: 'y(0) = 0' }] },
 ]
 export const solverOf = (id: string | undefined) => SOLVERS.find(s => s.id === id) ?? SOLVERS[0]
 
 const MATH = new Set<CasField>(['f', 'g', 'a', 'b'])
 /** Calculator text as LaTeX for the textbook editor. */
-const typeset = (t: string, s: Scope) => t.split('\n').map(l => { try { return toLatex(parse(l, names(s))) } catch { return l } }).join('\n')
+const typeset = (t: string, s: Scope, ode = false) => t.split('\n').map(l => { try { return ode ? odeTypeset(l, names(s)) : toLatex(parse(l, names(s))) } catch { return l } }).join('\n')
 /** The saved form entries for a solver. Every field is written, so that nothing of an earlier question stays behind. */
 export function formOf(id: SolverId, f: CasFields, s: Scope = emptyScope()): Record<string, string> {
-  return Object.fromEntries(solverOf(id).fields.map(([k]) => [`cas.${id}.${k}`, f[k] ? (MATH.has(k) ? typeset(f[k], s) : f[k]) : '']))
+  return Object.fromEntries(solverOf(id).fields.map(([k]) => [`cas.${id}.${k}`, f[k] ? (MATH.has(k) ? typeset(f[k], s, id === 'ode') : f[k]) : '']))
 }
 /** What is filled in for a solver now. A page that was never used shows its first example. */
 export function fieldsIn(form: Record<string, string>, id: SolverId): CasFields {
@@ -62,7 +68,10 @@ export function casOf(src: string, s: Scope): { id: SolverId; fields: CasFields 
       const inner = isFn(f, 'diff') && f.a[1] && isSym(f.a[1], (v as Of<'sym'>).name) ? f : null
       return at('derivative', inner ? { f: t(inner.a[0]), v: t(v), n: String((Number(t(inner.a[2])) || 1) + 1), a: t(a) } : { f: t(f), v: t(v), a: t(a) })
     }
-    case 'integral': return at('integral', { f: t(f), v: t(v), a: t(a), b: t(b) })
+    case 'integral': return a ? at('integral', { f: t(f), v: t(v), a: t(a), b: t(b) }) : at('indefinite', { f: t(f), v: t(v) })
+    case 'limit': return at('limit', { f: t(f), v: t(v), a: t(a), n: b ? (intOf(b) === 1 ? 'right' : 'left') : '' })
+    case 'series': return at('series', { f: t(f), v: t(v), a: a ? t(a) : '0', n: b ? t(b) : '5' })
+    case 'apart': return at('apart', { f: t(f), v: t(v) })
     case 'sum': case 'prod': return at(e.name === 'sum' ? 'sum' : 'product', { f: t(f), v: t(v), a: t(a), b: t(b) })
   }
   return null

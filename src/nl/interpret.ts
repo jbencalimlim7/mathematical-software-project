@@ -5,6 +5,7 @@ import { GREEK, parse } from '../engine/parser'
 import { findUnit } from '../engine/units'
 import { type Exchange, findCurrency, isSign } from '../engine/currency'
 import { names, type Scope } from '../engine/evaluate'
+import type { SolverId } from '../engine/cas'
 import { type Expr, contains, freeSyms } from '../engine/ast'
 import { classify } from '../graph/model'
 import { calcName } from '../state/data'
@@ -29,6 +30,8 @@ export type Intent =
   | { op: 'base'; expr: string; base: number; say: string }
   | { op: 'setting'; key: 'angle' | 'theme' | 'digits'; value: string; say: string }
   | { op: 'open'; workspace: 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox'; set?: Record<string, string>; say: string }
+  /** Opens a solver of the Computer Algebra System, for a question that has no form in the calculator. */
+  | { op: 'solver'; id: SolverId; fields: { f: string; v?: string; c?: string }; say: string }
   /** Fills in a page of the Statistics section and opens it. */
   | { op: 'stats'; set: Record<string, string>; say: string }
   | { op: 'unsupported'; phase: string; say: string }
@@ -42,8 +45,8 @@ const MATRIX_OPS: [RegExp, string][] = [
   [/\bmatrix\s+exponential\b|\bexponential\b/, 'expm'], [/\bmatrix\s+log(?:arithm)?\b/, 'logm'], [/\bmatrix\s+square\s+root\b/, 'sqrtm'],
 ]
 const LATER: [RegExp, string][] = [
-  [/\blimit\s+(?:of|as)\b/, 'Limits come with the algebra and calculus phase'], [/\b(?:taylor|maclaurin|fourier)\s+series\b/, 'Series come with the algebra and calculus phase'], [/\bdifferential\s+equation\b/, 'Differential equations come with the algebra and calculus phase'],
-  [/\b(?:laplace|fourier|z)[\s-]transform\b/, 'Transforms come with the engineering and transforms phase'], [/\bpartial\s+fractions?\b/, 'Partial fractions come with the algebra and calculus phase'],
+  [/\bfourier\s+series\b/, 'Fourier series come with the engineering and transforms phase'],
+  [/\b(?:laplace|fourier|z)[\s-]transform\b/, 'Transforms come with the engineering and transforms phase'],
 ]
 const FILLER = /^(?:(?:hey|hi|ok|okay|so|now|and|then|please|also|could you|can you|would you|will you|kindly|i want to|i want|i need to|i need|i'd like to|help me|let's|let us|show me|tell me|give me|find me)\b[\s,]*)+/i
 const REF = /\b(?:(?:this|that|the)\s+(?:result|answer|last (?:one|result|answer)|expression|function|equation|matrix)|it|that|this)\b/i
@@ -74,6 +77,8 @@ export function interpret(input: string, ctx: NlContext): Intent {
     parse(w, n)
     return w
   }
+  const ode = odeIntent(s)
+  if (ode) return ode
   // Plain mathematics needs no interpretation.
   const direct = tryMath(s, ctx)
   if (direct) return direct
@@ -147,6 +152,15 @@ export function interpret(input: string, ctx: NlContext): Intent {
   if ((m = /^(?:analy[sz]e|(?:local\s+)?(?:maxim(?:a|um)|minim(?:a|um)|extrema|critical points?|inflection points?|asymptotes?|intercepts?|domain(?:\s+and\s+range)?|range)(?:\s+(?:and|or)\s+(?:maxim(?:a|um)|minim(?:a|um)|range))?\s+(?:of|for))\s+(.+)$/i.exec(s))) return { op: 'analyze', expr: read(m[1]).replace(/^y\s*=\s*/, ''), say: 'Analyze the function' }
 
   // calculus
+  if ((m = /^(?:(left|right)[\s-]*(?:hand(?:ed)?\s+)?)?lim(?:it)?\s+(?:of\s+)?(.+?)\s+(?:as|when|for)\s+([a-z])\s*(?:→|->|approaches|goes\s+to|tends\s+to|to)\s*(.+?)(?:\s+from\s+(?:the\s+)?(left|right|above|below))?$/i.exec(s)) || (m = /^(?:(left|right)[\s-]*(?:hand(?:ed)?\s+)?)?lim(?:it)?\s+as\s+([a-z])\s*(?:→|->|approaches|goes\s+to|tends\s+to|to)\s*(.+?)\s+of\s+(.+)$/i.exec(s))) {
+    const late = m.length > 5, f = read(late ? m[2] : m[4]).replace(/^y\s*=\s*/, ''), v = late ? m[3] : m[2], a = bound(read, late ? m[4] : m[3]), from = (m[1] ?? (late ? m[5] : undefined))?.toLowerCase(), side = !from ? '' : /right|above/.test(from) ? ', 1' : ', -1'
+    return { op: 'evaluate', expr: `limit(${f}, ${v}, ${a}${side})`, domain: 'calculus', say: `Limit as ${v} approaches ${a.replace('inf', '∞')}${side && ` from the ${side === ', 1' ? 'right' : 'left'}`}` }
+  }
+  if ((m = /^(?:find\s+)?(?:the\s+)?(taylor|maclaurin|power)?\s*(?:series|polynomial)(?:\s+expansion)?\s+(?:of|for)\s+(.+?)(?:\s+(?:around|about|at|near|centered at|centred at)\s+(?:([a-z])\s*=\s*)?(.+?))?(?:\s*,?\s*(?:up\s+)?to\s+(?:the\s+)?(?:(?:order|degree|power)\s+)?(\w+?)(?:th|rd|nd|st)?(?:\s+(?:order|degree|power|terms?))?)?$/i.exec(s))) {
+    const e = read(m[2]).replace(/^y\s*=\s*/, ''), v = m[3] ?? pick(e, n), a = m[4] ? read(m[4]) : '0', k = m[5] ? read(m[5]) : '5'
+    return { op: 'evaluate', expr: `series(${e}, ${v}, ${a}, ${k})`, domain: 'calculus', say: `Series around ${v} = ${a}, up to the power ${k}` }
+  }
+  if ((m = /^(?:(?:find\s+)?(?:the\s+)?partial\s+fractions?(?:\s+(?:decomposition|expansion))?\s+(?:of|for)\s+(.+)|(?:split|decompose|write|expand)\s+(.+?)\s+(?:in|into|as|with)\s+partial\s+fractions?)$/i.exec(s))) { const e = read(m[1] ?? m[2]); return { op: 'evaluate', expr: `apart(${e}, ${pick(e, n)})`, domain: 'algebra', say: 'Partial fractions' } }
   if ((m = /^(?:(?:show|give)?\s*(?:the\s+)?steps?\s+(?:for|to|of)\s+)(?:the\s+)?(?:differentiat\w+|derivative\s+of)\s+(.+)$/i.exec(s))) { const e = read(m[1]); return { op: 'steps', expr: e, variable: pick(e, n), say: 'Differentiate, with steps' } }
   if ((m = /^(?:(\w+)\s+derivative\s+of|derivative\s+of|differentiate|d\s*\/\s*dx(?:\s+of)?)\s+(.+?)(?:\s+(twice))?(?:\s+with\s+respect\s+to\s+([a-z]\w*))?(?:\s+at\s+(?:[a-z]\s*=\s*)?(.+))?$/i.exec(s)) && (!m[1] || m[1].toLowerCase() in ORDINAL || m[1].toLowerCase() === 'partial')) {
     const e = read(m[2]).replace(/^y\s*=\s*/, ''), v = m[4] ?? pick(e, n), k = m[3] ? 2 : m[1] ? ORDINAL[m[1].toLowerCase()] ?? 1 : 1
@@ -185,6 +199,15 @@ export function interpret(input: string, ctx: NlContext): Intent {
     if (w) throw new MathError(`I didn't understand "${input.trim()}". Try something like "derivative of x^2 sin x", "plot x^2 from -3 to 3", or "determinant of A".`, 'syntax')
     throw err
   }
+}
+/** A differential equation, such as y' = x y with y(0) = 1. */
+function odeIntent(s: string): Intent | null {
+  const t = s.replace(FILLER, '').replace(/[?.]+$/, '').replace(/^(?:(?:solve|find|what is)\s+)?(?:the\s+)?(?:solution\s+(?:of|to)\s+)?(?:the\s+)?(?:(?:ordinary\s+)?differential\s+equation|ode)?\s*(?:of\s+)?/i, '').trim()
+  if (!/=/.test(t) || !/\b[a-zA-Z]\s*'+(?!\w)|\bd(?:\^?2)?[a-zA-Z]\s*\/\s*d[a-zA-Z]|\\frac\s*\{\s*(?:\\mathrm\{d\}|d)\s*(?:\^\{?2\}?)?\s*[a-zA-Z]\s*\}|\^\{(?:\\prime)+\}/.test(t)) return null
+  // A transposed matrix such as A' is not a derivative
+  if (/^[A-Z]\s*'|=\s*[A-Z]'/.test(t) || /\[/.test(t)) return null
+  const m = /^(.+?)(?:\s*[,;]\s*|\s+(?:with|where|when|if|given|and)\s+(?:that\s+)?)([a-z]\s*'*\s*\(.+\)\s*=.+)$/i.exec(t)
+  return { op: 'solver', id: 'ode', fields: { f: (m ? m[1] : t).trim(), v: '', ...(m && { c: m[2].trim() }) }, say: 'Solve the differential equation' }
 }
 /** Ordinary words must not be read as products of letters. */
 function checkWords(t: string, n: { vars: string[]; fns: string[] }) {

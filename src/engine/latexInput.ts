@@ -143,7 +143,8 @@ class Tex {
         const { lo } = this.scripts()
         const m = /^\s*([a-zA-Z])\s*->([\s\S]+)$/.exec(lo ?? '')
         if (!m) throw new MathError('Write the limit as x → a', 'syntax')
-        return `${out} limit(${this.term()},${m[1]},${m[2]})`
+        const side = /^([\s\S]*?)\^\s*\(?\s*([+-])\s*\)?\s*$/.exec(m[2])
+        return `${out} limit(${this.term()},${m[1]},${side ? `${side[1]},${side[2]}1` : m[2]})`
       }
       case 'operatorname': case 'mathrm': case 'text': case 'textrm': case 'mathbf': case 'mathit': case 'boldsymbol': case 'operatorname*': {
         const raw = this.peek() === '{' ? (this.i++, this.collectRaw()) : (this.t[this.i++] ?? '')

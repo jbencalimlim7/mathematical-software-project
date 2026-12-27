@@ -27,8 +27,16 @@ describe('solvers give the known answer and check it', () => it.each<[string, Ca
   ['derivative', { id: 'derivative', f: 'x^2 sin(x)' }, 'x*(x*cos(x) + 2*sin(x))'],
   ['higher derivative', { id: 'derivative', f: 'x^4', n: '2' }, '12*x^2'],
   ['derivative at a point', { id: 'derivative', f: 'x^4', n: '2', a: '2' }, '48'],
-  ['antiderivative', { id: 'integral', f: 'x e^x' }, 'x*e^x - e^x'],
+  ['antiderivative', { id: 'indefinite', f: 'x e^x' }, 'x*e^x - e^x + C'],
   ['definite integral', { id: 'integral', f: 'x^2', a: '0', b: '3' }, '9'],
+  ['improper integral', { id: 'integral', f: '1/(1+x^2)', a: '-inf', b: 'inf' }, 'pi'],
+  ['partial fractions', { id: 'apart', f: '(x^3+2)/(x^2+x)' }, 'x - 1/(x  +  1) + 2/x - 1'],
+  ['limit', { id: 'limit', f: '(1-cos(x))/x^2', a: '0' }, '1/2'],
+  ['limit from one side', { id: 'limit', f: '1/x', a: '0', n: 'left' }, '-inf'],
+  ['series', { id: 'series', f: 'sin(x)', n: '5' }, 'x - x^3/6 + x^5/120 + ...'],
+  ['series around 1', { id: 'series', f: 'ln(x)', a: '1', n: '2' }, 'x - 1 - (x - 1)^2/2 + ...'],
+  ['differential equation', { id: 'ode', f: "y'' + y = 0", c: "y(0) = 1, y'(0) = 0" }, 'y = cos(x)'],
+  ['differential equation in LaTeX', { id: 'ode', f: '\\frac{dy}{dx}=x^{2}y' }, 'y = C_1*e^(x^3/3)'],
 ])('%s', (_, q, want) => { const a = run(q); expect(a.result.main.text).toBe(want); expect(a.check).toMatchObject({ ok: true }) }))
 describe('working', () => {
   const titles = (q: CasQuery) => run(q).steps.map(s => s.title).join(' | '), tex = (q: CasQuery) => run(q).steps.map(s => s.latex).join(' | ')
@@ -36,6 +44,9 @@ describe('working', () => {
   it('names the values that a denominator excludes', () => expect(tex({ id: 'equation', f: '1/x = 2' })).toContain('\\ne 0'))
   it('gives no working where it has none', () => expect(run({ id: 'equation', f: 'cos(x) = x' }).steps).toEqual([]))
   it('rules of a derivative', () => expect(titles({ id: 'derivative', f: 'x sin(x)' })).toMatch(/Product rule/))
+  it('methods of an indefinite integral', () => { expect(titles({ id: 'indefinite', f: 'x e^x' })).toMatch(/by parts with u = x/); expect(titles({ id: 'indefinite', f: '1/(1+e^x)' })).toMatch(/Substitute u = e\^x.*partial fractions.*back/); expect(titles({ id: 'indefinite', f: 'sqrt(1-x^2)' })).toMatch(/sin\(theta\)/) })
+  it("L'Hôpital's rule, and values from both sides", () => { expect(titles({ id: 'limit', f: '(1-cos(x))/x^2', a: '0' })).toMatch(/Hôpital.*again.*remaining/); const a = run({ id: 'limit', f: '1/x', a: '0' }); expect(a.result.main.text).toMatch(/does not exist/); expect(a.parts.map(p => p.text)).toEqual(['-∞', '∞']) })
+  it('follows a solution without a formula', () => { const a = run({ id: 'ode', f: "y' = x^2 + y^2", c: 'y(0) = 0' }); expect(a.result.status).toBe('numerical'); expect(+a.parts[0].text).toBeCloseTo(0.350231844, 8); expect(a.graph).toHaveLength(2) })
   it('limits of an integral', () => expect(tex({ id: 'integral', f: 'x^2', a: '0', b: '3' })).toMatch(/=9$/))
 })
 describe('polynomial division', () => {
@@ -56,14 +67,16 @@ describe('session and settings', () => {
 })
 it.each<[CasQuery, RegExp]>([
   [{ id: 'equation', f: '' }, /Enter an equation/], [{ id: 'equation', f: 'x > 2' }, /inequality/i], [{ id: 'equation', f: 'x = 2', v: 'y' }, /no y/], [{ id: 'equation', f: 'x = 2', v: '3' }, /not a letter/], [{ id: 'inequality', f: 'x = 2' }, /</],
-  [{ id: 'system', f: 'x = 2' }, /two equations/], [{ id: 'integral', f: 'x', a: '1' }, /both limits/], [{ id: 'integral', f: '1/x', a: '0', b: '1' }, /converge/], [{ id: 'derivative', f: 'x', n: '0' }, /order/], [{ id: 'substitute', f: 'x', a: '' }, /replaces x/], [{ id: 'sum', f: 'k', a: '1' }, /stop/],
+  [{ id: 'system', f: 'x = 2' }, /two equations/], [{ id: 'integral', f: 'x', a: '1' }, /both limits/], [{ id: 'integral', f: '1/x', a: '0', b: '1' }, /converge/], [{ id: 'derivative', f: 'x', n: '0' }, /order/],
+  [{ id: 'integral', f: 'x' }, /Indefinite/], [{ id: 'integral', f: '1/x', a: '1', b: 'inf' }, /grows without limit/], [{ id: 'integral', f: 'sin(x)', a: '0', b: 'inf' }, /swinging/], [{ id: 'indefinite', f: 'x^x' }, /No elementary/], [{ id: 'apart', f: 'sin(x)' }, /quotient of polynomials/], [{ id: 'limit', f: 'x' }, /approaches/], [{ id: 'series', f: 'x', n: '50' }, /0 to 30/], [{ id: 'series', f: 'abs(x)' }, /two sides/],
+  [{ id: 'ode', f: 'y = x' }, /no derivative/], [{ id: 'ode', f: "y'' = y", c: 'y(0) = 1' }, /2 starting values/], [{ id: 'ode', f: "y' = y", c: 'at 0' }, /could not be read/], [{ id: 'ode', f: "y' = x^2 + y^2" }, /starting value/], [{ id: 'ode', f: "x' = y'" }, /one unknown/], [{ id: 'substitute', f: 'x', a: '' }, /replaces x/], [{ id: 'sum', f: 'k', a: '1' }, /stop/],
 ])('%j is refused', (q, why) => expect(() => run(q)).toThrow(why))
 describe('the page', () => {
   it.each(SOLVERS.flatMap(s => s.examples.map(x => [s.name, JSON.stringify(x), s.id, x] as const)))('%s example %s goes through the form and is solved', (_, _t, id, x) => {
     const q = fieldsIn(formOf(id, x), id) as Omit<CasQuery, 'id'>, a = run({ ...q, id })
     expect(a.result.main.text).toBeTruthy(); expect(a.check?.ok ?? true).toBe(true)
   })
-  it.each([['solve(x^2 = 4, x)', 'equation'], ['solve({x + y = 3, x - y = 1}, {x, y})', 'system'], ['solve(x^2 > 4, x)', 'inequality'], ['factor(x^4 - 1)', 'factor'], ['diff(x^3, x)', 'derivative'], ['integral(x^2, x, 0, 3)', 'integral'], ['sum(k, k, 1, 5)', 'sum'], ['prod(k, k, 1, 5)', 'product']])('%s opens %s', (src, id) => expect(casOf(src, scope())?.id).toBe(id))
+  it.each([['solve(x^2 = 4, x)', 'equation'], ['solve({x + y = 3, x - y = 1}, {x, y})', 'system'], ['solve(x^2 > 4, x)', 'inequality'], ['factor(x^4 - 1)', 'factor'], ['diff(x^3, x)', 'derivative'], ['integral(x^2, x, 0, 3)', 'integral'], ['integral(x^2, x)', 'indefinite'], ['limit(1/x, x, 0, 1)', 'limit'], ['series(e^x, x)', 'series'], ['apart(1/(x^2-1))', 'apart'], ['sum(k, k, 1, 5)', 'sum'], ['prod(k, k, 1, 5)', 'product']])('%s opens %s', (src, id) => expect(casOf(src, scope())?.id).toBe(id))
   it('leaves ordinary calculations to the calculator', () => expect(casOf('2 + 3', scope())).toBeNull())
   it.each([['go home', 'home'], ['open the home page', 'home'], ['open cas', 'cas'], ['open the computer algebra system', 'cas'], ['open ultracalc', 'calculator']])('"%s"', (q, w) => expect(interpret(q, { scope: scope(), matrices: [] })).toMatchObject({ op: 'open', workspace: w }))
 })

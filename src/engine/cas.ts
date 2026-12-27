@@ -2,18 +2,21 @@ import { compileReal } from './compile'
 import { MathError, trace } from './errors'
 import { approx, evalC, truth } from './evalnum'
 import { type Form, names, present, readInput, resolve, type Result, type Scope } from './evaluate'
-import { antiderivative, diff, type Step } from './calculus'
+import { antiderivative, diff, type Step, verifyAntiderivative } from './calculus'
+import { apart, partExpr, polyExpr } from './apart'
+import { infSign, limitOf, limitText, type LimitAnswer, sameValue, seriesExpr, seriesOf } from './limits'
+import { odeLatex, readOde, readStart, slopeOf, solveOde } from './ode'
 import { expand, factorExpr, fromPoly, numDen, pDivMod, qPoly, simplifyFull, toPoly } from './algebra'
 import { C, D, withPrec } from './numeric'
 import { toLatex, toText } from './print'
-import { add_, mul_, neg_, pow_, simplify, sub_ } from './simplify'
+import { add_, div_, mul_, neg_, pow_, rules, simplify, sub_ } from './simplify'
 import { Q0 } from './rational'
-import { contains, type Expr, fn, freeSyms, has, intOf, isConst, isNum, isSym, isZero, key, list, num, type Of, rel, subst, sym, ZERO } from './ast'
+import { contains, dec, type Expr, fn, freeSyms, has, intOf, isConst, isNum, isSym, isZero, key, list, num, type Of, rel, subst, sym, ZERO } from './ast'
 
 /** The solvers of the Computer Algebra System. Each one is a question to the shared engine, plus its working and a check. */
-export type SolverId = 'equation' | 'system' | 'inequality' | 'numeric' | 'simplify' | 'expand' | 'factor' | 'substitute' | 'divide' | 'derivative' | 'integral' | 'sum' | 'product'
+export type SolverId = 'equation' | 'system' | 'inequality' | 'numeric' | 'simplify' | 'expand' | 'factor' | 'substitute' | 'divide' | 'apart' | 'derivative' | 'indefinite' | 'integral' | 'limit' | 'series' | 'ode' | 'sum' | 'product'
 /** What is filled in, as LaTeX or calculator text. An empty letter is chosen from the expression. A system has one equation on each line of `f`. */
-export interface CasQuery { id: SolverId; f: string; g?: string; v?: string; a?: string; b?: string; n?: string }
+export interface CasQuery { id: SolverId; f: string; g?: string; v?: string; a?: string; b?: string; n?: string; c?: string }
 export interface Working { title: string; latex: string }
 export interface CasAnswer {
   result: Result
@@ -138,6 +141,55 @@ function slopeCheck(f: Expr, d: Expr, v: string): CasAnswer['check'] {
   } catch (err) { if (err instanceof MathError) return null; throw err }
   return seen > 1 ? { ok: true, text: `The answer matches the slope measured from the function at ${seen} test values.` } : null
 }
+/** The error of a series up to the power n shrinks at least like h^(n+1). */
+function closeness(f: Expr, P: Expr, v: string, a: Expr, n: number): CasAnswer['check'] {
+  if ([...freeSyms(f), ...freeSyms(P)].some(x => x !== v) || !isConst(a)) return null
+  try {
+    const err = (h: number) => withPrec(60, () => { const at = simplify(add_(a, num(Math.round(h * 4096), 4096))), z = evalC(simplify(subst(sub_(f, P), new Map([[v, at]])))); return z.abs().toNumber() })
+    const [p, q] = [err(1 / 16), err(1 / 32)]
+    if (q === 0) return { ok: true, text: 'The series and the function agree near the centre.' }
+    return p / q > 2 ** (n + 0.4) ? { ok: true, text: 'The error shrinks near the centre as fast as it must for a series of this length.' } : { ok: false, text: 'The series does not come close to the function fast enough. Use this answer with care.' }
+  } catch (err) { if (err instanceof MathError) return null; throw err }
+}
+/** Compares a limit with values of the function close to the point. */
+function nearCheck(f: Expr, v: string, a: Expr, L: LimitAnswer): CasAnswer['check'] {
+  if ([...freeSyms(f)].some(x => x !== v) || !isConst(a)) return null
+  try {
+    const F = compileReal(f, [v]), end = infSign(a), p = end ? 0 : approx(a, 16).re.toNumber()
+    let seen = 0
+    for (const [s, side] of [[1, L.right], [-1, L.left]] as const) {
+      if (!side?.value) continue
+      const at = (k: number) => F(end ? end * 10 ** k : p + s * 10 ** -k), w = infSign(side.value), vals = [1, 2, 3, 4].map(at)
+      if (!vals.every(Number.isFinite)) continue
+      if (w) { if (!(w * vals[3] > w * vals[1])) return null } else { const g = approx(side.value, 16).re.toNumber(), e = vals.map(x => Math.abs(x - g)); if (e[3] > 1e-2 * Math.max(1, Math.abs(g))) { if (e[3] < e[1]) return null; return { ok: false, text: 'Values of the function close to the point do not agree. Use this answer with care.' } } }
+      seen++
+    }
+    return seen ? { ok: true, text: 'Values of the function close to the point agree with this answer.' } : null
+  } catch (err) { if (err instanceof MathError) return null; throw err }
+}
+const sayLimit = (e: Expr) => (infSign(e) ? (infSign(e) > 0 ? '\\infty' : '-\\infty') : toLatex(e))
+/** Working for a limit: putting the value in, or L'Hôpital's rule. */
+function limitSteps(f: Expr, v: string, a: Expr, side: number, value: Expr | null): Working[] {
+  const out: Working[] = [], to = `\\lim_{${toLatex(sym(v))}\\to ${sayLimit(a)}${side ? `^{${side > 0 ? '+' : '-'}}` : ''}}`, one = (e: Expr) => { try { return limitOf(e, v, a, side).value } catch (err) { if (err instanceof MathError) return null; throw err } }
+  if (!value) return out
+  if (!infSign(a) && !infSign(value) && !contains(f, x => x.k === 'fn' && ['floor', 'ceil', 'piecewise', 'sign'].includes(x.name))) {
+    try { const w = simplifyFull(subst(f, new Map([[v, a]]))); if (!contains(w, x => isSym(x, 'inf')) && sameValue(w, value)) return [{ title: `The function has no gap here, so put ${v} = ${toText(a)} in`, latex: `${to}${toLatex(f)}=${toLatex(value)}` }] } catch (err) { if (!(err instanceof MathError)) throw err }
+  }
+  let e = f
+  for (let i = 0; i < 4; i++) {
+    const [n, d] = numDen(e)
+    if (!has(d, v)) break
+    const N = one(n), D_ = one(d)
+    if (!N || !D_ || !((isZero(N) && isZero(D_)) || (infSign(N) && infSign(D_)))) break
+    const form = isZero(N) ? '\\frac{0}{0}' : '\\frac{\\infty}{\\infty}', dn = simplifyFull(diff(n, v)), dd = simplifyFull(diff(d, v)), next = simplifyFull(div_(dn, dd))
+    out.push({ title: i ? "Still the same kind of form. Use L'Hôpital's rule again." : "The top and the bottom have the same limit. Use L'Hôpital's rule: differentiate both.", latex: `${to}\\frac{${toLatex(n)}}{${toLatex(d)}}\\;\\left[${form}\\right]=${to}\\frac{${toLatex(dn)}}{${toLatex(dd)}}` })
+    e = next
+    const r = one(e)
+    if (!r || !sameValue(r, value)) return []
+  }
+  if (out.length) out.push({ title: 'The remaining limit', latex: `${to}${e.k === 'add' ? `\\left(${toLatex(e)}\\right)` : toLatex(e)}=${sayLimit(value)}` })
+  return out
+}
 const ORDER = ['First', 'Second', 'Third']
 
 export function solveCas(q: CasQuery, s: Scope): CasAnswer {
@@ -217,14 +269,86 @@ export function solveCas(q: CasQuery, s: Scope): CasAnswer {
       if (a) steps.push({ title: `Put ${v} = ${toText(a)} into the derivative`, latex: `${toLatex(d)}\\;\\Big|_{${X}=${toLatex(a)}}=${toLatex(e)}` })
       return { ...none, ...show(e, call, toLatex(call)), steps, check: slopeCheck(all[k - 1], d, v), graph: plot(v, f0, fn('diff', f0, sym(v), ...order)) }
     }
+    case 'indefinite': {
+      const f0 = functionIn(q.f, s), v = letter(q, f0, s), f = simplify(resolve(f0, s, [v])), call = fn('integral', f0, sym(v)), steps: Working[] = [], e = settle(call), out = show(e, call, toLatex(call)), again = antiderivative(f, v, steps)
+      const plus = (x: Form | Result['main']) => ({ ...x, text: `${x.text} + C`, latex: `${x.latex}+C` }), r = out.result
+      r.notes = r.notes.filter(n => !/constant C/.test(n))
+      return { ...none, ...out, result: { ...r, main: plus(r.main), approx: null }, steps: again && key(again) === key(e) ? steps.slice(0, 40) : [], check: verifyAntiderivative(e, f, v) ? { ok: true, text: 'Differentiating the answer gives back the function that you entered.' } : null, graph: s.settings.angle === 'rad' ? plot(v, f0, e) : plot(v, f0) }
+    }
+    case 'apart': {
+      const f0 = functionIn(q.f, s), v = letter(q, f0, s), { a, result } = apart(simplify(resolve(f0, s, [v])), v), call = fn('apart', f0, sym(v)), steps: Working[] = [], tex = (e: Expr) => toLatex(e), join = (t: string[]) => t.join('+').replace(/\+-/g, '-')
+      const den = `${a.factors.map(p => (p.k > 1 ? (isSym(polyExpr(p.f, v)) ? `${v}^{${p.k}}` : `\\left(${tex(polyExpr(p.f, v))}\\right)^{${p.k}}`) : p.f.length > 1 && a.factors.length > 1 && !isSym(polyExpr(p.f, v)) ? `\\left(${tex(polyExpr(p.f, v))}\\right)` : tex(polyExpr(p.f, v)))).join('')}`, whole = polyExpr(a.whole, v)
+      if (a.factors.length) steps.push({ title: 'Factor the bottom', latex: `${tex(polyExpr(a.den, v))}=${a.lead.isOne() ? '' : tex(num(a.lead))}${den}` })
+      if (!isZero(whole)) steps.push({ title: 'Divide first, because the top is not of a lower degree than the bottom', latex: `${tex(f0)}=${tex(whole)}+\\cdots` })
+      if (a.factors.length) {
+        let i = 0
+        const name = () => String.fromCharCode(65 + (i < 2 ? i++ : ++i) % 26), form: string[] = [], got: string[] = []
+        for (const { f, k } of a.factors) for (let j = 1; j <= k; j++) {
+          const top = a.parts.find(p => p.k === j && key(polyExpr(p.f, v)) === key(polyExpr(f, v)))?.top ?? [], base = tex(polyExpr(f, v)), names_ = Array.from({ length: f.length - 1 }, name)
+          names_.forEach((n, m) => got.push(`${n}=${tex(num(top[f.length - 2 - m] ?? Q0))}`))
+          form.push(`\\frac{${names_.map((n, m) => { const d = f.length - 2 - m; return n + (d ? toLatex(pow_(sym(v), d)) : '') }).join('+')}}{${j > 1 ? (isSym(polyExpr(f, v)) ? `${base}^{${j}}` : `\\left(${base}\\right)^{${j}}`) : base}}`)
+        }
+        steps.push({ title: 'Write one fraction for each factor, with unknown numbers on top', latex: form.join('+') }, { title: 'Multiply by the bottom and compare both sides to find the numbers', latex: got.join(',\\quad ') })
+      }
+      const out = show(result, call, tex(f0)), latex = join([...(isZero(whole) ? [] : [tex(whole)]), ...a.parts.map(p => tex(partExpr(p, v)))]) || '0'
+      if (!a.factors.length) out.result.notes.push('There is no fraction to split.')
+      return { ...none, ...out, result: { ...out.result, main: { ...out.result.main, latex } }, steps, check: same(result, resolve(f0, s, [v]), 'Adding the fractions gives back the expression that you entered.'), graph: plot(v, f0) }
+    }
+    case 'limit': {
+      const f0 = functionIn(q.f, s), v = letter(q, f0, s), a0 = read(q.a, `what ${v} approaches`, s), a = simplify(resolve(a0, s)), side = /^(?:right|1)$/.test(q.n?.trim() ?? '') ? 1 : /^(?:left|-1)$/.test(q.n?.trim() ?? '') ? -1 : 0, call = fn('limit', f0, sym(v), a0, ...(side && !infSign(a) ? [num(side)] : []))
+      const f = simplify(resolve(f0, s, [v])), L = limitOf(f, v, a, infSign(a) ? 0 : side), form = (label: string, x: Expr | null): Form => ({ label, text: x ? limitText(x) : 'does not exist', latex: x ? sayLimit(x) : '\\text{does not exist}' })
+      const parts = L.left && L.right && !L.value ? [form('From the left', L.left.value), form('From the right', L.right.value)] : []
+      if (L.value && L.left && L.right && L.left.real !== L.right.real) trace.notes.add(`The function is real on the ${L.right.real ? 'right' : 'left'} side only, so this is the limit from the ${L.right.real ? 'right' : 'left'}`)
+      const why = [...new Set([L.right?.why, L.left?.why].filter(Boolean))] as string[]
+      if (!L.value) why.forEach(w => trace.notes.add(w))
+      const out = show(L.value ?? ZERO, call, toLatex(call))
+      if (!L.value) out.result = { ...out.result, kind: 'relation', main: { text: 'The limit does not exist', latex: '\\text{The limit does not exist}' }, approx: null, forms: [], status: 'exact' }
+      return { ...none, ...out, steps: limitSteps(f, v, a, side, L.value), parts, check: nearCheck(f, v, a, L), graph: plot(v, f0) }
+    }
+    case 'series': {
+      const f0 = functionIn(q.f, s), v = letter(q, f0, s), a0 = q.a?.trim() ? readInput(q.a, s) : ZERO, a = simplify(resolve(a0, s)), n = q.n?.trim() ? intOf(simplify(readInput(q.n, s))) : 5
+      if (n === null || n < 0 || n > 30) throw new MathError('The highest power must be a whole number from 0 to 30')
+      if (infSign(a)) throw new MathError('The centre must be a number')
+      const f = simplify(resolve(f0, s, [v])), { terms, exact } = seriesOf(f, v, a, n), call = fn('series', f0, sym(v), a0, num(n)), P = seriesExpr(terms, v, a), out = show(P, call, toLatex(call)), base = isZero(a) ? sym(v) : null
+      const piece = (t: (typeof terms)[number]) => { const w = isZero(t.e) ? null : base ? toLatex(pow_(base, t.e)) : `\\left(${toLatex(sub_(sym(v), a))}\\right)${key(t.e) === key(num(1)) ? '' : `^{${toLatex(t.e)}}`}`; if (!w) return t.c.k === 'add' ? `\\left(${toLatex(t.c)}\\right)` : toLatex(t.c); const c = toLatex(t.c); return c === '1' ? w : c === '-1' ? `-${w}` : intOf(t.e)! < 0 && base ? toLatex(mul_(t.c, pow_(base, t.e))) : `${t.c.k === 'add' ? `\\left(${c}\\right)` : c}\\,${w}` }
+      const latex = `${terms.map(piece).join('+').replace(/\+-/g, '-') || '0'}${exact ? '' : '+\\cdots'}`, text = `${terms.map(t => toText(mul_(t.c, pow_(sub_(sym(v), a), t.e)))).join(' + ').replace(/\+ -/g, '- ') || '0'}${exact ? '' : ' + ...'}`
+      const steps: Working[] = [], X = toLatex(a)
+      if (terms.every(t => (intOf(t.e) ?? -1) >= 0 && !has(t.c, v))) {
+        steps.push({ title: 'Each term uses one derivative at the centre', latex: `f\\left(${toLatex(sym(v))}\\right)=\\sum_{k=0}^{\\infty}\\frac{f^{(k)}\\left(${X}\\right)}{k!}${base ? `${toLatex(base)}^{k}` : `\\left(${toLatex(sub_(sym(v), a))}\\right)^{k}`}` })
+        let k_ = 1
+        for (let k = 0; k <= Math.min(n, 8); k++) { if (k) k_ *= k; const c = terms.find(t => intOf(t.e) === k)?.c ?? ZERO; steps.push({ title: k ? `Derivative ${k} at the centre, divided by ${k}!` : 'The value at the centre', latex: `f${k > 3 ? `^{(${k})}` : "'".repeat(k)}\\left(${X}\\right)=${toLatex(simplifyFull(mul_(c, num(k_))))}${k > 1 ? `\\quad\\Rightarrow\\quad ${toLatex(c)}` : ''}` }) }
+      }
+      return { ...none, ...out, result: { ...out.result, main: { text, latex }, approx: null }, steps, check: exact ? same(P, f, 'The series is the whole function.') : closeness(f, P, v, a, n), graph: s.settings.angle === 'rad' ? plot(v, f0, P) : plot(v, f0) }
+    }
+    case 'ode': {
+      const o = readOde(q.f, s, q.v), start = readStart(q.c, o, s), r = solveOde(o, start), { x, y } = o, Y = sym(y), asked = `${odeLatex(o.l, y)}=${odeLatex(o.r, y)}${start.length ? `,\\quad ${start.map(c => `${y}${"'".repeat(c.k)}\\left(${toLatex(c.at)}\\right)=${toLatex(c.value)}`).join(',\\;')}` : ''}`
+      trace.notes = new Set([...trace.notes].filter(n => !/C_\d/.test(n)))
+      r.notes.forEach(n => trace.notes.add(n))
+      if (s.settings.angle !== 'rad' && contains(o.F, e => e.k === 'fn' && ['sin', 'cos', 'tan'].includes(e.name))) trace.notes.add('Angles are in radians in a differential equation.')
+      const field = slopeOf(o), xy = (e: Expr) => subst(e, new Map([[x, sym('x')], [y, sym('y')]])), plain = (e: Expr) => [...freeSyms(e)].every(v => v === 'x' || v === 'y'), graph: string[] = []
+      if (field && x !== 'y') { const g = xy(field); if (plain(g)) graph.push(`field(1, ${toText(g)})`) }
+      const put = (text: string, latex: string) => ({ text, latex })
+      if (r.points) {
+        const x0 = approx(start[0].at, 15).re.toNumber(), pt = (t: number) => r.points!.find(p => Math.abs(p[0] - t) < 1e-9), last = r.points[r.points.length - 1], short = (n: number) => dec(new D(n).toSignificantDigits(9)), want = [...[1, 2, 5].map(d => pt(x0 + d)), last].filter((p, i, all) => p && all.indexOf(p) === i) as [number, number][]
+        const forms = want.map(([a, b]) => ({ label: `${y}(${+a.toFixed(6)})`, text: toText(short(b)), latex: toLatex(short(b)) })), e = rel('=', Y, short(last[1])), result = present(e, put(q.f, asked), s)
+        graph.push(`{${r.points.map(([a, b]) => `(${+a.toFixed(6)}, ${toText(dec(new D(b).toSignificantDigits(8)))})`).join(', ')}}`)
+        return { ...none, result: { ...result, kind: 'relation', status: 'numerical', main: put(`${y}(${+last[0].toFixed(6)}) = ${toText(short(last[1]))}`, `${y}\\left(${+last[0].toFixed(6)}\\right)=${toLatex(short(last[1]))}`), approx: null }, expr: '', parts: forms, check: { ok: true, text: 'Every step was repeated with half the step size, and both runs agree to 10 digits.' }, graph }
+      }
+      const eqs = r.solutions.length ? r.solutions.map(e => rel('=', Y, e)) : [r.implicit!], e = eqs.length > 1 ? list(eqs) : eqs[0], result = present(e, put(q.f, asked), s)
+      if (!r.solutions.length) result.notes.push(`${y} is given by this equation. It could not be written as ${y} = ... with a simple formula.`)
+      if (x !== 'y') {
+        const curves = start.length ? eqs : o.order === 1 ? [-1, 1, 2].flatMap(c => eqs.map(u => simplify(subst(u, new Map([['C_1', num(c)]]))))) : []
+        for (const c of curves) { const g = xy(c); if (plain(g) && g.k === 'rel') graph.push(`${toText(g.l)} = ${toText(g.r)}`) }
+      }
+      return { ...none, result: { ...result, main: { ...result.main, latex: eqs.map(toLatex).join('\\quad\\text{or}\\quad ') }, approx: null, kind: 'relation' }, expr: '', steps: r.steps, check: { ok: true, text: start.length ? 'The answer was put back into the equation, and both sides agree. It also has the starting values.' : 'The answer was put back into the equation with several values of the constants, and both sides agree.' }, graph, parts: [{ label: 'Kind of equation', text: r.kind, latex: `\\text{${r.kind}}` }] }
+    }
     case 'integral': {
       const f0 = functionIn(q.f, s), v = letter(q, f0, s), lim = [q.a, q.b].map(t => (t?.trim() ? readInput(t, s) : null))
-      if (!lim[0] !== !lim[1]) throw new MathError('Fill in both limits, or leave both empty', 'syntax')
-      const f = simplify(resolve(f0, s, [v])), definite = !!lim[0], call = fn('integral', f0, sym(v), ...(definite ? (lim as Expr[]) : [])), e = settle(call), out = show(e, call, toLatex(call)), X = toLatex(sym(v))
-      if (!definite) return { ...none, ...out, check: same(diff(e, v), f, 'Differentiating the answer gives back the function that you entered.'), graph: s.settings.angle === 'rad' ? plot(v, f0, e) : plot(v, f0) }
-      const F = out.result.status === 'exact' ? antiderivative(f, v) : null, [a, b] = lim as Expr[], at = (x: Expr) => toLatex(simplify(subst(F!, new Map([[v, simplify(resolve(x, s))]]))))
+      if (!lim[0] || !lim[1]) throw new MathError('Fill in both limits. Without limits, use Indefinite integral.', 'syntax')
+      const f = simplify(resolve(f0, s, [v])), call = fn('integral', f0, sym(v), ...(lim as Expr[])), e = settle(call), out = show(e, call, toLatex(call)), X = toLatex(sym(v))
+      const F = out.result.status === 'exact' ? antiderivative(f, v) : null, [a, b] = lim as Expr[], at = (x: Expr) => { const p = simplify(resolve(x, s)); return toLatex(infSign(p) ? rules.limit(F!, sym(v), p)! : simplify(subst(F!, new Map([[v, p]])))) }
       const known = out.result.status === 'exact' && isConst(e) && isConst(simplify(resolve(a, s))) && isConst(simplify(resolve(b, s)))
-      return { ...none, ...out, steps: F ? [{ title: 'Find an antiderivative', latex: `F\\left(${X}\\right)=${toLatex(F)}` }, { title: 'Upper limit minus lower limit', latex: `F\\left(${toLatex(b)}\\right)-F\\left(${toLatex(a)}\\right)=\\left(${at(b)}\\right)-\\left(${at(a)}\\right)=${toLatex(e)}` }] : [], check: known ? { ok: true, text: 'A separate numerical integration gives the same value.' } : null, graph: plot(v, f0) }
+      return { ...none, ...out, steps: F ? [{ title: 'Find an antiderivative', latex: `F\\left(${X}\\right)=${toLatex(F)}` }, { title: `Upper limit minus lower limit${[a, b].some(x => infSign(simplify(resolve(x, s)))) ? ', with a limit at infinity' : ''}`, latex: `F\\left(${toLatex(b)}\\right)-F\\left(${toLatex(a)}\\right)=\\left(${at(b)}\\right)-\\left(${at(a)}\\right)=${toLatex(e)}` }] : [], check: known ? { ok: true, text: 'A separate numerical integration gives the same value.' } : null, graph: plot(v, f0) }
     }
     case 'sum': case 'product': {
       const f = read(q.f, 'an expression', s), v = q.v?.trim() ? letter(q, f, s) : letters(f, s).find(x => x === 'k') ?? letter(q, f, s), a = read(q.a, 'where to start', s), b = read(q.b, 'where to stop', s)

@@ -12,6 +12,8 @@ import {
   BINDERS, type Expr, HALF, type Of, PI, ZERO, contains, dec, fn, freeSyms, isConst, isFn, isInt, isNum, isSym, list, mapChildren, num, subst, sym,
 } from './ast'
 import './calculus'
+import './apart'
+import './limits'
 import './solve'
 import './stats'
 import './statfns'
@@ -271,6 +273,7 @@ export function present(e: Expr, input: Shown, s: Scope): Result {
     return done('relation')
   }
   if (free.length) return done('expression')
+  if (!ap && contains(e, x => isSym(x, 'inf'))) return done('number')
   if (!ap) approx(e, st.digits) // reports why there is no value
   const r = done('number')
   if (exact.latex.length > SHORT && r.main !== exact && !approximate) { r.status = 'approximate'; r.notes.push(isNum(e) && e.v.isInt() ? `The exact value has ${(e.v.n < 0n ? -e.v.n : e.v.n).toString().length} digits. Copy the exact form to see them all.` : 'The exact form is too long to display') }

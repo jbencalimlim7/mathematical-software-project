@@ -214,10 +214,12 @@ export const ALIASES: Record<string, string> = {
   artanh: 'atanh', arcsinh: 'asinh', arccosh: 'acosh', arctanh: 'atanh', cosec: 'csc', sgn: 'sign', ceiling: 'ceil', tr: 'trace',
   comb: 'nCr', perm: 'nPr', binomial: 'nCr', choose: 'nCr', ncr: 'nCr', npr: 'nPr', Gamma: 'gamma', Pol: 'pol', Rec: 'rec', RanInt: 'randint', Abs: 'abs',
   derivative: 'diff', integrate: 'integral', int: 'integral', product: 'prod', product_: 'prod', determinant: 'det', inverse: 'inv', eig: 'eigenvalues',
-  eigvals: 'eigenvalues', var: 'variance', std: 'stdev', average: 'mean', avg: 'mean', limit: 'limit', cis: 'cis',
+  eigvals: 'eigenvalues', var: 'variance', std: 'stdev', average: 'mean', avg: 'mean', limit: 'limit', cis: 'cis', taylor: 'series', partfrac: 'apart',
 }
 FUNCTIONS.cis = { n: [1, 1], cat: 'Complex', doc: 'cos θ + i sin θ' }
-FUNCTIONS.limit = { n: [3, 3], cat: 'Calculus', doc: 'Limit (planned for the calculus phase)', tex: (f, x, a) => `\\lim_{${x}\\to ${a}}\\left(${f}\\right)` }
+FUNCTIONS.limit = { n: [3, 4], cat: 'Calculus', doc: 'Limit of f as x goes to a. Add 1 for the right side only, or -1 for the left', eg: 'limit(sin(x)/x, x, 0)', tex: (f, x, a, s) => `\\lim_{${x}\\to ${a}${s ? `^{${s.startsWith('-') ? '-' : '+'}}` : ''}}\\left(${f}\\right)` }
+FUNCTIONS.series = { n: [2, 4], cat: 'Calculus', doc: 'Taylor series of f in x around a, up to the power n', eg: 'series(e^x, x, 0, 4)' }
+FUNCTIONS.apart = { n: [1, 2], cat: 'Algebra', doc: 'Splits a quotient into partial fractions', eg: 'apart(1/(x^2-1), x)' }
 
 export function texOf(name: string, args: string[]): string {
   const t = FUNCTIONS[name]?.tex

@@ -66,6 +66,11 @@ The fields of the Statistics pages live in the store as one record of text (`for
 
 [engine/cas.ts](../src/engine/cas.ts) takes a `CasQuery` (a solver and its fields) and returns the answer, the working and a check. It uses the same solve, factor and calculus code as the calculator, so the two cannot disagree. [state/cas.ts](../src/state/cas.ts) lists the solvers with their fields and examples, and `casOf` maps a request such as `solve(x^2 = 4, x)` to a solver. To add a solver, add it to both files; the page, the command list and the tests read the list.
 
+- [integrate.ts](../src/engine/integrate.ts) finds antiderivatives and records the methods. The caller differentiates every result before it is shown.
+- [limits.ts](../src/engine/limits.ts) moves a limit to infinity and uses Gruntz's method. The same series code gives Taylor series.
+- [apart.ts](../src/engine/apart.ts) splits quotients of polynomials, also for the integrals.
+- [ode.ts](../src/engine/ode.ts) reads differential equations with its own reader, because `'` means transpose in the calculator. Each method proposes solutions, and only those that satisfy the equation at many points are used.
+
 ## Geometry, programs and the Math Box
 
 - [geometry.ts](../src/engine/geometry.ts): a figure is a list of objects, and each one names the earlier objects that it is built from. `shapes()` works all of them out in one pass, so moving a point is only a change to its coordinates. `Builder` adds objects, for the tools and for typed lines alike; the ready-made figures are typed lines.
