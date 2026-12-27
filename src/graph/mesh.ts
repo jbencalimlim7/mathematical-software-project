@@ -3,7 +3,7 @@ import type { F } from './model'
 export interface Mesh { positions: Float32Array; indices: Uint32Array; /** height or value per vertex, for colour */ values: Float32Array }
 export type Box = [number, number, number, number, number, number]
 
-/** Grid mesh of (u, v) -> (x, y, z). Cells with an undefined corner, or far outside the box, are left out. */
+/** Grid mesh of (u, v) -> (x, y, z). Cells with an undefined corner, or far outside the box, are left out. clip() in space.ts cuts the rest at the box. */
 export function grid(p: (u: number, v: number) => [number, number, number], u0: number, u1: number, v0: number, v1: number, nu: number, nv: number, box: Box): Mesh {
   const pos = new Float32Array((nu + 1) * (nv + 1) * 3), val = new Float32Array((nu + 1) * (nv + 1)), idx: number[] = []
   const zl = box[5] - box[4], lo = box[4] - zl * 0.001, hi = box[5] + zl * 0.001
@@ -11,7 +11,7 @@ export function grid(p: (u: number, v: number) => [number, number, number], u0: 
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
     const [x, y, z] = p(u0 + ((u1 - u0) * i) / nu, v0 + ((v1 - v0) * j) / nv), k = j * (nu + 1) + i, ok = Number.isFinite(x + y + z)
     raw[k] = ok ? z : NaN
-    pos[3 * k] = ok ? x : 0; pos[3 * k + 1] = ok ? y : 0; pos[3 * k + 2] = ok ? Math.max(lo, Math.min(hi, z)) : 0
+    pos[3 * k] = ok ? x : 0; pos[3 * k + 1] = ok ? y : 0; pos[3 * k + 2] = ok ? Math.max(lo - zl * 20, Math.min(hi + zl * 20, z)) : 0
     val[k] = ok ? Math.max(box[4], Math.min(box[5], z)) : 0
   }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {

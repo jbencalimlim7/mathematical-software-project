@@ -1,5 +1,7 @@
+import Decimal from 'decimal.js'
+import { Q } from '../engine/rational'
 import { readInput, type Scope } from '../engine/evaluate'
-import type { Expr } from '../engine/ast'
+import { dec, type Expr, mapChildren } from '../engine/ast'
 import { looksLikeLatex } from '../engine/latexInput'
 import { toLatex } from '../engine/print'
 
@@ -12,5 +14,9 @@ export function itemLatex(src: string, s: Scope): string {
   // A dragged point keeps its decimals instead of turning into fractions.
   const p = /^\((-?[\d.]+), *(-?[\d.]+)\)$/.exec(src)
   if (p) return `\\left(${p[1]},\\;${p[2]}\\right)`
-  try { return FIELD.test(src) ? `\\operatorname{field}${tex(readInput(src.replace(FIELD, ''), s))}` : tex(readInput(src, s)) } catch { return src }
+  // A decimal stays the decimal that was typed. The engine itself keeps it as an exact fraction.
+  const typed = new Map((src.match(/(?<![\w.])\d+\.\d+(?![\w.])/g) ?? []).map(t => [Q.parse(t).toString(), t] as const))
+  const keep = (e: Expr): Expr => { const t = e.k === 'num' && !e.v.isInt() ? typed.get(e.v.toString()) : undefined; return t ? dec(new Decimal(t)) : mapChildren(e, keep) }
+  const read = (t: string) => { const e = readInput(t, s); return tex(typed.size ? keep(e) : e) }
+  try { return FIELD.test(src) ? `\\operatorname{field}${read(src.replace(FIELD, ''))}` : read(src) } catch { return src }
 }

@@ -3,7 +3,9 @@ import { evaluate, prepare, type Scope } from '../engine/evaluate'
 import { interpret, type Intent, type NlContext } from '../nl/interpret'
 import { run } from '../nl/run'
 import { analyze, areaBetween, crossings, intersections } from '../graph/analysis'
-import { classify } from '../graph/model'
+import { classify, classify3 } from '../graph/model'
+import { analyzeCurve, analyzeSurface, type Curve3, integral2, type Surface3 } from '../graph/analysis3'
+import { sheetOf } from '../graph/space'
 import { sheet } from '../state/sheet'
 
 /** Everything the interface can ask the engine to do. Each job is plain data in and plain data out. */
@@ -14,7 +16,10 @@ export type Job =
   | { t: 'analyze'; src: string; scope: Scope; sliders: Record<string, number>; a: number; b: number }
   | { t: 'cross'; f: string; g: string; scope: Scope; sliders: Record<string, number>; box: [number, number, number, number] }
   | { t: 'table'; fns: string[]; variable: string; xs: string[]; scope: Scope }
+  | { t: 'space'; src: string; scope: Scope; sliders: Record<string, number>; box: [number, number, number, number, number, number]; u: [number, number]; v: [number, number]; point: [number, number] | null; dir: [number, number] | null; at: number }
   | { t: 'sheet'; cells: Record<string, string>; scope: Scope }
+
+export type Space = { kind: 'surface'; r: Surface3 } | { kind: 'curve'; r: Curve3 } | { kind: 'sheet'; area: number | null } | { kind: 'other' }
 
 export function work(j: Job): unknown {
   switch (j.t) {
@@ -39,8 +44,19 @@ export function work(j: Job): unknown {
     case 'table': return j.fns.map(f => j.xs.map(x => {
       try { prepare(f, [j.variable], j.scope); const r = evaluate(f, { ...j.scope, vars: { ...j.scope.vars, [j.variable]: x } }); return { main: r.main, approx: r.approx ?? r.main } } catch (e) { return { error: e instanceof Error ? e.message : String(e) } }
     }))
+    case 'space': return space(j)
     case 'sheet': return sheet(j.cells, j.scope)
   }
+}
+function space(j: Extract<Job, { t: 'space' }>): Space {
+  const p = classify3(j.src, j.scope, j.sliders), params = { ...j.sliders, ...Object.fromEntries(p.missing.map(m => [m, 1])) }, [x0, x1, y0, y1] = j.box
+  if (p.kind === 'surface' && p.expr) return { kind: 'surface', r: analyzeSurface(p.expr, params, [x0, x1, y0, y1], j.point, j.dir) }
+  if (p.kind === 'curve3' && p.exprs) return { kind: 'curve', r: analyzeCurve(p.exprs, params, j.u[0], j.u[1], j.at) }
+  const s = sheetOf(p, j.box, j.u, j.v)
+  if (!s || p.kind === 'surface') return { kind: 'other' }
+  // The whole area of the sheet: the length of (dp/du x dp/dv), added up
+  const h = (s.u[1] - s.u[0]) * 1e-5, k = (s.v[1] - s.v[0]) * 1e-5
+  return { kind: 'sheet', area: integral2((u, v) => { const a = s.p(u + h, v), b = s.p(u - h, v), c = s.p(u, v + k), d = s.p(u, v - k), A = a.map((q, i) => (q - b[i]) / (2 * h)), B = c.map((q, i) => (q - d[i]) / (2 * k)); return Math.hypot(A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]) }, ...s.u, ...s.v) }
 }
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = (e: MessageEvent<{ id: number; job: Job }>) => {
   try { self.postMessage({ id: e.data.id, ok: work(e.data.job) }) } catch (err) {
