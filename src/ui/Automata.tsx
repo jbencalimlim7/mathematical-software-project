@@ -131,7 +131,7 @@ function Convert({ m, list, convert, made, back }: { m: Machine; list: Machine[]
   return <div className="stack">
     {made && <div className="auto-made stack"><div className="row wrap"><span className="grow">Made from <b>{made.from}</b>.</span>{back && <button className="btn s" onClick={back}>Back to {made.from}</button>}</div>{made.check && <p className={made.check.startsWith('Checked') ? 'good small' : 'bad small'}>{made.check}</p>}</div>}
     <div className="lab small dim">Make a new automaton</div>
-    <div className="row wrap"><button className="btn s" onClick={go(() => toDFA(m))}>Deterministic</button><button className="btn s" onClick={go(() => toMinimal(m))}>Smallest</button><button className="btn s" onClick={go(() => complete(m))}>With trap state</button><button className="btn s" onClick={go(() => complement(m), false)}>Complement</button><button className="btn s" onClick={go(() => reverse(m), false)}>Reversed</button></div>
+    <div className="row wrap"><button className="btn s" onClick={go(() => toDFA(m))}>Deterministic</button><button className="btn s" onClick={go(() => toMinimal(m))}>Minimized</button><button className="btn s" onClick={go(() => complete(m))}>With trap state</button><button className="btn s" onClick={go(() => complement(m), false)}>Complement</button><button className="btn s" onClick={go(() => reverse(m), false)}>Reversed</button></div>
     <div className="lab small dim">Write it in another form</div>
     <div className="row wrap"><button className="btn s" onClick={() => { const q = attempt(() => toRegex(m)); setBad(q.error ?? ''); setExpr(q.v ? { text: reText(q.v.re), notes: q.v.notes } : null) }}>Regular expression</button><button className="btn s" onClick={() => { const q = attempt(() => toGrammar(m)); setBad(q.error ?? ''); if (q.v) fill({ 'auto.tab': 'grammar', 'auto.grammar': q.v, 'auto.gword': '' }) }}>Grammar</button></div>
     <div className="lab small dim">Together with another finite automaton</div>
@@ -147,7 +147,7 @@ export function Language({ m }: { m: Machine }) {
   const q = useMemo(() => attempt(() => { const t = subsets(m); return { n: size(t), w: words(t, 12), k: draw(minimise(t), '').machine.states.length } }), [m])
   if (!q.v) return <Bad e={q.error} />
   const { n, w, k } = q.v
-  return <><Facts wide rows={[['Accepted words', n === Infinity ? 'infinitely many' : n > 1e15 ? 'very many' : String(n)], ['States of the smallest DFA', String(k)]]} />{n > 0 && <div><span className="small dim">{n > w.length ? 'The shortest ones' : 'All of them'}</span><p className="auto-word">{w.map(showWord).join('  ')}</p></div>}</>
+  return <><Facts wide rows={[['Accepted words', n === Infinity ? 'infinitely many' : n > 1e15 ? 'very many' : String(n)], ['States of the minimized DFA', String(k)]]} />{n > 0 && <div><span className="small dim">{n > w.length ? 'The shortest ones' : 'All of them'}</span><p className="auto-word">{w.map(showWord).join('  ')}</p></div>}</>
 }
 function About({ m, logic, put }: { m: Machine; logic: string; put: (m: Machine) => void }) {
   const [line, setLine] = useState(''), [bad, setBad] = useState(''), why = choices(m), alpha = alphabet(m), tape = m.kind === 'tm', still = useMemo(() => m, [logic]), any = m.rules.some(r => !r.read), cols = [...alpha, ...(any ? [''] : [])]

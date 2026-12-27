@@ -20,7 +20,7 @@ export function RegexPage() {
   const r = useMemo(() => attempt(() => { const { re, plusIsOr } = parseRegex(src); return { text: reText(re), plusIsOr, nfa: { ...thompson(re), name: `NFA of ${src.trim().slice(0, 30)}` } } }), [src]), nfa = r.v?.nfa
   const made = useMemo(() => (nfa ? attempt((): Made => (view === 'nfa' ? { machine: arrange(nfa), notes: [{ title: 'How it was made', lines: ['Every symbol gets a small automaton, and ε-moves join them (Thompson’s construction).'] }] } : view === 'dfa' ? toDFA(nfa) : toMinimal(nfa))) : null), [nfa, view])
   const test = nfa ? attempt(() => run(nfa, word)) : null, same = useMemo(() => (nfa && other.trim() ? attempt(() => { const b = thompson(parseRegex(other).re), d = difference(nfa, b); return { d, mine: d !== null && run(nfa, d || EPS).verdict === 'accept' } }) : null), [nfa, other])
-  const title = { nfa: 'NFA', dfa: 'DFA', min: 'smallest DFA' }[view]
+  const title = { nfa: 'NFA', dfa: 'DFA', min: 'minimized DFA' }[view]
   return <div className="auto-pair">
     <section className="card panel" aria-label="Regular expression"><div className="panel-body stack">
       <Field label="Regular expression" value={src} placeholder="(a|b)*abb" onChange={v => fill({ 'auto.regex': v })} />
@@ -34,7 +34,7 @@ export function RegexPage() {
       {same?.v ? <p role="status">{same.v.d === null ? <span className="good">Both describe the same words.</span> : <>Not the same: only the {same.v.mine ? 'first' : 'second'} one matches <b>{showWord(same.v.d)}</b>.</>}</p> : <Bad e={same?.error} />}
       {nfa && <Language m={nfa} />}
     </div></section>
-    <section className="card panel" aria-label="Automaton"><div className="panel-head"><Seg label="Automaton" value={view} onChange={setView} options={[['nfa', 'NFA'], ['dfa', 'DFA'], ['min', 'Smallest DFA']]} /><span className="grow" /><button className="btn main-btn s" disabled={!made?.v} onClick={() => add({ ...made!.v!.machine, name: `${title} of ${src.trim().slice(0, 30)}` }, word)}>Open in Machines</button></div>
+    <section className="card panel" aria-label="Automaton"><div className="panel-head"><Seg label="Automaton" value={view} onChange={setView} options={[['nfa', 'NFA'], ['dfa', 'DFA'], ['min', 'Minimized DFA']]} /><span className="grow" /><button className="btn main-btn s" disabled={!made?.v} onClick={() => add({ ...made!.v!.machine, name: `${title} of ${src.trim().slice(0, 30)}` }, word)}>Open in Machines</button></div>
       <div className="panel-body stack">{made?.v ? <><Preview m={made.v.machine} label={`The ${title}, with ${made.v.machine.states.length} states`} /><p className="small dim">{made.v.machine.states.length} states, {made.v.machine.rules.length} arrows</p><Notes notes={made.v.notes} /></> : <Bad e={made?.error} />}</div></section>
   </div>
 }

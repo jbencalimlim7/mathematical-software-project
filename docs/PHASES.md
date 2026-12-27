@@ -43,7 +43,7 @@ Shared expression engine, scientific calculator, graphing calculator, matrix wor
 - The page opens from the Features menu. It is not in the side bar at first, so that the side bar stays short.
 
 ### Phase 5: Engineering, transforms and specialised mathematics (started)
-**Automata (done)**, a page that works like JFLAP: draw finite automata, pushdown automata and Turing machines, and run words step by step with all branches. Deterministic and smallest automata, complement, reversal, union, intersection, difference and comparison. Regular expressions, context-free grammars with parse trees and Chomsky normal form, and JFLAP files. Requested by the project owner, and built first in this phase because it needs nothing from the rest.
+**Automata (done)**, a page that works like JFLAP: draw finite automata, pushdown automata and Turing machines, and run words step by step with all branches. Deterministic and minimized automata, complement, reversal, union, intersection, difference and comparison. Regular expressions, context-free grammars with parse trees and Chomsky normal form, and JFLAP files. Requested by the project owner, and built first in this phase because it needs nothing from the rest.
 
 Still to come: quantities with units as engine values, so that dimension checks happen inside the engine. Circuits, beams, stoichiometry, control systems, Fourier, Laplace and Z transforms, number theory, graph theory.
 

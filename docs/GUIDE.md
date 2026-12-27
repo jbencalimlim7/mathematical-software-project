@@ -846,7 +846,7 @@ Open **Convert**. The result is a new machine, and the steps are shown below the
 | Button | What you get |
 |---|---|
 | Deterministic | A DFA, with the table of the subset construction |
-| Smallest | The DFA with the fewest states, with the groups of each round |
+| Minimized | The DFA with the fewest states, with the groups of each round |
 | With trap state | An arrow for every symbol in every state |
 | Complement | A machine for all the words that this one rejects |
 | Reversed | A machine that reads the words backwards |
@@ -857,7 +857,7 @@ Open **Convert**. The result is a new machine, and the steps are shown below the
 
 ### Regular expressions
 
-Type an expression to see its automaton: the NFA, the DFA or the smallest DFA. **Open in Machines** lets you run and change it. You can also check a word, or compare two expressions.
+Type an expression to see its automaton: the NFA, the DFA or the minimized DFA. **Open in Machines** lets you run and change it. You can also check a word, or compare two expressions.
 
 For a or b, write `a|b`. `a+b` means the same.
 

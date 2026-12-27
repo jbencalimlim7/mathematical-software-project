@@ -154,7 +154,7 @@ describe('words for automata', () => {
   const ask = (t: string) => interpret(t, { scope: scope(), matrices: [] } as never)
   it.each<[string, Record<string, string>]>([
     ['open automata', { 'auto.tab': 'machine' }], ['open turing machines', { 'auto.tab': 'machine' }], ['regular expressions', { 'auto.tab': 'regex' }], ['open grammars', { 'auto.tab': 'grammar' }],
-    ['dfa for (a|b)*abb', { 'auto.regex': '(a|b)*abb', 'auto.show': 'dfa' }], ['make an NFA for the regular expression A(bA)*', { 'auto.regex': 'A(bA)*', 'auto.show': 'nfa' }], ['minimal dfa of a?b', { 'auto.regex': 'a?b', 'auto.show': 'min' }],
+    ['dfa for (a|b)*abb', { 'auto.regex': '(a|b)*abb', 'auto.show': 'dfa' }], ['make an NFA for the regular expression A(bA)*', { 'auto.regex': 'A(bA)*', 'auto.show': 'nfa' }], ['minimal dfa of a?b', { 'auto.regex': 'a?b', 'auto.show': 'min' }], ['minimized dfa for a?b', { 'auto.regex': 'a?b', 'auto.show': 'min' }],
     ['does (0|1)*01 accept 1101?', { 'auto.regex': '(0|1)*01', 'auto.rword': '1101' }], ['grammar S -> aB; B -> b', { 'auto.grammar': 'S -> aB\nB -> b' }],
   ])('%s', (t, set) => expect(ask(t)).toMatchObject({ op: 'open', workspace: 'automata', set }))
   it('leaves other requests alone', () => { for (const t of ['solve x^2 = 4', 'open matrix', 'plot sin x']) expect(ask(t)).not.toMatchObject({ workspace: 'automata' }) })

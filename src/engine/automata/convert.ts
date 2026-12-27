@@ -61,7 +61,7 @@ export function toDFA(m: Machine): Made {
   return { machine: d.machine, notes: [{ title: 'Each new state stands for a set of old states', head: ['New', 'Old states', ...t.alpha], rows: t.sets.map((s, i) => [`${i ? '' : '→ '}${t.accept[i] ? '* ' : ''}${d.names[i]}`, set(m, s), ...t.next[i].map(j => set(m, t.sets[j]))]) }, { title: 'How to read it', lines: ['The start is the old start with everything that ε-moves reach from it. A new state accepts, marked *, when one of its old states does.', ...(d.hidden ? [TRAP] : [])] }] }
 }
 export function toMinimal(m: Machine): Made {
-  const t = subsets(m), s = minimise(t), d = draw(s, `${m.name}, smallest DFA`), old = draw(t, '', true).names, plain = m.rules.every(r => r.read) && t.sets.every(q => q.length < 2), label = (i: number) => (plain && t.sets[i].length ? nameOf(m, t.sets[i][0]) : old[i])
+  const t = subsets(m), s = minimise(t), d = draw(s, `${m.name}, minimized DFA`), old = draw(t, '', true).names, plain = m.rules.every(r => r.read) && t.sets.every(q => q.length < 2), label = (i: number) => (plain && t.sets[i].length ? nameOf(m, t.sets[i][0]) : old[i])
   return { machine: d.machine, notes: [...(plain ? [] : [{ title: 'First made deterministic', head: ['State', 'Old states'], rows: t.sets.map((q, i) => [label(i), set(m, q)]) }]),
     { title: 'Groups of states', head: ['Round', 'Groups'], rows: s.rounds.map((g, i) => [i ? String(i) : 'Start', g.map(q => `{${q.map(label).join(', ')}}`).join('  ')]) },
     { title: 'How to read it', lines: ['The first groups are the accepting states and the others. A group is split when a symbol leads its states to different groups. States that are never told apart become one state.', ...(d.hidden ? [TRAP] : [])] }] }
@@ -147,7 +147,7 @@ export function toRegex(m: Machine): { re: Re; notes: Note[] } {
     const sides = (q: number) => { const all = [S, F, ...left].filter(i => i !== q); return { ins: all.filter(i => arrow.has(`${i} ${q}`)), outs: all.filter(i => arrow.has(`${q} ${i}`)) } }
     const cost = (q: number) => { const { ins, outs } = sides(q); return ins.reduce((n, i) => n + reText(get(i, q)).length, 0) * outs.length + outs.reduce((n, i) => n + reText(get(q, i)).length, 0) * ins.length + reText(get(q, q)).length * ins.length * outs.length }
     const q = [...left].reduce((a, b) => (cost(b) < cost(a) ? b : a)), { ins, outs } = sides(q), round = star(get(q, q)), made: string[] = []
-    for (const i of ins) for (const o of outs) { const r = or(get(i, o), cat(get(i, q), round, get(q, o))); if (reText(r).length > 20000) throw new MathError('The expression becomes too long. Try the smallest DFA first.', 'limit'); put(i, o, r); made.push(`${name(i)} → ${name(o)}: ${reText(r)}`) }
+    for (const i of ins) for (const o of outs) { const r = or(get(i, o), cat(get(i, q), round, get(q, o))); if (reText(r).length > 20000) throw new MathError('The expression becomes too long. Try the minimized DFA first.', 'limit'); put(i, o, r); made.push(`${name(i)} → ${name(o)}: ${reText(r)}`) }
     left.delete(q)
     for (const i of ins) arrow.delete(`${i} ${q}`)
     for (const o of outs) arrow.delete(`${q} ${o}`)
