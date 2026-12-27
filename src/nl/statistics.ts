@@ -33,6 +33,25 @@ function distribution(s: string, low: string): Stats | null {
   if (id === 'binomial' && !set['binomial.0']) { const a = new RegExp(`(?:in|of|out of)\\s+${N}`).exec(rest); if (a) set['binomial.0'] = a[1] }
   return { op: 'stats', set, say: `${d.name} distribution` }
 }
+const FIT: Record<string, string> = { 'straight line': 'line', line: 'line', linear: 'line', quadratic: 'poly', cubic: 'poly', polynomial: 'poly', exponential: 'exp', power: 'power', logarithmic: 'log', logistic: 'logistic', 's-curve': 'logistic', sigmoid: 'sigmoid', sigmoidal: 'sigmoid', gaussian: 'gauss', bell: 'gauss', sine: 'sine', sinusoidal: 'sine', rational: 'rational', piecewise: 'bend', 'two-line': 'bend', inverse: 'inverse' }
+const SHAPE = Object.keys(FIT).sort((a, b) => b.length - a.length).join('|'), WAY: [RegExp, string][] = [[/\bridge\b/, 'ridge'], [/\blasso\b/, 'lasso'], [/\belastic[\s-]net\b/, 'net'], [/\bbisquare\b/, 'bisquare'], [/\brobust|\bhuber\b/, 'huber'], [/\borthogonal\b|\berrors? in x\b|\bdeming\b/, 'across']]
+/** The entries of the Fit page for a request such as "fit a polynomial of degree 3 to y from x", or null. */
+function fitting(low: string, col: (t: string) => string | undefined, must: (t: string) => string): { set: Record<string, string>; say: string } | null {
+  const t = low.replace(/[?.]+$/, '').replace(/^(?:please\s+)?(?:(?:do|run|make|find|show|use|what is|which is|estimate|calculate)\s+)?(?:(?:the|an?|me)\s+)*/, '')
+  if (/^(?:compare\s+(?:(?:all|the|different|linear and nonlinear|nonlinear and linear)\s+)*(?:models?|shapes?|fits?|curves?|regressions?)|(?:which|what)\s+(?:model|shape|curve)\s+(?:fits|suits|is)\s+.*(?:best|better|data)|best\s+(?:model|shape|curve)(?:\s+for\s+(?:the|this|my)\s+data)?|model\s+(?:selection|comparison)|(?:model|shape|curve)\s+(?:that\s+)?fits\s+best)$/.test(t)) return { set: { tab: 'fit', compare: '1' }, say: 'Compare all shapes' }
+  if (/^(?:(?:plot|draw)\s+(?:the\s+)?)?residuals?(?:\s+plots?)?$/.test(t)) return { set: { tab: 'fit' }, say: 'Residuals of the fit' }
+  if (/^(?:open\s+)?(?:curve[\s-]?fitting|regression|(?:non-?linear|weighted)\s+(?:regression|least squares))$/.test(t)) return { set: { tab: 'fit' }, say: 'Fit a curve' }
+  const own = /^fit\s+(?:the\s+(?:formula|curve|model)\s+)?y\s*=\s*(.+?)(?:\s+to\s+(?:the\s+|my\s+)?(?:data|table))?$/.exec(low.replace(/[?.]+$/, ''))
+  if (own && /[a-wz]/.test(own[1])) return { set: { tab: 'fit', model: 'own', own: own[1], ownstart: '', ownbox: '' }, say: `Fit y = ${own[1]}` }
+  const way = WAY.find(([re]) => re.test(t))?.[1], shape = new RegExp(`\\b(${SHAPE})\\b`).exec(t)?.[1], degree = /\b(?:degree|order)\s*(\d)\b|\b(\d)(?:nd|rd|th)[\s-](?:degree|order)\b/.exec(t), n = degree?.[1] ?? degree?.[2]
+  if (!/^(?:fit\b|(?:best|closest|parameters|letters)\b)|\b(?:regression|least squares|fit|model)$|\b(?:regression|fit)\s+(?:of|for|to|on|from)\b/.test(t) || !(way || shape)) return null
+  if (n && (+n < 1 || +n > 6)) throw new MathError('The degree of the polynomial must be from 1 to 6')
+  const pair = /\b(?:to|of|for)\s+(.+?)\s+(?:from|on|against|versus|vs\.?|by|using)\s+(.+)$/.exec(t.replace(degree?.[0] ?? '\n', '').replace(/\bof\s+(?=to\b)/, '')), set: Record<string, string> = { tab: 'fit', way: way ?? 'ls' }
+  if (pair && (col(pair[1]) || pair[2].split(/\s*,\s*|\s+and\s+/).some(col))) { set.y = must(pair[1]); set.xs = pair[2].split(/\s*,\s*|\s+and\s+/).filter(Boolean).map(must).join('\n') }
+  else if (!/\b(?:data|table|points|curve|regression|model|fit|line|squares|polynomial|degree\s*\d|parabola|wave|sigmoid|gaussian)$/.test(t) && !n) return null
+  if (shape) { set.model = n === '1' ? 'line' : FIT[shape]; if (set.model === 'poly') set.degree = n ?? (shape === 'cubic' ? '3' : '2') }
+  return { set, say: `Fit ${shape ? `a ${shape} curve` : 'a curve'}`.replace('a line curve', 'a line').replace('a straight line curve', 'a straight line') + (n ? ` of degree ${n}` : '') + (way ? ` (${way === 'net' ? 'elastic net' : way === 'huber' || way === 'bisquare' ? 'robust' : way === 'across' ? 'errors in x too' : way})` : '') }
+}
 /** Requests about the data table and about tests. Null when the sentence is about something else. */
 export function statistics(s: string, columns: string[]): Intent | null {
   const low = s.toLowerCase(), clean = (t: string) => t.trim().replace(/^(?:the\s+|my\s+)+|\s+(?:column|data|values)$/gi, '').trim().toLowerCase(), col = (t: string) => columns.find(c => c.toLowerCase() === clean(t) || calcName(c)?.toLowerCase() === clean(t).replace(/\s+/g, '_'))
@@ -48,10 +67,13 @@ export function statistics(s: string, columns: string[]): Intent | null {
     const a = must(m[2]), b = must(m[3]), A = calcName(a), B = calcName(b)
     return A && B ? { op: 'evaluate', expr: `${m[1] === 'correlation' ? 'corr' : 'covariance'}(${A}, ${B})`, domain: 'statistics', say: `${m[1][0].toUpperCase()}${m[1].slice(1)} of ${a} and ${b}` } : go({ tab: 'tests', test: 'corr', a, b }, `Correlation of ${a} and ${b}`)
   }
+  if (/\b(?:degree|order)\b/.test(low)) { const curve = fitting(low, col, must); if (curve) return go(curve.set, curve.say) }
   if ((m = /^(?:(?:do|run|make|find|show|fit)\s+)?(?:an?\s+|the\s+)?(?:(linear|quadratic|cubic|polynomial|exponential|power|logarithmic|logistic|sine|sinusoidal|multiple)\s+)?(?:regression|line of best fit|best fit(?: line)?|trend\s?line|fit|scatter\s?plot|line|curve)\s+(?:(?:of|for|to|through)\s+)?(.+?)\s+(on|from|against|versus|vs\.?|by|using|and)\s+(.+)$/.exec(low)) && (col(m[2]) || m[4].split(/\s*,\s*|\s+and\s+/).some(col))) {
     const swap = m[3] === 'and', first = m[2], others = m[4].split(/\s*,\s*|\s+and\s+/).filter(Boolean), y = must(swap ? others[0] : first), xs = swap ? [must(first)] : others.map(must), shape = m[1]
     return go({ tab: 'fit', y, xs: xs.join('\n'), model: ({ exponential: 'exp', power: 'power', logarithmic: 'log', logistic: 'logistic', sine: 'sine', sinusoidal: 'sine', quadratic: 'poly', cubic: 'poly', polynomial: 'poly' } as Record<string, string>)[shape ?? ''] ?? 'line', degree: shape === 'cubic' ? '3' : '2' }, `Fit ${y} from ${xs.join(' and ')}`)
   }
+  const curve = fitting(low, col, must)
+  if (curve) return go(curve.set, curve.say)
   const named = low.replace(/^.*?\b(?:of|for|on|between|with|comparing|compare|are|is|do|does)\b/, '').split(/\s*,\s*|\s+(?:and|versus|vs\.?|with|the same as)\s+/).map(t => col(t.replace(/\s+(?:(?:against|equals?|equal to|is|being|with|at)\s.*|different|related|the same|equal)$/, ''))).filter((c): c is string => !!c), ab: Record<string, string> = { ...(named[0] && { a: named[0] }), ...(named[1] && { b: named[1] }), from: 'data' }
   const test = (id: string, say: string, more: Record<string, string> = {}) => go({ tab: 'tests', test: id, ...ab, ...more }, say)
   if (/\banova\b|\banalysis of variance\b/.test(low)) return test('anova', 'Analysis of variance', { groups: named.length > 1 ? named.join('\n') : '' })

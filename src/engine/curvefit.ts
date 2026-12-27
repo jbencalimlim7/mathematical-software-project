@@ -8,16 +8,18 @@ import { linear } from './numerical/types'
 const sum = (v: number[]) => v.reduce((a, b) => a + b, 0)
 /** The value of the curve at x, and its derivative by each parameter. */
 export type Curve = (x: number, p: number[]) => [number, number[]]
-export function improve(f: Curve, p: number[], x: number[], y: number[], seen?: (sse: number) => void, turns = 300): { p: number[]; sse: number } {
-  const cost = (q: number[]) => { let s = 0; for (let i = 0; i < x.length; i++) s += (y[i] - f(x[i], q)[0]) ** 2; return Number.isFinite(s) ? s : Infinity }, k = p.length
+export function improve(f: Curve, p: number[], x: number[], y: number[], seen?: (sse: number) => void, turns = 300, { u, box }: { /** Square roots of the weights. */ u?: number[]; /** The smallest and largest value of each parameter. */ box?: [number, number][] } = {}): { p: number[]; sse: number } {
+  const cost = (q: number[]) => { let s = 0; for (let i = 0; i < x.length; i++) s += ((u ? u[i] : 1) * (y[i] - f(x[i], q)[0])) ** 2; return Number.isFinite(s) ? s : Infinity }, k = p.length
   let sse = cost(p), damp = 1e-3
   seen?.(sse)
   for (let turn = 0; turn < turns; turn++) {
     const H = Array.from({ length: k }, () => Array<number>(k).fill(0)), g = Array<number>(k).fill(0)
-    x.forEach((t, i) => { const [v, d] = f(t, p); for (let a = 0; a < k; a++) { g[a] += d[a] * (y[i] - v); for (let b = 0; b < k; b++) H[a][b] += d[a] * d[b] } })
+    x.forEach((t, i) => { const [v, d] = f(t, p), m = u ? u[i] ** 2 : 1; for (let a = 0; a < k; a++) { g[a] += m * d[a] * (y[i] - v); for (let b = 0; b < k; b++) H[a][b] += m * d[a] * d[b] } })
+    // A parameter that pushes against its limit stays there during this step
+    box?.forEach(([lo, hi], a) => { if ((p[a] <= lo && g[a] <= 0) || (p[a] >= hi && g[a] >= 0)) { g[a] = 0; for (let b = 0; b < k; b++) H[a][b] = H[b][a] = +(a === b) } })
     let moved = false
     while (damp < 1e14) {
-      const s = linear(H.map((r, i) => r.map((v, j) => (i === j ? v * (1 + damp) + 1e-300 : v))), g), q = s && p.map((v, i) => v + s[i]), c = q ? cost(q) : Infinity
+      const s = linear(H.map((r, i) => r.map((v, j) => (i === j ? v * (1 + damp) + 1e-300 : v))), g), q = s && p.map((v, i) => (box ? Math.min(box[i][1], Math.max(box[i][0], v + s[i])) : v + s[i])), c = q ? cost(q) : Infinity
       if (q && c < sse) { const small = s!.every((v, i) => Math.abs(v) <= 1e-13 * (Math.abs(p[i]) + 1e-13)); p = q; sse = c; damp = Math.max(damp / 8, 1e-15); moved = !small; seen?.(sse); break }
       damp *= 6
     }
