@@ -7,6 +7,8 @@ import { classify, classify3 } from '../graph/model'
 import { analyzeCurve, analyzeSurface, type Curve3, integral2, type Surface3 } from '../graph/analysis3'
 import { sheetOf } from '../graph/space'
 import { sheet } from '../state/sheet'
+import { lineSet } from '../engine/numberline'
+import { runProgram } from '../engine/program'
 import { type CasQuery, solveCas } from '../engine/cas'
 
 /** Everything the interface can ask the engine to do. Each job is plain data in and plain data out. */
@@ -19,6 +21,8 @@ export type Job =
   | { t: 'table'; fns: string[]; variable: string; xs: string[]; scope: Scope }
   | { t: 'space'; src: string; scope: Scope; sliders: Record<string, number>; box: [number, number, number, number, number, number]; u: [number, number]; v: [number, number]; point: [number, number] | null; dir: [number, number] | null; at: number }
   | { t: 'cas'; q: CasQuery; scope: Scope }
+  | { t: 'program'; src: string; inputs: Record<string, string>; scope: Scope }
+  | { t: 'lines'; src: string[]; scope: Scope }
   | { t: 'sheet'; cells: Record<string, string>; scope: Scope }
 
 export type Space = { kind: 'surface'; r: Surface3 } | { kind: 'curve'; r: Curve3 } | { kind: 'sheet'; area: number | null } | { kind: 'other' }
@@ -48,6 +52,8 @@ export function work(j: Job): unknown {
     }))
     case 'space': return space(j)
     case 'cas': return solveCas(j.q, j.scope)
+    case 'program': return runProgram(j.src, j.inputs, j.scope)
+    case 'lines': return j.src.map(t => { try { return lineSet(t, j.scope) } catch (e) { if (e instanceof MathError) return { error: e.message }; throw e } })
     case 'sheet': return sheet(j.cells, j.scope)
   }
 }

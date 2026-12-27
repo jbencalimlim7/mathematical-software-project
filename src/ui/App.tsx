@@ -3,7 +3,7 @@ import { ask, copy, openSolver, runMatrixOp } from '../state/actions'
 import { cancelAll } from '../state/client'
 import { type Workspace, useStore } from '../state/store'
 import { DISTS } from '../engine/distributions'
-import { PAGES, SPACES, TESTS } from '../state/pages'
+import { BOXES, PAGES, SPACES, TESTS } from '../state/pages'
 import { SOLVERS } from '../state/cas'
 import { OPS } from '../engine/linalg/index'
 import { Icon, IconBtn, Seg } from './bits'
@@ -16,6 +16,9 @@ const Space = lazy(() => import('./Space').then(m => ({ default: m.Space })))
 const Stats = lazy(() => import('./Stats').then(m => ({ default: m.Stats })))
 const Home = lazy(() => import('./Home').then(m => ({ default: m.Home })))
 const Cas = lazy(() => import('./Cas').then(m => ({ default: m.Cas })))
+const Geometry = lazy(() => import('./Geometry').then(m => ({ default: m.Geometry })))
+const Programs = lazy(() => import('./Programs').then(m => ({ default: m.Programs })))
+const MathBox = lazy(() => import('./MathBox').then(m => ({ default: m.MathBox })))
 const Matrix = lazy(() => import('./Matrix').then(m => ({ default: m.Matrix })))
 
 const spaceOf = (id: Workspace) => SPACES.find(s => s.id === id)!
@@ -26,6 +29,9 @@ const EXAMPLES: Record<Workspace, string> = {
   graph: 'Ask in words: plot sin x from -pi to pi, area between x^2 and x + 2',
   graph3d: 'Ask in words: plot z = sin x cos y, draw the sphere x^2 + y^2 + z^2 = 9',
   stats: 'Ask in words: histogram of score, mean of hours, P(X < 70) if normal with mean 65 and sd 8',
+  geometry: 'Ask in words, or build a figure below with the tools or typed commands',
+  programs: 'Ask in words, or write a program below',
+  mathbox: 'Ask in words: roll 2 dice 100 times, flip a coin 50 times',
   matrix: 'Ask in words: determinant of A, solve A X = B, eigenvalues of A',
 }
 export function App() {
@@ -36,7 +42,7 @@ export function App() {
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement, typing = /^(INPUT|TEXTAREA|SELECT|MATH-FIELD)$/.test(t.tagName), mod = e.ctrlKey || e.metaKey, st = useStore.getState()
       if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); st.set({ palette: !st.palette }) }
-      else if (e.altKey && /^[0-6]$/.test(e.key)) { e.preventDefault(); st.set({ workspace: SPACES.find(s => s.key === +e.key)!.id }) }
+      else if (e.altKey && /^[0-9]$/.test(e.key)) { e.preventDefault(); st.set({ workspace: SPACES.find(s => s.key === +e.key)!.id }) }
       else if (!typing && mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) st.redo(); else st.undo() }
       else if (!typing && mod && e.key.toLowerCase() === 'y') { e.preventDefault(); st.redo() }
       else if (!typing && e.key === '/') { e.preventDefault(); document.getElementById('ask')?.focus() }
@@ -46,6 +52,7 @@ export function App() {
     addEventListener('keydown', key)
     return () => removeEventListener('keydown', key)
   }, [])
+  useEffect(() => { document.querySelector('.rail [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }) }, [s.workspace])
   useEffect(() => { if (!s.toast) return; const t = setTimeout(() => useStore.getState().set({ toast: null }), s.toast.bad ? 7000 : 2600); return () => clearTimeout(t) }, [s.toast])
   return (
     <div className="app">
@@ -67,7 +74,7 @@ export function App() {
         <IconBtn n="help" label="Guide: how to use the app (?)" onClick={() => s.set({ guide: spaceOf(s.workspace).guide })} />
         <button className="btn quiet" onClick={() => s.set({ palette: true })}><Icon n="search" size={16} /><span className="hide-s">Commands</span><kbd className="hide-s">Ctrl K</kbd></button>
       </header>
-      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : <Matrix />}</Suspense></main>
+      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : <Matrix />}</Suspense></main>
       {s.palette && <Palette />}
       {s.guide !== null && <Suspense><Guide /></Suspense>}
       <div role="status" aria-live="polite">{s.toast && <div key={s.toast.key} className={`toast${s.toast.bad ? ' bad' : ''}`}>{s.toast.text}</div>}</div>
@@ -113,6 +120,7 @@ function Palette() {
       { name: 'Dark theme', run: go({ theme: 'dark' }) }, { name: 'Light theme', run: go({ theme: 'light' }) },
       ...PAGES.map(p => ({ name: `Statistics: ${p.name}`, hint: p.hint, run: () => { S().fill({ tab: p.id }); S().set({ workspace: 'stats' }) } })), ...TESTS.map(t => ({ name: `Test: ${t.name}`, hint: t.q, run: () => { S().fill({ tab: 'tests', test: t.id }); S().set({ workspace: 'stats' }) } })),
       ...Object.values(DISTS).map(d => ({ name: `Distribution: ${d.name}`, hint: d.use, run: () => { S().fill({ tab: 'dist', dist: d.id }); S().set({ workspace: 'stats' }) } })),
+      ...BOXES.map(b => ({ name: `Math Box: ${b.name}`, hint: b.hint, run: () => { S().fill({ box: b.id }); S().set({ workspace: 'mathbox' }) } })),
       { name: 'Undo', key: 'Ctrl Z', run: () => S().undo() }, { name: 'Redo', key: 'Ctrl Y', run: () => S().redo() },
       { name: 'Copy last answer', run: () => copy(S().ans) }, { name: 'Clear history', run: () => { S().set({ history: [] }); S().say('History cleared') } },
       ...OPS.map(o => ({ name: `Matrix: ${o.label}`, hint: o.hint, run: () => { S().set({ workspace: 'matrix' }); if (o.needs !== 'Ak') void runMatrixOp(o.id) } })),

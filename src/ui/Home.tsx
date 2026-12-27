@@ -19,11 +19,14 @@ const ULTRACALC: [string, string][] = [
   ['Memory and history', 'Ans, M+, M−, your own variables and functions. Bring back any earlier line and change it.'],
   ['Your number format', 'Degrees, radians or gradians. Norm, Fix, Sci or Eng.'],
 ]
-const OTHERS: { id: Workspace; about: string; points: string[]; try: string }[] = [
+const OTHERS: { id: Workspace; about: string; points: string[]; try?: string }[] = [
   { id: 'graph', about: 'Curves and regions in the plane.', points: ['Functions, equations, inequalities, polar and parametric curves', 'Sliders, animation and tracing', 'Intercepts, extrema, asymptotes, tangents and areas', 'Export to PNG, SVG and PDF'], try: 'plot sin x and cos x from -pi to pi' },
   { id: 'graph3d', about: 'Surfaces and curves in space.', points: ['Cartesian, cylindrical, spherical and parametric surfaces', 'Tangent planes, gradients and critical points', 'Volume, surface area, arc length and curvature', 'Cut a surface and study the cut in 2D'], try: 'plot z = sin(x) cos(y)' },
   { id: 'matrix', about: 'A workbench for matrices and linear systems.', points: ['Exact, symbolic and complex entries, up to 50 × 50', 'Inverse, determinant, rank and eigenvalues', 'LU, QR, SVD, Cholesky, Jordan and other decompositions', 'Solve A X = B with every row operation shown'], try: 'eigenvalues of A' },
   { id: 'stats', about: 'Data, tests and probability.', points: ['Averages, spread, histograms and box plots', 'Regression with several inputs and residuals', 'Ten tests, each with an answer in plain words', 'Twelve distributions, counting and Bayes’ theorem'], try: 'histogram of score' },
+  { id: 'geometry', about: 'Figures that stay true while you move them.', points: ['Points, lines, circles, polygons and angles', 'Midpoints, perpendiculars, parallels, bisectors and tangents', 'Reflect, rotate, translate, enlarge, and draw a locus', 'Ready-made figures, from Pythagoras to an ellipse'] },
+  { id: 'programs', about: 'A small language for your own calculations.', points: ['Loops, conditions, lists and your own functions', 'Exact numbers, and every function of the calculator', 'Print results, draw points and send graphs to 2D Graph', 'Eight examples, such as Euclid and Newton’s method'] },
+  { id: 'mathbox', about: 'Experiments with chance, number lines and circles.', points: ['Roll dice and toss coins up to 100 000 times', 'Compare what happens with the exact chances', 'Show inequalities on a number line', 'Unit circle, half circle and clock'], try: 'roll 2 dice 500 times' },
 ]
 const LIVE = ['integral(x*e^x, x, 0, 1)', 'solve(x^2 = 5x - 6, x)', 'sqrt(8) + sqrt(18)', 'diff(x^2*sin(x), x)']
 const WORDS = ['what is 15% of 240', 'derivative of x^2 sin x', 'solve x + y = 3 and x - y = 1', 'area between x^2 and x + 2', 'convert 5 miles to km']
@@ -34,7 +37,7 @@ export function Home() {
   return <div className="home"><div className="home-in">
     <section className="hero" aria-labelledby="hero"><div className="stack">
       <h2 id="hero">One place for all your mathematics</h2>
-      <p>A scientific calculator, a computer algebra system, 2D and 3D graphs, a matrix workbench and statistics. Type mathematics as in a textbook, or ask in words.</p>
+      <p>A scientific calculator, a computer algebra system, 2D and 3D graphs, a matrix workbench, statistics, geometry and programs. Type mathematics as in a textbook, or ask in words.</p>
       <div className="row wrap"><Open id="calculator" main /><Open id="cas" /><button className="btn quiet" onClick={() => set({ guide: 'Start here' })}><Icon n="help" size={17} />Read the guide</button></div>
     </div><Live /></section>
 
@@ -53,7 +56,7 @@ export function Home() {
     <div className="others">{OTHERS.map(o => { const s = SPACES.find(x => x.id === o.id)!; return <section key={o.id} className="card feature" aria-label={s.title}>
       <header><Icon n={o.id} size={26} /><div className="grow"><h2>{s.title}</h2><p className="dim">{o.about}</p></div></header>
       <ul>{o.points.map(p => <li key={p}>{p}</li>)}</ul>
-      <div className="row wrap"><Open id={o.id} /><button className="btn quiet s" onClick={() => ask(o.try)}>Try: {o.try}</button></div>
+      <div className="row wrap"><Open id={o.id} />{o.try && <button className="btn quiet s" onClick={() => ask(o.try!)}>Try: {o.try}</button>}</div>
     </section> })}</div>
 
     <section className="together" aria-label="How the parts work together">

@@ -11,7 +11,7 @@ interface G { X: (v: number) => number; Y: (v: number) => number; ux: (p: number
 interface Tip { px: number; py?: number; lines: string[] }
 interface Props { title: string; x: [number, number]; y: [number, number]; xLabel?: string; yLabel?: string; height?: number; yTicks?: { v: number; t: string }[]; whole?: boolean; legend?: [string, string, ('line' | 'box' | 'dot')?][]; tip?: (g: G, px: number, py: number) => Tip | null; children: (g: G) => ReactNode }
 
-function Chart({ title, x, y, xLabel, yLabel, height = 250, yTicks, whole, legend, tip, children }: Props) {
+export function Chart({ title, x, y, xLabel, yLabel, height = 250, yTicks, whole, legend, tip, children }: Props) {
   const box = useRef<HTMLDivElement>(null), svg = useRef<SVGSVGElement>(null), [w, setW] = useState(0), [at, setAt] = useState<[number, number] | null>(null)
   useEffect(() => { const o = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width))); o.observe(box.current!); return () => o.disconnect() }, [])
   const st = Math.max(step(y[0], y[1], Math.max(2, Math.round(height / 55))), whole ? 1 : 0), ticks = yTicks ?? Array.from({ length: Math.max(0, Math.floor(y[1] / st + 1e-9) - Math.ceil(y[0] / st - 1e-9) + 1) }, (_, i) => { const v = (Math.ceil(y[0] / st - 1e-9) + i) * st; return { v, t: fmt(Math.abs(v) < st * 1e-6 ? 0 : v) } })
@@ -38,7 +38,7 @@ function Chart({ title, x, y, xLabel, yLabel, height = 250, yTicks, whole, legen
   </figure>
 }
 /** Saves the chart as it looks now. Colour names become real colours, because the file has no style sheet. */
-function savePicture(svg: SVGSVGElement, title: string) {
+export function savePicture(svg: SVGSVGElement, title: string) {
   const css = getComputedStyle(document.documentElement), v = (n: string) => css.getPropertyValue(n).trim(), w = svg.clientWidth, h = svg.clientHeight, esc = title.replace(/[&<>]/g, '')
   const body = svg.outerHTML.replace(/^<svg[^>]*>/, `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h + 30}" viewBox="0 -30 ${w} ${h + 30}"><style>text{font:12.5px sans-serif;fill:${v('--text2')}}</style><rect y="-30" width="${w}" height="${h + 30}" fill="${v('--surface')}"/><text x="12" y="-10" style="font-weight:600;fill:${v('--text')}">${esc}</text>`).replace(/var\((--[\w-]+)\)/g, (_, n) => v(n)).replace(/color-mix\([^)]*\)/g, v('--c1'))
   const img = new Image(), url = URL.createObjectURL(new Blob([body], { type: 'image/svg+xml' }))

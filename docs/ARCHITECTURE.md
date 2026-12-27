@@ -66,6 +66,12 @@ The fields of the Statistics pages live in the store as one record of text (`for
 
 [engine/cas.ts](../src/engine/cas.ts) takes a `CasQuery` (a solver and its fields) and returns the answer, the working and a check. It uses the same solve, factor and calculus code as the calculator, so the two cannot disagree. [state/cas.ts](../src/state/cas.ts) lists the solvers with their fields and examples, and `casOf` maps a request such as `solve(x^2 = 4, x)` to a solver. To add a solver, add it to both files; the page, the command list and the tests read the list.
 
+## Geometry, programs and the Math Box
+
+- [geometry.ts](../src/engine/geometry.ts): a figure is a list of objects, and each one names the earlier objects that it is built from. `shapes()` works all of them out in one pass, so moving a point is only a change to its coordinates. `Builder` adds objects, for the tools and for typed lines alike; the ready-made figures are typed lines.
+- [program.ts](../src/engine/program.ts): reads a program into steps, then runs them in the worker with a time limit. Expressions use the calculator's parser and `simplify`. Rationals and decimals take a short cut that skips the engine, which makes loops fast.
+- [chance.ts](../src/engine/chance.ts) and [numberline.ts](../src/engine/numberline.ts): random tries with an optional seed, exact counts of the equally likely results, and solutions as pieces of a line.
+
 ## Addresses and windows
 
 [state/route.ts](../src/state/route.ts) keeps the workspace in the address (`#cas`, `#graph`), so Back works and any workspace can have its own window. The workspace is not saved in the session. When one window saves, the others load the shared data through the browser's `storage` event.

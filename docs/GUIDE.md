@@ -13,6 +13,9 @@ What do you want to do? Select a line to jump to the steps.
 - [Fit a line or curve through my data](#fit-a-line-or-curve)
 - [Check if a difference is real](#choose-a-test)
 - [Find a probability](#probability)
+- [Draw a triangle, a circle or another figure](#geometry)
+- [Write a program](#programs)
+- [Roll dice, toss coins, use a number line or the unit circle](#math-box)
 - [Just ask in words](#ask-in-words)
 - [Fix something that looks wrong](#if-something-looks-wrong)
 
@@ -29,6 +32,9 @@ UltraMath opens on **Home**, which shows every feature. Select one to open it. T
 | Matrix | Matrices and systems of equations | Alt+4 |
 | Statistics | Data, charts, tests and probability | Alt+5 |
 | CAS (Computer Algebra System) | Solvers for equations, algebra and calculus, with the working | Alt+6 |
+| Geometry | Figures with points that you can move | Alt+7 |
+| Programs | Your own programs, with loops and functions | Alt+8 |
+| Math Box | Dice, coins, number line, unit circle and clock | Alt+9 |
 
 All of them share the same memory. A number, a function, a matrix or a column of data that you store in one works in the others.
 
@@ -37,7 +43,7 @@ All of them share the same memory. A number, a function, a matrix or a column of
 - **Settings**, beside it: decimal places, number of digits and the form of complex numbers.
 - **Question mark**: opens this guide at the part for the screen that you are on.
 - **Commands**, or Ctrl+K: search every tool and operation by name.
-- **Undo and redo** cover variables, graphs, matrices and data.
+- **Undo and redo** cover variables, graphs, matrices, data, figures and programs.
 - **Light / Dark** changes the theme. On a phone it is in Settings.
 
 Your work is saved in this browser, so it is still there next time.
@@ -427,12 +433,147 @@ The **Probability** page has four parts. Fractions, decimals and percentages all
 - Try: `ways to choose 3 from 10`
 - Try: `bayes' theorem`
 
+## Geometry
+
+A figure here is built from points. Move a point, and everything that depends on it moves too. That shows which facts are always true. Open it with **Geometry** in the menu or Alt+7.
+
+### Draw your first figure
+
+1. Select the tool **Polygon**.
+2. Click three places in the plane, then click the first point again. You have a triangle.
+3. Select **Circle by 3 points** and click the three corners.
+4. Select **Move** and drag a corner. The circle still goes through all three.
+
+The line at the bottom of the plane says what to click next. **Esc** puts the tool away. Points snap to the grid when they are close to it. The grid button turns that off.
+
+A new point close to a line or circle stays on that line or circle. A new point close to a crossing stays at the crossing.
+
+### Geometry tools
+
+| Group | Tools | What to click |
+|---|---|---|
+| Points | Point, Midpoint, Intersection | A place, two points, or two lines or circles |
+| Lines | Segment, Line, Ray, Vector | Two points |
+| Lines | Perpendicular, Parallel | A point, then a line or a side of a polygon |
+| Lines | Perpendicular bisector, Angle bisector | Two points, or three points with the corner second |
+| Lines | Tangents | A point, then a circle |
+| Circles and polygons | Circle by point, Circle by radius, Circle by 3 points | The centre first, or three points on the circle |
+| Circles and polygons | Polygon, Regular polygon | The corners in order, or both ends of one side |
+| Measure | Distance, Angle | A point and an object, or three points with the corner second |
+| Measure | Locus | The point that draws, then the point that travels on a line or circle |
+| Move and copy | Reflect, Rotate, Translate, Enlarge | An object, then the mirror, the centre or the vector |
+
+Select an object to see its length, area, angle or equation, and to change its name, label and colour. Angles are always in degrees here. **Show in 2D Graph** sends the equation of a line or circle to the graph.
+
+### Type a figure
+
+The box **Type an object** builds the same things without the mouse. The names are the ones in the list of objects.
+
+| Type this | To get |
+|---|---|
+| `A = (1, 2)` | A point called A |
+| `B = (5, 2)` | A point called B |
+| `C = (2, 5)` | A point called C |
+| `s = segment(A, B)` | The segment from A to B |
+| `c = circle(A, 3)` | A circle around A with radius 3 |
+| `circle(A, B, C)` | The circle through three points |
+| `M = midpoint(A, B)` | The middle of A and B |
+| `h = perpendicular(C, s)` | The line through C at a right angle to s |
+| `D = meet(h, s)` | Where h and s cross |
+| `P = on(c, 1)` | A point that stays on c |
+| `tangent(B, c)` | Both tangents from B to the circle |
+| `p = polygon(A, B, C)` | A triangle |
+| `regular(A, B, 6)` | A regular hexagon on the side AB |
+| `angle(B, A, C)` | The angle at A |
+| `rotate(p, A, 90)` | p, turned to the left by 90° around A |
+| `reflect(p, s)` | The mirror image of p in s |
+
+### Ready-made figures
+
+Open **Ready-made figures** below the list for well-known figures, such as the circle around a triangle, the theorem of Pythagoras, or a parabola drawn as a locus. Drag the points and watch what stays the same.
+
+A point on a line or circle can travel by itself: select it, then select the play button beside its name.
+
+## Programs
+
+Write the steps of a calculation once and run them as often as you like. Numbers stay exact, and every function of the calculator works. Open it with **Programs** in the menu or Alt+8.
+
+### Write your first program
+
+1. Select **+** for a new program.
+2. Type `for k from 1 to 5` and press Enter. The next line moves in by itself.
+3. Type `print k, k^2` and press Enter.
+4. Type `end`.
+5. Select **Run**, or press Ctrl+Enter. The numbers and their squares appear beside the program.
+
+The buttons above the editor insert each kind of block. **Examples** holds programs to run and change. They are saved as copies, so you cannot break them.
+
+### The language
+
+| Write | Meaning |
+|---|---|
+| `x = 5` | Store a value. Also `x += 1`, and `a, b = b, a` to swap. |
+| `print "x is", x` | Show text and values on one line |
+| `input n = 10 "How many?"` | Ask for a value before the program starts. The box shows 10 at first. |
+| `if x > 3 then print "big" else print "small"` | A choice on one line |
+| `if`, `else if`, `else`, `end` | A choice on several lines |
+| `for k from 1 to 10 step 2` … `end` | Count. Without step it counts by 1. |
+| `for x in L` … `end` | Take each item of a list |
+| `while x < 100` … `end` | Repeat as long as this is true |
+| `repeat 10 times` … `end` | Repeat a fixed number of times |
+| `break`, `continue`, `stop` | Leave the loop, go to its next round, or end the program |
+| `function f(a, b)` … `return a + b` … `end` | Your own function. It can call itself. |
+| `L = {3, 1, 2}`, `L[1]`, `L[1] = 5` | A list, its first item, and a change to that item |
+| `len(L)`, `append(L, 4)`, `sort(L)` | The number of items, a longer list, and a sorted list |
+| `point x, y` | Draw a point in the output |
+| `plot x^2` | Make a graph that you can open in 2D Graph |
+| `save x` | Keep the value in the calculator's memory. Also `save x as T`. |
+| `decimals` | Calculate with decimals from the start. Faster for long loops. |
+| `# text` | A note. The program skips it. |
+
+Join conditions with `and`, `or` and `not`. Test with `=`, `!=`, `<`, `<=`, `>` and `>=`.
+
+### When a program stops
+
+- **A red line number** marks the line with the problem, and the output says what is wrong.
+- **"The program was stopped after 10 seconds":** a loop probably never ends. What was printed before stays visible.
+- **"These fractions have become too long":** write `decimals` on the first line.
+
+## Math Box
+
+Four small experiments for class or for curiosity. Open it with **Math Box** in the menu or Alt+9.
+
+### Roll dice and toss coins
+
+1. Choose the number of dice or coins and the number of tries, up to 100 000.
+2. Select **Roll** or **Toss**.
+3. Compare the bars, which show what happened, with the pink lines, which show the exact chance. With more tries they come closer.
+
+You can also type `roll 2 dice 500 times` or `flip a coin 50 times` in the words bar.
+
+- **Look at the:** sum, difference, highest or lowest number of the dice.
+- **Class code:** everyone who types the same code, with the same settings, gets the same results. Leave it empty for random ones.
+- **Study these tries in Statistics:** adds the results to the data table as a new column.
+
+### Number line
+
+Type up to three equations or inequalities, such as `-2 <= x < 5` or `x^2 > 1`. Each one gets its own line. The page also shows which numbers make all of them true, and which make at least one true.
+
+### Unit circle, half circle and clock
+
+- **Unit circle:** drag the point, or type an angle. The blue line is cos and the pink line is sin, with exact values.
+- **Half circle:** an angle and the angle that completes it to a straight line. Their sines are equal.
+- **Clock:** the angle between the hands at any time.
+
 ## Keyboard shortcuts
 
 | Keys | Action |
 |---|---|
 | Alt+0 | Home |
 | Alt+1 to Alt+6 | UltraCalc, Graph, 3D Graph, Matrix, Statistics, CAS |
+| Alt+7 to Alt+9 | Geometry, Programs, Math Box |
+| Arrow keys, Delete, Esc | Move or delete the selected point, or put the tool away, when the geometry plane is selected |
+| Ctrl+Enter | Run the program, in the editor |
 | Ctrl+K | Search all commands |
 | / | Go to the words bar, when you are not typing |
 | ? | Open this guide, when you are not typing |

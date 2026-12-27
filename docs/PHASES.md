@@ -8,7 +8,7 @@ The long-term goal is one mathematical environment in which every tool shares th
 | --- | --- | --- |
 | **1. Base** | Shared engine, scientific calculator, 2D graphs, matrix workbench, questions in words | Done |
 | **2. 3D graphing, statistics and probability** | A 3D Graph section and a Statistics section | Done |
-| **3. Algebra and calculus workbenches** | A Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, differential equations | In progress |
+| **3. Algebra, calculus, geometry and programs** | Interactive geometry, programs and a Math Box, and a Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, differential equations | In progress |
 | **4. Numerical methods** | Root finders, interpolation, quadrature, ODE and PDE solvers, optimisation | Planned |
 | **5. Engineering, transforms and specialised mathematics** | Units in the engine, transforms, control, number theory, graph theory | Planned |
 | **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
@@ -26,9 +26,12 @@ Shared expression engine, scientific calculator, graphing calculator, matrix wor
 - **Statistics** is a section with one data table. It covers descriptive statistics, regression with several inputs, residuals, ten tests with confidence intervals, twelve distributions, counting, events, Bayes' theorem and expected value.
 - Data columns are lists in the calculator, and the words bar understands requests about both sections.
 
-### Phase 3: Algebra and calculus workbenches (in progress)
+### Phase 3: Algebra, calculus, geometry and programs (in progress)
 Done:
 - **Computer Algebra System**, a page of its own that can open in its own window. It holds thirteen solvers: equations, systems, inequalities, numerical solving, simplify, expand, factor, substitute, polynomial division, derivative, integral, sum and product. They show working and check the answer where they can.
+- **Geometry**: figures from points, lines, circles and polygons that keep their properties while points move, with measurements, transformations and loci.
+- **Programs**: a small language with loops, conditions, lists and functions on the exact engine.
+- **Math Box**: dice and coin experiments, number line, unit circle, half circle and clock, as on the Casio fx-991CW.
 - **Home**, a page that presents every feature. The base calculator is now called **UltraCalc**.
 
 Still to come: limits, continuity, partial fractions, multivariate polynomial GCD, substitution and integration by parts with steps, multiple integrals over regions, vector calculus (divergence, curl, line and surface integrals), series, differential equations, slope fields and phase portraits. The 3D section already draws what multiple integrals and vector calculus need.
@@ -62,6 +65,7 @@ Several sessions and tabs, split and floating panels, notebooks, LaTeX and PDF r
 | --- | --- |
 | The first phases were built together as **the base**. | They share one engine. Building them together tests that the engine really is shared. |
 | 3D graphing, statistics and probability came forward to phase 2. | Requested by the project owner. They need only the base, so nothing had to be built twice. |
+| Interactive geometry, programs and the Math Box joined phase 3. | Requested by the project owner, to match the leading graphing calculators. They need only the base. |
 | Numerical methods were split from statistics. | Statistics needed only a few numerical routines. Solvers and convergence charts are a subject of their own, and differential equations (phase 3) come first. |
 | Natural language is a **deterministic grammar** first. A language model comes later and is optional. | It works offline and is testable, and it cannot invent a number. |
 | Algebra and calculus come before the tutor. | A tutor can only explain steps that an engine can produce. |

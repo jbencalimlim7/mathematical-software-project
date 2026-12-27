@@ -2,6 +2,8 @@ import type { Job, Space } from '../workers/engine'
 import type { CasAnswer } from '../engine/cas'
 import type { Result } from '../engine/evaluate'
 import type { Answer } from '../nl/run'
+import type { LineSet } from '../engine/numberline'
+import type { Run } from '../engine/program'
 import type { Analysis, Pt } from '../graph/analysis'
 import type { CellValue } from './sheet'
 import type { Shown } from '../engine/evaluate'
@@ -10,7 +12,7 @@ export class ComputeError extends Error { constructor(message: string, readonly 
 export class Cancelled extends Error {}
 interface Out {
   ask: Answer; eval: Result; intent: Answer; analyze: Analysis; cross: { points: Pt[]; area: { value: number; a: number; b: number } | null }
-  table: ({ main: Shown; approx: Shown; error?: undefined } | { error: string })[][]; sheet: Record<string, CellValue>; space: Space; cas: CasAnswer
+  table: ({ main: Shown; approx: Shown; error?: undefined } | { error: string })[][]; sheet: Record<string, CellValue>; space: Space; cas: CasAnswer; program: Run; lines: (LineSet | { error: string })[]
 }
 interface Task { id: number; job: Job; limit: number; done: (v: unknown) => void; fail: (e: Error) => void }
 

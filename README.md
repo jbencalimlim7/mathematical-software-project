@@ -2,7 +2,7 @@
 
 by JB Calimlim
 
-A mathematical software package: a scientific calculator (UltraCalc), a computer algebra system, 2D and 3D graphs, a matrix workbench, and statistics and probability on one exact engine. Type mathematics in textbook notation, or ask in words.
+A mathematical software package: a scientific calculator (UltraCalc), a computer algebra system, 2D and 3D graphs, a matrix workbench, statistics and probability, interactive geometry, programs, and a Math Box for experiments with chance, all on one engine. Type mathematics in textbook notation, or ask in words.
 
 ## Run it
 
@@ -26,7 +26,8 @@ Then open http://localhost:5178. It starts on the home page. Each workspace has 
 - In the words bar: `derivative of x^2 sin x`, `plot x^3 - 3x from -4 to 4`, `eigenvalues of A`, `plot z = sin(x) cos(y)`, `histogram of score`
 - In UltraCalc: `f(x) := x^2 - 1`, then `f(1/2)`
 - In the CAS: choose a solver and select one of its examples
-- Ctrl+K opens all commands. Alt+0 to Alt+6 switch workspaces. `/` jumps to the words bar.
+- In Geometry: open a ready-made figure and drag its points. In Programs: run an example and change it. In the words bar: `roll 2 dice 500 times`
+- Ctrl+K opens all commands. Alt+0 to Alt+9 switch workspaces. `/` jumps to the words bar.
 
 ## Documents
 

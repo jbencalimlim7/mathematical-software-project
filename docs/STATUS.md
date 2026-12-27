@@ -20,6 +20,12 @@ What exists after phase 1 (the base), phase 2 (3D graphing, statistics and proba
 
 **Probability.** Normal, t, chi-square, F, exponential, uniform, gamma, beta, binomial, Poisson, geometric and hypergeometric distributions, with density, cumulative values, inverse and a shaded picture. Counting, two events, Bayes' theorem and expected value with exact answers.
 
+**Geometry.** Points, lines, rays, segments, vectors, circles, polygons and regular polygons; midpoints, crossings, perpendiculars, parallels, bisectors and tangents; distances and angles; reflection, rotation, translation, enlargement; loci. Objects follow when a point moves, by mouse, touch or arrow keys, and undo takes a whole movement back. Every object can also be typed. Nine ready-made figures. Export to PNG, and equations go to the 2D graph.
+
+**Programs.** An editor with colours, line numbers and automatic indents, and a language with input, conditions, four kinds of loops, functions with recursion, lists and matrices. Values are exact unless the program asks for decimals. Programs print, draw points, make graphs and store results in the calculator. Errors name the line. Eight examples.
+
+**Math Box.** Up to ten dice or coins and 100 000 tries, compared with exact chances, repeatable with a class code. Number line for up to three conditions with their overlap and union. Unit circle and half circle with exact values, and a clock.
+
 **Matrix workbench.** Editor with exact, symbolic and complex entries, paste from a spreadsheet, CSV import and export, generators. Arithmetic, properties, eigenvalues, decompositions, matrix functions, direct and iterative solvers, vector spaces. Row-operation player, heat map, transformation, projection and basis pictures. Most operations check their own result, for example A·A⁻¹ = I, and show the check.
 
 **Words.** Phrases such as "derivative of x^2 sin x", "eigenvalues of A", "histogram of score" or "P(X < 70) if normal with mean 65 and sd 8" are read by fixed rules. No AI service is used, and nothing you type leaves the computer. Only currency conversion uses the network: it loads a table of exchange rates from [Frankfurter](https://frankfurter.dev) and sends no amount and no currency. A phrase that is not understood is reported, not guessed.
@@ -32,6 +38,7 @@ What exists after phase 1 (the base), phase 2 (3D graphing, statistics and proba
 - By hand, in one Chromium-based browser: every tool, every matrix operation on a 3 × 3 example, the graph types, all exports, undo, stop, both themes, and widths of 375, 390 and 1440 pixels without sideways scrolling.
 - For phase 2, in the production build: both new sections in both themes, and all five workspaces at 375 pixels without sideways scrolling.
 - For phase 3 so far, in the development build: every example of every solver, the words bar, the Back button, two windows side by side, and all seven pages at 375 pixels without sideways scrolling.
+- For Geometry, Programs and the Math Box, in the development build: drawing and moving a figure with the mouse, a ready-made locus, programs that work and that fail, dice, number line, circle and clock, and all three pages at 375 pixels. Touch gestures with two fingers were not tried on a real device.
 
 Not checked: Firefox, Safari, a real phone, a screen reader, and the exported PDF in a range of viewers.
 
@@ -45,9 +52,11 @@ Not checked: Firefox, Safari, a real phone, a screen reader, and the exported PD
 | Speed | 2D sampling and 3D meshing run on the main thread, with a coarser mesh during movement. Many implicit surfaces at once can feel slow. |
 | Matrices | Up to 50 × 50. Large exact or symbolic problems can reach the time limit and are then stopped. |
 | Some decompositions | QR solving, SVD, Schur, Hessenberg, polar, exponential and logarithm use double precision and are marked numerical. |
+| Geometry | Double precision, so measurements are decimals. Up to 300 objects. A locus has 360 steps, and a point cannot be placed on where a locus crosses another curve. |
+| Programs | A run ends after 10 seconds, 2000 printed lines, 5000 points or 30 graphs. Input is asked before the start, not during the run. Functions can call themselves 400 levels deep. |
 | Statistics | Double precision. Up to 5000 rows and 30 columns of numbers; there are no text columns, so groups go in separate columns. No multiple comparisons after ANOVA and no tests based on ranks. |
 | Spreadsheet | Columns A to H, 20 rows. |
 | Two windows | The last change wins when both windows change the same thing. A change in one window clears undo in the other. |
-| Undo | Covers variables, graphs, matrices and data, not the calculation history. |
+| Undo | Covers variables, graphs, matrices, data, figures and programs, not the calculation history. |
 | Storage | The session is saved in this browser only. |
 | Words | English, and the phrases the rules know. |
