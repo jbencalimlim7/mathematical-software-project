@@ -86,6 +86,13 @@ The fields of the Statistics pages live in the store as one record of text (`for
 - The "true" value comes from the exact engine or from a sharper method where one exists. Otherwise the error is marked as estimated.
 - [nlfit.ts](../src/engine/nlfit.ts) fits a formula with letters. Slopes come from the symbolic derivative. Letters that only multiply something are solved for directly, and the rest are searched from many starting points with the Levenberg-Marquardt code of curvefit.ts. It runs in the worker.
 
+## Curve fitting and optimization
+
+- [fitmore.ts](../src/engine/fitmore.ts) holds the list of shapes with their formulas and starting points, the tests of the residuals, shrinkage by coordinate descent, and the comparison. Shapes are fitted by `fitOwn` of nlfit.ts, so weights, robust fits, errors in x and limits on letters are written once. `solve` in fit.ts does the same for lines and polynomials.
+- [engine/optimize/](../src/engine/optimize) follows the pattern of the numerical methods. `lp.ts` (exact simplex and interior point) and `nlp.ts` (nonlinear methods, optimality conditions, convexity) are methods on plain numbers. `limits.ts` reads goals and limits through the shared parser. `linear.ts`, `curved.ts` and `network.ts` answer the questions, and `topics.ts` lists them.
+- Answers are the same `NumAnswer` as on the Numerical page, with a `proof`, a `region` and `steps`. [Numerical.tsx](../src/ui/Numerical.tsx) draws both pages, and `homeOf` in [state/numerical.ts](../src/state/numerical.ts) says which page a topic belongs to.
+- [nl/optimize.ts](../src/nl/optimize.ts) turns sentences into questions, and picks linear, whole-number or nonlinear programming from the formulas.
+
 ## Geometry, programs and the Math Box
 
 - [geometry.ts](../src/engine/geometry.ts): a figure is a list of objects, and each one names the earlier objects that it is built from. `shapes()` works all of them out in one pass, so moving a point is only a change to its coordinates. `Builder` adds objects, for the tools and for typed lines alike; the ready-made figures are typed lines.

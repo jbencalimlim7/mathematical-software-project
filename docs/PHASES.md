@@ -10,7 +10,7 @@ The long-term goal is one mathematical environment in which every tool shares th
 | **2. 3D graphing, statistics and probability** | A 3D Graph section and a Statistics section | Done |
 | **3. Algebra, calculus, geometry and programs** | Interactive geometry, programs and a Math Box, and a Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, vector calculus, differential equations | Done |
 | **4. Numerical methods** | Root finders, interpolation, differentiation, quadrature, optimisation, ODE and PDE solvers, nonlinear least squares | Done |
-| **5. Engineering, transforms and specialised mathematics** | Automata (done), units in the engine, transforms, control, number theory, graph theory | Started |
+| **5. Engineering, transforms and specialised mathematics** | Subphases 5.1 to 5.21. Done: curve fitting, linear and nonlinear programming, the first part of advanced optimization, automata | Started |
 | **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
 | **7. Workspace, export and public launch** | Sessions, panels, notebooks, reports, desktop packaging, search engine optimisation (SEO) | Planned |
 
@@ -43,9 +43,38 @@ Shared expression engine, scientific calculator, graphing calculator, matrix wor
 - The page opens from the Features menu. It is not in the side bar at first, so that the side bar stays short.
 
 ### Phase 5: Engineering, transforms and specialised mathematics (started)
-**Automata (done)**, a page that works like JFLAP: draw finite automata, pushdown automata and Turing machines, and run words step by step with all branches. Deterministic and minimized automata, complement, reversal, union, intersection, difference and comparison. Regular expressions, context-free grammars with parse trees and Chomsky normal form, and JFLAP files. Requested by the project owner, and built first in this phase because it needs nothing from the rest.
+The project owner set out this phase as subphases 5.1 to 5.21. They are workbenches on the existing engine, not separate calculators: each one uses the shared expressions, variables, data table, graphs and words bar. The simpler ones come first, and what already exists is not built again. **The others start when the project owner asks for them.**
 
-Still to come: quantities with units as engine values, so that dimension checks happen inside the engine. Circuits, beams, stoichiometry, control systems, Fourier, Laplace and Z transforms, number theory, graph theory.
+| Subphase | State | What exists | What is left |
+| --- | --- | --- | --- |
+| **5.1** Engineering units and dimensional analysis | Partly there | Unit conversion with SI and other units, temperature, currency, CODATA constants | Units as values in the engine, so that dimensions are checked in algebra and calculus; all prefixes; units of your own; tables |
+| **5.2** Curve fitting and regression | **Done** | See below | Fits with several inputs and a formula of your own, Bayesian regression |
+| **5.3** Interpolation and approximation | Partly there | Lagrange and Newton polynomials, linear, natural, not-a-knot and shape-preserving splines on the Numerical page | Clamped splines, Hermite, rational, trigonometric and scattered data; Chebyshev, Legendre, Fourier and minimax approximation |
+| **5.4** Linear programming | **Done** | See below | Revised simplex, presolve and scaling for large problems, cutting planes |
+| **5.5** Nonlinear programming | **Done** | See below | Whole numbers in nonlinear problems, trust regions |
+| **5.6** Advanced optimization and operations research | Started | Global search, two goals, transport, assignment | Goal programming, stochastic, robust and Bayesian optimization, certified global search, network flow, scheduling, routing, inventory, facility location, portfolios |
+| **5.7** Fourier and signal transforms | Planned | | DFT, FFT, STFT, Fourier series, convolution, filters, spectra |
+| **5.8** Laplace and Z-transforms | Planned | | Transforms and inverses with working, regions of convergence, differential and difference equations |
+| **5.9** Wavelet and advanced transforms | Planned | | Wavelets, Hilbert, Hankel, Mellin, Radon |
+| **5.10** Control systems | Planned | | Transfer functions, state space, Bode, Nyquist, root locus, PID |
+| **5.11** Electrical engineering | Planned | | Circuits, phasors, power, transients |
+| **5.12** Mechanical and civil engineering | Planned | | Beams, trusses, stress, vibration, fluids, heat |
+| **5.13** Chemical engineering | Planned | | Balances, stoichiometry, kinetics, equilibrium |
+| **5.14** Number theory | Partly there | gcd, lcm, prime factors, Base-N | Modular arithmetic, Diophantine equations, continued fractions, primality, cryptography |
+| **5.15** Graph theory | Planned | | Drawing, paths, trees, flows, colouring, matching |
+| **5.16** Discrete mathematics and combinatorics | Partly there | Automata, counting, sequences and recursion | Logic and truth tables, sets, relations, generating functions, solving recurrences |
+| **5.17** Geometry and computational geometry | Partly there | Interactive geometry | Convex hull, Voronoi, triangulation, solid geometry |
+| **5.18** Complex analysis | Partly there | Complex arithmetic | Residues, contour integrals, conformal maps, domain colouring |
+| **5.19** Tensors and multivariable systems | Partly there | Gradient, divergence, curl, multiple integrals, systems of differential equations | Tensors, index notation, curvilinear coordinates |
+| **5.20** Advanced and specialised solvers | Partly there | Partial differential equations on a grid, loans and savings | Abstract algebra, topology, differential geometry, optimal control, information theory, financial mathematics |
+| **5.21** Integration, verification and final audit | Last | A gate after every phase | Workflows across all modules, export of every result, performance, audit report |
+
+**What was built first** (5.2, 5.4, 5.5 and part of 5.6):
+- **Curve fitting**, on the Fit page of Statistics: eleven curves beside the line and the polynomial, among them Gaussian, rational and two lines that meet; weights, two robust methods, errors in x, limits on letters; ridge, lasso and elastic net with cross-validation; confidence and prediction bands; four tests of the residuals; sliders for the letters; and a comparison of all shapes that never rests on R² alone.
+- **Optimization**, a page with seven topics. Linear programming with two-phase and dual simplex in exact fractions and an interior point method, with every tableau, the dual problem, shadow prices and ranges, and the limits that contradict each other. Whole-number and yes-or-no programming by branch and bound. Nonlinear programming with four methods and a check of the optimality conditions. Global search with four methods, trade-offs between two goals, transport and assignment.
+- Every answer says whether it is **proved**, the **best nearby** or the **best found**.
+- **Advanced**, a menu of its own, and feature cards on Home.
+- **Automata**, a page that works like JFLAP: finite automata, pushdown automata and Turing machines, regular expressions, context-free grammars, and JFLAP files. It belongs to 5.16.
 
 ### Phase 6: Tutor and richer input
 An optional language model that emits `Intent` objects, hints, practice problems, answer checking, handwriting, image and voice input.
@@ -80,6 +109,7 @@ Several sessions and tabs, split and floating panels, notebooks, LaTeX and PDF r
 | Numerical methods were split from statistics. | Statistics needed only a few numerical routines. Solvers and convergence charts are a subject of their own, and differential equations (phase 3) come first. |
 | Natural language is a **deterministic grammar** first. A language model comes later and is optional. | It works offline and is testable, and it cannot invent a number. |
 | Automata came first in phase 5. | Requested by the project owner. They are part of discrete mathematics and need no other part of that phase. |
+| Curve fitting and optimization came next, before units and transforms. | Requested by the project owner, to begin with the simpler subphases. |
 | SEO waits for the end of phase 7. | Requested by the project owner. The site is online, but should not appear in searches while features are still being added. |
 | Algebra and calculus come before the tutor. | A tutor can only explain steps that an engine can produce. |
 | The final audit is a gate at the end of **every** phase. | Errors in a shared engine spread to everything above it. |

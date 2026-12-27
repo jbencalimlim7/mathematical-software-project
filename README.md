@@ -2,7 +2,7 @@
 
 by JB Calimlim
 
-A mathematical software package: a scientific calculator (UltraCalc), a computer algebra system, numerical methods, 2D and 3D graphs, a matrix workbench, statistics and probability, interactive geometry, programs, automata, and a Math Box for experiments with chance, all on one engine. Type mathematics in textbook notation, or ask in words.
+A mathematical software package: a scientific calculator (UltraCalc), a computer algebra system, numerical methods, 2D and 3D graphs, a matrix workbench, statistics, probability and curve fitting, optimization, interactive geometry, programs, automata, and a Math Box for experiments with chance, all on one engine. Type mathematics in textbook notation, or ask in words.
 
 ## Run it
 
@@ -27,6 +27,8 @@ Then open http://localhost:5178. It starts on the home page. Each workspace has 
 - In UltraCalc: `f(x) := x^2 - 1`, then `f(1/2)`
 - In the CAS: choose a solver and select one of its examples
 - In Numerical Methods, from the Features menu: run an example, then change the method. In the words bar: `newton's method for x^3 - 2x - 5 starting at 2`
+- In Optimization, from the Advanced menu: run an example and look at the region. In the words bar: `maximize 3x + 5y subject to x <= 4, 2y <= 12, 3x + 2y <= 18`
+- On the Fit page of Statistics: select **Compare all shapes**
 - In Geometry: open a ready-made figure and drag its points. In Programs: run an example and change it. In the words bar: `roll 2 dice 500 times`
 - In Automata, from the Features menu: play an example, then draw your own. In the words bar: `dfa for (a|b)*abb`
 - Ctrl+K opens all commands. Alt+0 to Alt+9 switch workspaces. `/` jumps to the words bar.

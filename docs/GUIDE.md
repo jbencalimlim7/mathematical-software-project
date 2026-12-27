@@ -11,6 +11,8 @@ What do you want to do? Select a line to jump to the steps.
 - [Work with a matrix](#matrix)
 - [Find the mean, the spread or a chart of my data](#statistics)
 - [Fit a line or curve through my data](#fit-a-line-or-curve)
+- [Find out which shape suits my data](#compare-all-shapes)
+- [Find the best value under limits, such as the highest profit](#optimization)
 - [Check if a difference is real](#choose-a-test)
 - [Find a probability](#probability)
 - [Solve something step by step with numbers, and see the error](#numerical-methods)
@@ -25,7 +27,7 @@ What do you want to do? Select a line to jump to the steps.
 
 ### The screen
 
-UltraMath opens on **Home**, which introduces the main parts. The side bar on the left (at the bottom on a phone) switches between them, and the Back button of the browser works too. Programs, Math Box, Numerical and Automata are not in the side bar at first: open them from the **Features** menu, or [add them to the side bar](#menu-bar-and-side-bar).
+UltraMath opens on **Home**, which shows every feature as a card. Select a card to open the feature, or select **Try** on it to see an example. The side bar on the left (at the bottom on a phone) switches between them, and the Back button of the browser works too. Programs, Math Box, Numerical, Optimization and Automata are not in the side bar at first: open them from the **Features** menu, or [add them to the side bar](#menu-bar-and-side-bar).
 
 | Workspace | Use it for | Keys |
 |---|---|---|
@@ -40,6 +42,7 @@ UltraMath opens on **Home**, which introduces the main parts. The side bar on th
 | Programs | Your own programs, with loops and functions | Alt+8 |
 | Math Box | Dice, coins, number line, unit circle and clock | Alt+9 |
 | Numerical | Methods that work step by step, with their errors and convergence charts | Features menu |
+| Optimize | The best value under limits: linear, whole-number and nonlinear programming, transport and assignment | Advanced menu |
 | Automata | State machines, regular expressions and grammars | Features menu |
 
 All of them share the same memory. A number, a function, a matrix or a column of data that you store in one works in the others.
@@ -58,6 +61,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 | Menu | What is in it |
 |---|---|
 | Features | Every part of the app, and the page **All features** |
+| Advanced | Curve fitting and every topic of the Optimization page |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -94,6 +98,8 @@ Write what you want. The app shows how it understood you above each answer. If i
 - Try: `plot z = x^2 - y^2`
 - Try: `histogram of score`
 - Try: `P(X < 70) if normal with mean 65 and sd 8`
+- Try: `maximize 3x + 5y subject to x <= 4, 2y <= 12, 3x + 2y <= 18`
+- Try: `compare linear and nonlinear regression`
 
 ## UltraCalc
 
@@ -341,12 +347,22 @@ The **Describe** page shows the results at once: mean, median, mode, spread, qua
 
 1. Open the **Fit** page. Under **Predict (y)**, choose what you want to predict.
 2. Under **From (x)**, choose what you predict it from. Choose several for multiple regression.
-3. Choose the shape: straight line, polynomial, exponential, power, logarithmic, inverse, logistic, sine or your own formula.
+3. Choose the shape: a straight line, a polynomial, one of eleven curves, or your own formula. Not sure? See [Compare all shapes](#compare-all-shapes).
 4. Read the equation and **R²**. An R² near 1 means that the curve is close to the points.
 5. Look at **Residuals**. A cloud without a pattern is good. A bend means that another shape fits better.
 6. Under **Predict**, type a value of x to get y.
 
-Choose **Logistic** for growth that slows down towards a limit, such as a population. Choose **Sine wave** for something that repeats, such as the temperature over a year. Below the graphs you then find the limit, or the height and length of a wave.
+The strong band in the chart shows where the true curve is likely to be. The faint band shows where a new value is likely to fall.
+
+| Choose | When |
+|---|---|
+| **Logistic** or **S-curve between two levels** | Growth slows down towards a limit, such as a population |
+| **Gaussian** | Values rise to one peak and fall again |
+| **Sine wave** | Something repeats, such as the temperature over a year |
+| **Rational** | Values rise fast and then level off, such as the speed of a reaction |
+| **Two lines that meet** | A straight trend changes its slope at some point |
+
+Under **Coefficients** you find what each letter means, with its standard error. For an exponential, power or logistic curve, first tick **Fit the curve directly** under **More ways to fit**.
 
 To fit a formula of your own:
 
@@ -354,9 +370,47 @@ To fit a formula of your own:
 2. Type the formula with `x` and a letter for each number to find, such as `a*e^(-b*x) + c`. Every letter except x is found for you, and e stays Euler's number.
 3. Read the best values under **Coefficients**, with their standard errors. **Convergence of the fit** shows how the search went.
 4. If the curve misses the points, give **Start values** near what you expect, such as `a = 5, b = 0.1`.
+5. To keep a letter in a range, fill in **Limits on the letters**, such as `a > 0, 0 <= b <= 2`.
+6. Open **Try your own values** to move each letter with a slider and see how the curve changes.
 
 - Try: `line of best fit for score from hours`
 - Try: `logistic regression for score from hours`
+- Try: `fit a polynomial of degree 3`
+- Try: `estimate the parameters of this Gaussian curve`
+
+### Compare all shapes
+
+1. On the **Fit** page, select **Compare all shapes**.
+2. Read the recommendation above the table. Select **Use it** to switch to that shape.
+3. Select **Show in the chart** in any row to draw that curve beside the current one.
+
+The curve with the highest R² is not always the best one, because more letters always bring a curve closer to the points. The table therefore shows two fairer measures:
+
+- **AICc** charges a price for every letter. The best shape has 0. A difference under 2 says nothing.
+- **Error on unseen rows** leaves out some rows, fits the rest, and measures how well the curve predicts the rows that were left out.
+
+A warning appears when a curve bends to follow chance (overfitting), or when there are too few rows to be sure.
+
+- Try: `compare linear and nonlinear regression`
+
+### More ways to fit
+
+Open **More ways to fit** when the usual way (least squares) does not suit your data.
+
+| Your data | How to fit |
+|---|---|
+| A few wild values pull the curve away | **Robust (Huber)**, or **Robust (bisquare)** to ignore them |
+| Some rows are more reliable than others | Put the weights in a column, and choose it under **Weights**. Weight 2 counts as two equal rows |
+| The x values were measured with errors too | **Errors in x too**, with the size of the error in x divided by the error in y |
+| Many inputs, or inputs that say nearly the same | **Ridge**, **Lasso** or **Elastic net**. Lasso also drops inputs that do not help |
+| Only a part of the data follows the pattern | Fill in **Use rows with x from** and **to** |
+
+For ridge, lasso and elastic net, the strength λ is chosen for you. Type a number to set it yourself.
+
+**Check the residuals** tests four things: whether the errors are bell-shaped, have no pattern, are equally large everywhere, and whether the shape is right where x values repeat. A p-value below 0.05 is a warning, and the line beside it says what to do.
+
+- Try: `robust regression of score on hours`
+- Try: `plot the residuals`
 
 ### Use the data elsewhere
 
@@ -596,6 +650,65 @@ The second line is another method on the same question. Choose which one with **
 4. Move the slider under the chart to see the solution at another time, or select the play button.
 
 An explicit method explodes when the time steps are too long. The page then says how many steps are needed.
+
+## Optimization
+
+Find the best value of a formula: the highest profit, the lowest cost, the shortest total. You say what may not be broken, and the page finds the best choice. Open it from the **Advanced** menu.
+
+### Solve your first problem
+
+A workshop earns 3 on each chair (x) and 5 on each table (y). Three machines limit how many it can make.
+
+1. Open **Advanced**, then **Linear programming**.
+2. Choose **highest value**, and type `3x + 5y` under **Value to improve**.
+3. Type one limit on each line: `x <= 4`, `2y <= 12` and `3x + 2y <= 18`. Select **Add a limit** for more lines.
+4. Select **Find the best value**. The answer is x = 2, y = 6, with the value 36.
+
+With two letters, a chart shows the region that the limits allow, the path of the method and the best point. **Every step of the method** shows the simplex tableaus.
+
+- Try: `maximize 3x + 5y subject to x <= 4, 2y <= 12, 3x + 2y <= 18`
+- Try: `minimize 2x + 3y subject to x + y >= 10 and x + 3y >= 15`
+- Try: `explain the simplex iterations`
+
+### Which kind of problem?
+
+| You want to | Topic |
+|---|---|
+| Use formulas like `3x + 5y`, with no powers or products of letters | Linear programming |
+| Do the same, but only whole numbers or yes-or-no choices make sense | Whole-number programming |
+| Use curved formulas, such as `x^2 + y^2` or `x y` | Nonlinear programming |
+| Search a function that has many valleys | Global search |
+| Balance two goals, such as profit and pollution | Two goals at once |
+| Send goods from several sources to several places | Transport |
+| Give each person one job | Assignment |
+
+- Try: `maximize 8x + 11y subject to 5x + 7y <= 17 and x, y are whole numbers`
+- Try: `minimize x^2 + y^2 subject to x + y = 1`
+- Try: `globally minimize x^4 - 3x^2 + x between -3 and 3`
+- Try: `pareto front of x^2 + y^2 and (x - 2)^2 + (y - 1)^2`
+- Try: `open the transportation problem`
+
+### How sure is the answer?
+
+Every answer carries one of three labels:
+
+- **Proved**: nothing better exists. Linear problems use exact fractions, so this is a real proof. A nonlinear problem gets this label only when it has a single valley.
+- **Best nearby**: nothing better exists close to this point, but there may be a better place farther away. Try other start values, or **Global search**.
+- **Best found**: the best place that a search came across. A search by chance cannot prove anything.
+
+### What a limit is worth
+
+The table **The limits** says how the best value reacts:
+
+- **Left over** is the part of a limit that is not used.
+- The **shadow price** is how much the best value changes when the right side of a limit grows by one. A price of 0 means that more of it would not help.
+- **Price holds for a right side of** gives the range in which that price stays true.
+
+### When there is no answer
+
+- **No point meets all limits**: the page names the limits that contradict each other. Loosen one of them.
+- **The value can grow without end**: a limit is missing.
+- Letters are 0 or more at first, as in textbooks. Change **Letters can be** if yours can go below zero.
 
 ## Choose a test
 

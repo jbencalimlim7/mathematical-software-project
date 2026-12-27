@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ask, calculate } from '../state/actions'
+import { ask, calculate, openNumerical } from '../state/actions'
 import { compute } from '../state/client'
 import { SOLVERS } from '../state/cas'
 import { spaceOf } from '../state/pages'
@@ -18,17 +18,33 @@ const ULTRACALC: [string, string][] = [
   ['Memory and history', 'Ans, M+, M−, your own variables and functions. Bring back any earlier line and change it.'],
   ['Your number format', 'Degrees, radians or gradians. Norm, Fix, Sci or Eng.'],
 ]
-const OTHERS: { id: Workspace; points: string[]; try?: string }[] = [
-  { id: 'cas', points: [`${SOLVERS.length} solvers for equations, algebra and calculus`, 'Exact answers where possible, most with their working', 'Series, multiple integrals, vector calculus and phase portraits', 'Most answers are checked by a second method'], try: 'factor x^4 - 1' },
-  { id: 'graph', points: ['Functions, equations, inequalities, polar and parametric curves', 'Sliders, animation and tracing', 'Intercepts, extrema, asymptotes, tangents and areas', 'Export to PNG, SVG and PDF'], try: 'plot sin x and cos x from -pi to pi' },
-  { id: 'graph3d', points: ['Cartesian, cylindrical, spherical and parametric surfaces', 'Tangent planes, gradients and critical points', 'Volume, surface area, arc length and curvature', 'Cut a surface and study the cut in 2D'], try: 'plot z = sin(x) cos(y)' },
-  { id: 'matrix', points: ['Exact, symbolic and complex entries, up to 50 × 50', 'Inverse, determinant, rank and eigenvalues', 'LU, QR, SVD, Cholesky, Jordan and other decompositions', 'Solve A X = B with every row operation shown'], try: 'eigenvalues of A' },
-  { id: 'stats', points: ['Averages, spread, histograms and box plots', 'Regression with several inputs, and logistic and sine curves', 'Ten tests, each with an answer in plain words', 'Twelve distributions, counting and Bayes’ theorem'], try: 'histogram of score' },
-  { id: 'numerical', points: ['Roots, interpolation, derivatives, integrals and optimisation', 'Ordinary and partial differential equations on a grid', 'Errors and convergence charts that show how good a result is', 'All methods side by side on your own question'], try: "newton's method for x^3 - 2x - 5 starting at 2" },
-  { id: 'geometry', points: ['Points, lines, circles, polygons and angles', 'Midpoints, perpendiculars, parallels, bisectors and tangents', 'Reflect, rotate, translate, enlarge, and draw a locus', 'Ready-made figures, from Pythagoras to an ellipse'] },
-  { id: 'programs', points: ['Loops, conditions, lists and your own functions', 'A language guide beside the editor, with code to try', 'Exact numbers, and every function of the calculator', 'Print results, draw points and send graphs to 2D Graph'] },
-  { id: 'automata', points: ['Draw finite automata, pushdown automata and Turing machines', 'Run a word step by step, with every branch in view', 'Regular expressions and grammars, turned into machines', 'Minimized automata, parse trees, and files from JFLAP'], try: 'dfa for (a|b)*abb' },
-  { id: 'mathbox', points: ['Roll dice and toss coins up to 100 000 times', 'Compare what happens with the exact chances', 'Show inequalities on a number line', 'Unit circle, half circle and clock', 'Sequences and recursion, with a cobweb'], try: 'roll 2 dice 500 times' },
+interface Tile { id: Workspace; name?: string; about?: string; /** Opens a part of the feature instead of the whole. */ go?: () => void; try?: string }
+const S = useStore.getState
+/** The feature cards, in groups. A card opens a whole feature, or one part of it. */
+const CARDS: { name: string; about: string; list: Tile[] }[] = [
+  { name: 'Calculate and solve', about: 'Exact answers, most with their working.', list: [
+    { id: 'cas', about: `${SOLVERS.length} solvers for equations, algebra, calculus and differential equations.`, try: 'factor x^4 - 1' },
+    { id: 'matrix', about: 'Inverse, determinant, eigenvalues and decompositions, up to 50 × 50, with every row operation.', try: 'eigenvalues of A' },
+    { id: 'numerical', about: 'Roots, integrals and differential equations by the classic methods, with the error of every step.', try: "newton's method for x^3 - 2x - 5 starting at 2" },
+  ] },
+  { name: 'Draw', about: 'Graphs and figures that you can move, measure and export.', list: [
+    { id: 'graph', about: 'Functions, inequalities, polar and parametric curves, with sliders, tracing and areas.', try: 'plot sin x and cos x from -pi to pi' },
+    { id: 'graph3d', about: 'Surfaces, curves and vectors, with tangent planes, volumes and cuts.', try: 'plot z = sin(x) cos(y)' },
+    { id: 'geometry', about: 'Points, lines, circles and polygons that keep their rules when you drag them.' },
+  ] },
+  { name: 'Data and chance', about: 'Results in plain words, from a table that you type or import.', list: [
+    { id: 'stats', about: 'Averages, spread, charts, ten tests and twelve distributions.', try: 'histogram of score' },
+    { id: 'stats', name: 'Curve fitting', about: 'Thirteen shapes or your own formula, robust and weighted fits, ridge and lasso, and a fair comparison of all shapes.', go: () => { S().fill({ tab: 'fit' }); S().set({ workspace: 'stats' }) }, try: 'compare linear and nonlinear regression' },
+    { id: 'mathbox', about: 'Dice, coins, a number line, the unit circle and sequences.', try: 'roll 2 dice 500 times' },
+  ] },
+  { name: 'Advanced mathematics and programs', about: 'Workbenches for planning, theory and your own methods.', list: [
+    { id: 'optimize', name: 'Linear programming', about: 'The best value under straight limits, with the region, every tableau and shadow prices.', go: () => openNumerical('linear'), try: 'maximize 3x + 5y subject to x <= 4, 2y <= 12, 3x + 2y <= 18' },
+    { id: 'optimize', name: 'Whole-number programming', about: 'Whole numbers and yes-or-no choices, solved by branch and bound.', go: () => openNumerical('integer'), try: 'maximize 8x + 11y subject to 5x + 7y <= 17 and x, y are whole numbers' },
+    { id: 'optimize', name: 'Nonlinear programming', about: 'Curved formulas and limits. It says whether the best value is proved or only the best nearby.', go: () => openNumerical('nonlinear'), try: 'minimize x^2 + y^2 subject to x + y = 1' },
+    { id: 'optimize', name: 'More optimization', about: 'Global search, two goals at once, transport plans and assignment.', go: () => openNumerical('global'), try: 'globally minimize x^4 - 3x^2 + x between -3 and 3' },
+    { id: 'automata', about: 'Finite automata, pushdown automata, Turing machines, regular expressions and grammars.', try: 'dfa for (a|b)*abb' },
+    { id: 'programs', about: 'Your own steps with loops, conditions, lists and functions, and a guide beside the editor.' },
+  ] },
 ]
 const LIVE = ['integral(x*e^x, x, 0, 1)', 'solve(x^2 = 5x - 6, x)', 'sqrt(8) + sqrt(18)', 'diff(x^2*sin(x), x)']
 const WORDS = ['what is 15% of 240', 'derivative of x^2 sin x', 'solve x + y = 3 and x - y = 1', 'area between x^2 and x + 2', 'convert 5 miles to km']
@@ -39,7 +55,7 @@ export function Home() {
   return <div className="home"><div className="home-in">
     <section className="hero" aria-labelledby="hero"><div className="stack">
       <h2 id="hero">One place for all your mathematics</h2>
-      <p>A scientific calculator, a computer algebra system, 2D and 3D graphs, a matrix workbench, statistics, geometry, programs and automata. Type mathematics as in a textbook, or ask in words.</p>
+      <p>A scientific calculator, a computer algebra system, 2D and 3D graphs, a matrix workbench, statistics, optimization, geometry, programs and automata. Type mathematics as in a textbook, or ask in words.</p>
       <div className="row wrap"><Open id="calculator" main /><a className="btn" href="#features">See all features</a><button className="btn quiet" onClick={() => set({ guide: 'Start here' })}><Icon n="help" size={17} />Read the guide</button></div>
     </div><Live /></section>
 
@@ -48,11 +64,10 @@ export function Home() {
       <ul className="points">{ULTRACALC.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ul>
     </section>
 
-    <div className="others">{OTHERS.map(o => { const s = spaceOf(o.id); return <section key={o.id} className="card feature" aria-label={s.title}>
-      <header><Icon n={o.id} size={26} /><div className="grow"><h2>{s.title}</h2><p className="dim">{s.about}</p></div></header>
-      <ul>{o.points.map(p => <li key={p}>{p}</li>)}</ul>
-      <div className="row wrap"><Open id={o.id} />{o.try && <button className="btn quiet s" onClick={() => ask(o.try!)}>Try: {o.try}</button>}</div>
-    </section> })}</div>
+    {CARDS.map(g => <section key={g.name} className="group" aria-label={g.name}><header><h2>{g.name}</h2><p className="dim">{g.about}</p></header>
+      <div className="cards">{g.list.map(t => { const q = spaceOf(t.id), name = t.name ?? q.title; return <article key={name} className="card tile"><Icon n={t.id} size={24} />
+        <h3>{t.go ? <button onClick={t.go}>{name}</button> : <a href={`#${t.id}`}>{name}</a>}</h3><p className="dim">{t.about}</p>
+        {t.try && <button className="btn quiet s try" title={t.try} onClick={() => ask(t.try!)}>Try: {t.try}</button>}</article> })}</div></section>)}
 
     <section className="together" aria-label="How the parts work together">
       <div><h2>Ask in words</h2><p>Use the bar at the top of any page. The app shows how it understood you, and it says so when it does not.</p><div className="row wrap">{WORDS.map(w => <button key={w} className="btn s" onClick={() => ask(w)}>{w}</button>)}</div></div>
