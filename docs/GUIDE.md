@@ -35,6 +35,7 @@ Write what you want. The app shows how it understood you above each answer. If i
 Use the on-screen keys, your own keyboard, or both. Mathematics appears as in a textbook while you type.
 
 - **2nd** changes the function keys to their second meaning, for example sin to its inverse.
+- **3rd** gives a third set: ln, log₂, cube root, sec, csc, cot, gcd, lcm, factor, second derivative, min, max, round, solve, i and more. After you press one of these keys, the main keys come back.
 - **/** starts a fraction and **^** starts a power. Press the right arrow key to leave the fraction or power.
 - Type words such as `sqrt`, `pi` and `theta` to get the symbol.
 - **=** or Enter calculates. **S⇔D** swaps exact and decimal answers.

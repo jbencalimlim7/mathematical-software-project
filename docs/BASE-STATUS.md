@@ -4,7 +4,7 @@ What exists after the first development step (phases 1 to 3 and the core of phas
 
 ## What works
 
-**Calculator.** Textbook editor, plain keyboard input and a two-layer keypad on one input. Exact answers (fractions, radicals, pi, e, complex) with decimals beside them, up to 200 digits. History with replay, Ans, M+ / M- / MR / MC, stored variables and user functions, DEG / RAD / GRAD, Norm / Fix / Sci / Eng, rectangular and polar complex numbers. Long calculations can be stopped.
+**Calculator.** Textbook editor, plain keyboard input and a three-layer keypad (2nd and 3rd keys) on one input. Exact answers (fractions, radicals, pi, e, complex) with decimals beside them, up to 200 digits. History with replay, Ans, M+ / M- / MR / MC, stored variables and user functions, DEG / RAD / GRAD, Norm / Fix / Sci / Eng, rectangular and polar complex numbers. Long calculations can be stopped.
 
 **fx-991 style tools.** CALC and SOLVE, equations (polynomials to degree 4, linear systems to 4 unknowns, inequalities), table, one-variable statistics, regression, distributions, Base-N with logic, vectors, unit conversion, CODATA 2022 constants, spreadsheet, ratio. Verify works by typing an equation or an inequality.
 
