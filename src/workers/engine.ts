@@ -8,6 +8,8 @@ import { analyzeCurve, analyzeSurface, type Curve3, integral2, type Surface3 } f
 import { sheetOf } from '../graph/space'
 import { sheet } from '../state/sheet'
 import { lineSet } from '../engine/numberline'
+import { sequence, type Letter, type Term } from '../engine/sequence'
+import { toText } from '../engine/print'
 import { runProgram } from '../engine/program'
 import { type CasQuery, solveCas } from '../engine/cas'
 
@@ -22,10 +24,14 @@ export type Job =
   | { t: 'space'; src: string; scope: Scope; sliders: Record<string, number>; box: [number, number, number, number, number, number]; u: [number, number]; v: [number, number]; point: [number, number] | null; dir: [number, number] | null; at: number }
   | { t: 'cas'; q: CasQuery; scope: Scope }
   | { t: 'program'; src: string; inputs: Record<string, string>; scope: Scope }
+  | { t: 'sequence'; rules: Partial<Record<Letter, string>>; starts: Partial<Record<Letter, string>>; first: number; count: number; scope: Scope }
   | { t: 'lines'; src: string[]; scope: Scope }
   | { t: 'sheet'; cells: Record<string, string>; scope: Scope }
 
 export type Space = { kind: 'surface'; r: Surface3 } | { kind: 'curve'; r: Curve3 } | { kind: 'sheet'; area: number | null } | { kind: 'other' }
+
+/** Rules as LaTeX, and the map of a cobweb as text with angles in radians. */
+export interface SequenceOut { rules: string[]; terms: Record<Letter, Term[]>; stopped?: string; map?: string }
 
 export function work(j: Job): unknown {
   switch (j.t) {
@@ -53,6 +59,7 @@ export function work(j: Job): unknown {
     case 'space': return space(j)
     case 'cas': return solveCas(j.q, j.scope)
     case 'program': return runProgram(j.src, j.inputs, j.scope)
+    case 'sequence': { const r = sequence(j.rules, j.starts, j.first, j.count, j.scope); return { rules: r.rules.map(q => q.tex), terms: r.terms, stopped: r.stopped, map: r.map && toText(r.map) } satisfies SequenceOut }
     case 'lines': return j.src.map(t => { try { return lineSet(t, j.scope) } catch (e) { if (e instanceof MathError) return { error: e.message }; throw e } })
     case 'sheet': return sheet(j.cells, j.scope)
   }

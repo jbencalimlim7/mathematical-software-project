@@ -14,10 +14,11 @@ export const PAGES: { id: Page; name: string; hint: string }[] = [
   { id: 'dist', name: 'Distributions', hint: 'Normal, binomial, Poisson, t, F and more, with a shaded graph' }, { id: 'prob', name: 'Probability', hint: "Counting, events, Bayes' theorem and expected value" },
 ]
 /** The parts of the Math Box. */
-export type BoxId = 'dice' | 'coins' | 'line' | 'circle'
+export type BoxId = 'dice' | 'coins' | 'line' | 'circle' | 'seq'
 export const BOXES: { id: BoxId; name: string; hint: string }[] = [
   { id: 'dice', name: 'Dice roll', hint: 'Roll dice many times and compare with the exact chances' }, { id: 'coins', name: 'Coin toss', hint: 'Toss coins and watch the share of heads settle' },
   { id: 'line', name: 'Number line', hint: 'Show equations and inequalities on one line' }, { id: 'circle', name: 'Circle', hint: 'Unit circle, half circle and clock' },
+  { id: 'seq', name: 'Sequences', hint: 'Terms from a rule or from the terms before, with a cobweb' },
 ]
 export type TestId = 'mean' | 'two' | 'paired' | 'prop' | 'prop2' | 'good' | 'table' | 'anova' | 'corr' | 'var'
 export const TESTS: { id: TestId; q: string; name: string }[] = [

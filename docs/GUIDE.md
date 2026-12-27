@@ -15,6 +15,8 @@ What do you want to do? Select a line to jump to the steps.
 - [Find a probability](#probability)
 - [Draw a triangle, a circle or another figure](#geometry)
 - [Write a program](#programs)
+- [Work out a loan or a savings plan](#loans-and-savings)
+- [List and draw a sequence](#sequences)
 - [Roll dice, toss coins, use a number line or the unit circle](#math-box)
 - [Just ask in words](#ask-in-words)
 - [Fix something that looks wrong](#if-something-looks-wrong)
@@ -120,6 +122,7 @@ The panel beside the keys holds the tools. On a phone it is below them.
 | Functions | Search every function the calculator knows |
 | Units | Change units, such as miles to km or °F to °C |
 | Currency | Change money, such as dollars to pesos |
+| Loans and savings | Find a payment, an interest rate, a time or a goal |
 | CALC / SOLVE | Put numbers in a formula, or solve it for one letter |
 | Equation | Solve polynomials, systems of equations and inequalities |
 | Table | List the values of f(x) and g(x) |
@@ -130,6 +133,21 @@ The panel beside the keys holds the tools. On a phone it is below them.
 | Constants | Insert a physical constant |
 | Spreadsheet | Calculate in cells with formulas such as `=A1^2` |
 | Ratio | Find the missing value in a : b = c : d |
+
+### Loans and savings
+
+1. Open the tool **Loans and savings** beside the keys, and choose **Loan** or **Savings**.
+2. Under **Find**, choose what you want to know: the payment, the amount, the years, the interest or the end amount.
+3. Fill in the other boxes. The answer, a graph and a table for each year appear at once.
+4. Select **List every payment** to see each one with its interest.
+
+You can also type `payment on a loan of 200000 at 6% for 30 years` or `save 100 a month at 5% for 10 years` in the words bar.
+
+- **Payments:** how often you pay.
+- **Interest is added:** choose this when your bank adds interest at other times than your payments.
+- **Real yearly rate:** the interest of a whole year with compounding, so that you can compare offers.
+
+The table rounds to cents, so the last payment of a loan can differ a little. Banks may add fees or round in another way.
 
 ### The small up and down arrows
 
@@ -296,12 +314,15 @@ The **Describe** page shows the results at once: mean, median, mode, spread, qua
 
 1. Open the **Fit** page. Under **Predict (y)**, choose what you want to predict.
 2. Under **From (x)**, choose what you predict it from. Choose several for multiple regression.
-3. Choose the shape: straight line, polynomial, exponential, power, logarithmic or inverse.
+3. Choose the shape: straight line, polynomial, exponential, power, logarithmic, inverse, logistic or sine.
 4. Read the equation and **R²**. An R² near 1 means that the curve is close to the points.
 5. Look at **Residuals**. A cloud without a pattern is good. A bend means that another shape fits better.
 6. Under **Predict**, type a value of x to get y.
 
+Choose **Logistic** for growth that slows down towards a limit, such as a population. Choose **Sine wave** for something that repeats, such as the temperature over a year. Below the graphs you then find the limit, or the height and length of a wave.
+
 - Try: `line of best fit for score from hours`
+- Try: `logistic regression for score from hours`
 
 ### Use the data elsewhere
 
@@ -574,7 +595,7 @@ Join conditions with `and`, `or` and `not`. Test with `=`, `!=`, `<`, `<=`, `>` 
 
 ## Math Box
 
-Four small experiments for class or for curiosity. Open it with **Math Box** in the menu or Alt+9.
+Five small experiments for class or for curiosity. Open it with **Math Box** in the menu or Alt+9.
 
 ### Roll dice and toss coins
 
@@ -597,6 +618,20 @@ Type up to three equations or inequalities, such as `-2 <= x < 5` or `x^2 > 1`. 
 - **Unit circle:** drag the point, or type an angle. The blue line is cos and the pink line is sin, with exact values.
 - **Half circle:** an angle and the angle that completes it to a straight line. Their sines are equal.
 - **Clock:** the angle between the hands at any time.
+
+### Sequences
+
+1. Choose **Sequences** at the top of the Math Box, and select an example such as **Fibonacci**.
+2. Change the rule beside **a(n) =**. Use n, as in `n^2`, or the terms before, as in `2a(n-1) + 1`.
+3. If the rule uses the terms before, give the **first values**. Fibonacci needs two: `1, 1`.
+4. Read the terms and their sum in the table. The line under the rule says what the terms do, for example that they settle at a number.
+
+You can also type `sequence a(n) = 2a(n-1) + 1 with a(1) = 1` or `plot the sequence n^2` in the words bar.
+
+- **Cobweb:** for a rule that uses only the term before. Each step goes to the curve and then across to the line y = x. The circles are values that stay still.
+- **Two sequences:** fill in b(n) as well. The rules can use each other, and **b against a** draws one against the other. Try the example **Foxes and rabbits**.
+
+Terms are exact while they are short, and decimals after that. A pattern that the page reports is what it sees in the listed terms, not a proof.
 
 ## Keyboard shortcuts
 

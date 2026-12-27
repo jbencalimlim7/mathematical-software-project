@@ -5,6 +5,7 @@ import { realValue } from './evalnum'
 import { gaussSolve } from './solve'
 import { add_, div_, fn_, mul_, pow_, rules, simplify, sub_ } from './simplify'
 import { type Expr, HALF, ONE, ZERO, dec, intOf, isConst, isNum, key, list, num } from './ast'
+import { logisticFit, sineFit } from './curvefit'
 import { Q } from './rational'
 
 const data = (a: Expr[]): Expr[] => {
@@ -99,12 +100,13 @@ export function oneVar(x: number[], freq?: number[]): OneVar {
     mode: s.filter(o => o.f === top).map(o => o.v),
   }
 }
-export type Model = 'linear' | 'quadratic' | 'log' | 'exp' | 'abexp' | 'power' | 'inverse'
+export type Model = 'linear' | 'quadratic' | 'log' | 'exp' | 'abexp' | 'power' | 'inverse' | 'logistic' | 'sine'
 export const MODELS: Record<Model, { label: string; tex: string }> = {
   linear: { label: 'Linear', tex: 'y=a+bx' }, quadratic: { label: 'Quadratic', tex: 'y=a+bx+cx^2' }, log: { label: 'Logarithmic', tex: 'y=a+b\\ln x' },
   exp: { label: 'e exponential', tex: 'y=ae^{bx}' }, abexp: { label: 'ab exponential', tex: 'y=ab^x' }, power: { label: 'Power', tex: 'y=ax^b' }, inverse: { label: 'Inverse', tex: 'y=a+b/x' },
+  logistic: { label: 'Logistic (S-curve)', tex: 'y=\\dfrac{a}{1+e^{-b(x-c)}}' }, sine: { label: 'Sine wave', tex: 'y=a\\sin(bx+c)+d' },
 }
-export interface Regression { model: Model; a: number; b: number; c?: number; r: number | null; r2: number; text: string; predict: (x: number) => number }
+export interface Regression { model: Model; a: number; b: number; c?: number; d?: number; r: number | null; r2: number; text: string; predict: (x: number) => number }
 /** Least-squares regression. As on the fx-991, the exponential and power models are fitted after taking logarithms. */
 export function regression(model: Model, x: number[], y: number[]): Regression {
   const n = x.length
@@ -119,10 +121,10 @@ export function regression(model: Model, x: number[], y: number[]): Regression {
     if (suu === 0) throw new MathError('Every x value is the same, so no curve can be fitted')
     return { b: suv / suu, a: mv - (suv / suu) * mu, r: svv === 0 ? 1 : suv / Math.sqrt(suu * svv) }
   }
-  const g = (v: number) => Number(v.toPrecision(12)).toString()
-  const done = (a: number, b: number, r: number | null, text: string, predict: (x: number) => number, c?: number): Regression => {
+  const g = (v: number) => Number(v.toPrecision(12)).toString(), plus = (v: number) => ` ${v < 0 ? '-' : '+'} ${g(Math.abs(v))}`
+  const done = (a: number, b: number, r: number | null, text: string, predict: (x: number) => number, c?: number, d?: number): Regression => {
     const my = y.reduce((s, t) => s + t) / n, sst = y.reduce((s, t) => s + (t - my) ** 2, 0), sse = y.reduce((s, t, i) => s + (t - predict(x[i])) ** 2, 0)
-    return { model, a, b, c, r, r2: sst === 0 ? 1 : 1 - sse / sst, text, predict }
+    return { model, a, b, c, d, r, r2: sst === 0 ? 1 : 1 - sse / sst, text, predict }
   }
   switch (model) {
     case 'linear': { const { a, b, r } = fit(x, y); return done(a, b, r, `${g(a)} + ${g(b)}*x`, t => a + b * t) }
@@ -131,6 +133,9 @@ export function regression(model: Model, x: number[], y: number[]): Regression {
     case 'exp': { const { a, b, r } = fit(x, y.map(Math.log)), A = Math.exp(a); return done(A, b, r, `${g(A)}*exp(${g(b)}*x)`, t => A * Math.exp(b * t)) }
     case 'abexp': { const { a, b, r } = fit(x, y.map(Math.log)), A = Math.exp(a), B = Math.exp(b); return done(A, B, r, `${g(A)}*${g(B)}^x`, t => A * B ** t) }
     case 'power': { const { a, b, r } = fit(x.map(Math.log), y.map(Math.log)), A = Math.exp(a); return done(A, b, r, `${g(A)}*x^(${g(b)})`, t => A * t ** b) }
+    case 'logistic': { const { a, b, c } = logisticFit(x, y); return done(a, b, null, `${g(a)}/(1 + exp(${g(-b)}*(x${plus(-c)})))`, t => a / (1 + Math.exp(-b * (t - c))), c) }
+    // The angle is in radians, also when the calculator is set to degrees
+    case 'sine': { const { a, b, c, d } = sineFit(x, y); return done(a, b, null, `${g(a)}*sin(radians(${g(b)}*x${plus(c)}))${plus(d)}`, t => a * Math.sin(b * t + c) + d, c, d) }
     case 'quadratic': {
       const m = x.reduce((s, t) => s + t) / n, u = x.map(t => t - m), S = (k: number) => u.reduce((s, t) => s + t ** k, 0), T = (k: number) => u.reduce((s, t, i) => s + t ** k * y[i], 0)
       const s = gaussSolve([[n, S(1), S(2)], [S(1), S(2), S(3)], [S(2), S(3), S(4)]], [T(0), T(1), T(2)])

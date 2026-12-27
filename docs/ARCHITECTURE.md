@@ -76,6 +76,9 @@ The fields of the Statistics pages live in the store as one record of text (`for
 - [geometry.ts](../src/engine/geometry.ts): a figure is a list of objects, and each one names the earlier objects that it is built from. `shapes()` works all of them out in one pass, so moving a point is only a change to its coordinates. `Builder` adds objects, for the tools and for typed lines alike; the ready-made figures are typed lines.
 - [program.ts](../src/engine/program.ts): reads a program into steps, then runs them in the worker with a time limit. Expressions use the calculator's parser and `simplify`. Rationals and decimals take a short cut that skips the engine, which makes loops fast.
 - [chance.ts](../src/engine/chance.ts) and [numberline.ts](../src/engine/numberline.ts): random tries with an optional seed, exact counts of the equally likely results, and solutions as pieces of a line.
+- [sequence.ts](../src/engine/sequence.ts): a(n-1) becomes a variable before parsing, so rules use the normal grammar. Each term is simplified exactly until it grows long, and then computed in doubles.
+- [finance.ts](../src/engine/finance.ts): one equation for loans and savings, solved for any of its five quantities.
+- [curvefit.ts](../src/engine/curvefit.ts): logistic and sine fits. A grid of starting points with the linear part solved, then Levenberg-Marquardt. The logistic fit is tested against certified NIST values.
 
 ## Addresses and windows
 

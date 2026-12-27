@@ -11,6 +11,7 @@ import { MODELS, type Model, type OneVar, type Regression, oneVar, regression } 
 import { Field, IconBtn, Seg, Tex } from './bits'
 import { insert } from './Calculator'
 import { Currency, Units } from './Convert'
+import { Loans } from './Loans'
 import { Arrows, Spin, stepKey } from './Spin'
 
 export const TOOLS: { id: string; name: string; hint: string; view: () => ReactNode }[] = [
@@ -18,6 +19,7 @@ export const TOOLS: { id: string; name: string; hint: string; view: () => ReactN
   { id: 'functions', name: 'Functions', hint: 'Everything the calculator knows', view: () => <Functions /> },
   { id: 'convert', name: 'Units', hint: 'Convert units: length, mass, temperature and more', view: () => <Units /> },
   { id: 'currency', name: 'Currency', hint: 'Convert money with recent exchange rates', view: () => <Currency /> },
+  { id: 'loans', name: 'Loans and savings', hint: 'Payments, interest, time and goals', view: () => <Loans /> },
   { id: 'calc', name: 'CALC / SOLVE', hint: 'Put values in a formula, or solve it near a guess', view: () => <Calc /> },
   { id: 'equation', name: 'Equation', hint: 'Polynomials, systems and inequalities', view: () => <Equation /> },
   { id: 'table', name: 'Table', hint: 'Values of f(x) and g(x)', view: () => <Table /> },
@@ -141,7 +143,7 @@ function Statistics() {
     {area('x values, separated by spaces or commas', xs, setX)}{mode === 'one' ? area('Frequencies, optional', fr, setFr) : area('y values', ys, setY)}
     {mode === 'two' && <label className="lab">Model<select className="field" value={model} onChange={e => setModel(e.target.value as Model)}>{Object.entries(MODELS).map(([k, m]) => <option key={k} value={k}>{m.label}</option>)}</select></label>}
     {err && <p className="bad" role="alert">{err}</p>}
-    {reg && <div className="result-box stack"><Tex s={MODELS[model].tex} />{cells([['a', g12(reg.a)], ['b', g12(reg.b)], ...(reg.c !== undefined ? [['c', g12(reg.c)] as [string, string]] : []), ...(reg.r !== null ? [['r', g12(reg.r)] as [string, string]] : []), ['R^2', g12(reg.r2)]])}
+    {reg && <div className="result-box stack"><Tex s={MODELS[model].tex} />{cells([['a', g12(reg.a)], ['b', g12(reg.b)], ...(reg.c !== undefined ? [['c', g12(reg.c)] as [string, string]] : []), ...(reg.d !== undefined ? [['d', g12(reg.d)] as [string, string]] : []), ...(reg.r !== null ? [['r', g12(reg.r)] as [string, string]] : []), ['R^2', g12(reg.r2)]])}
       <div className="row"><div style={{ width: 100 }}><Field label="Predict at x" value={at} onChange={setAt} steps={[]} /></div><span style={{ alignSelf: 'end', paddingBottom: 6 }} className="num">ŷ = {at.trim() && Number.isFinite(+at) ? g12(reg.predict(+at)) : '—'}</span></div>
       <button className="btn" onClick={() => showGraph({ items: [`{${X.map((x, i) => `(${x}, ${Y[i]})`).join(', ')}}`, `y = ${reg!.text}`], three: false }, frame(X, Y))}>Graph data and curve</button></div>}
     {one && cells(show(one, 'x'))}{mode === 'two' && two && cells(show(two, 'y'))}

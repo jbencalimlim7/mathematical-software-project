@@ -31,7 +31,8 @@ Done:
 - **Computer Algebra System**, a page of its own that can open in its own window. It holds eighteen solvers: equations, systems, inequalities, numerical solving, simplify, expand, factor, substitute, polynomial division, partial fractions, derivative, indefinite and definite integral, limit, series, sum, product and differential equations. They show working and check the answer where they can.
 - **Geometry**: figures from points, lines, circles and polygons that keep their properties while points move, with measurements, transformations and loci.
 - **Programs**: a small language with loops, conditions, lists and functions on the exact engine.
-- **Math Box**: dice and coin experiments, number line, unit circle, half circle and clock, as on the Casio fx-991CW.
+- **Math Box**: dice and coin experiments, number line, unit circle, half circle and clock, as on the Casio fx-991CW, and sequences with recursion and cobwebs.
+- **Loans and savings** in UltraCalc, and **logistic and sine regression** in Statistics.
 - **Home**, a page that presents every feature. The base calculator is now called **UltraCalc**.
 
 Still to come: continuity, multivariate polynomial GCD, infinite sums, multiple integrals over regions, vector calculus (divergence, curl, line and surface integrals), systems of differential equations and phase portraits. The 3D section already draws what multiple integrals and vector calculus need.

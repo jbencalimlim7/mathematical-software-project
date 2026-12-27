@@ -88,7 +88,7 @@ function FitPage() {
   if (data.length < 2 || !y) return <Empty />
   const v = r.v, fit = v?.fit, curve = v?.curve, text = fit?.text ?? curve?.text, pred = (t: number[]) => (fit ? fit.predict(t).y : curve!.predict(t[0])), fitted = fit?.fitted ?? (curve ? v!.x[0].map(t => curve.predict(t)) : []), res = v ? v.y.map((q, i) => q - fitted[i]) : [], r2 = fit?.r2 ?? curve?.r2 ?? NaN
   const input = use.map((c, i) => at[`at.${i}`] ?? (v ? String(Number((v.x[i].reduce((a, b) => a + b, 0) / v.x[i].length).toPrecision(3))) : '')), guess = v && attempt(() => { const q = use.map((c, i) => need(input[i], c.name, scope)); return { y: pred(q), more: fit && fit.df > 0 ? fit.predict(q) : null, out: q.some((t, i) => t < Math.min(...v.x[i]) || t > Math.max(...v.x[i])) } })
-  const eq = text && text.replace(/(\d+\.\d+(?:e[+-]?\d+)?|\d+e[+-]?\d+)/g, q => fmt(+q, 5).replace('−', '-'))
+  const eq = text && text.replace(/radians\((.*?\))\)/, '$1').replace(/(\d+\.\d+(?:e[+-]?\d+)?|\d+e[+-]?\d+)/g, q => fmt(+q, 5).replace('−', '-'))
   const draw = () => {
     if (!v || !text) return
     const few = v.y.slice(0, 400), n = (q: number) => String(Number(q.toPrecision(12)))
@@ -98,7 +98,7 @@ function FitPage() {
   }
   return <>
     <div className="controls"><Choose label="Predict (y)" value={y.name} set={setY} columns={data} />
-      <label className="lab">Shape of the curve<select className="field" value={kind} disabled={many} onChange={e => setModel(e.target.value as Choice)}><option value="line">{many ? 'Linear, several inputs' : 'Straight line'}</option><option value="poly">Polynomial</option>{(['exp', 'abexp', 'power', 'log', 'inverse'] as const).map(m => <option key={m} value={m}>{MODELS[m].label}</option>)}</select></label>
+      <label className="lab">Shape of the curve<select className="field" value={kind} disabled={many} onChange={e => setModel(e.target.value as Choice)}><option value="line">{many ? 'Linear, several inputs' : 'Straight line'}</option><option value="poly">Polynomial</option>{(['exp', 'abexp', 'power', 'log', 'inverse', 'logistic', 'sine'] as const).map(m => <option key={m} value={m}>{MODELS[m].label}</option>)}</select></label>
       {kind === 'poly' && <label className="lab">Degree<select className="field" value={degree} onChange={e => setDegree(e.target.value)}>{[2, 3, 4, 5, 6].map(k => <option key={k}>{k}</option>)}</select></label>}<Num label="Confidence level (%)" k="conf" or="95" steps={[1, 99]} /></div>
     <Many label="From (x). Choose several for multiple regression." value={use.map(c => c.name)} set={setXs} columns={data.filter(c => c !== y)} />
     <Bad e={r.error} />
@@ -116,6 +116,7 @@ function FitPage() {
         <Scatter title="Residuals" zero points={res.map((q, i) => [many ? fitted[i] : v.x[0][i], Math.abs(q) < 1e-12 * Math.max(...v.y.map(Math.abs)) ? 0 : q])} xLabel={many ? `predicted ${y.name}` : use[0].name} yLabel="real − predicted" note="A good fit leaves a cloud with no pattern. A bend means that another shape fits better." />
       </div>
       {fit && <><h3>Coefficients</h3><div className="scroll-x"><table className="data"><thead><tr><th>Term</th><th>Value</th><th>Standard error</th><th>t</th><th>p-value</th><th>{conf}% interval</th></tr></thead><tbody>{fit.coef.map(c => <tr key={c.name}><th>{c.name}</th><td className="num">{f(c.value, 7)}</td><td className="num">{f(c.se)}</td><td className="num">{f(c.t)}</td><td className="num">{f(c.p, 4)}</td><td className="num">{Number.isFinite(c.ci[0]) ? `${f(c.ci[0])} to ${f(c.ci[1])}` : '–'}</td></tr>)}</tbody></table></div><p className="small dim">A small p-value (below 0.05) means that the term helps to predict {y.name}.</p></>}
+      {curve && (kind === 'logistic' || kind === 'sine') && <><h3>The curve</h3><p><Tex s={MODELS[kind].tex} /></p><Facts rows={kind === 'logistic' ? [['a, the level it approaches', f(curve.a, 7)], ['b, how fast it changes', f(curve.b, 7)], ['c, where half the level is reached', f(curve.c!, 7)]] : [['a, height of the wave', f(curve.a, 7)], ['b, in radians', f(curve.b, 7)], ['c, shift in radians', f(curve.c!, 7)], ['d, the middle', f(curve.d!, 7)], ['Length of one wave', f((2 * Math.PI) / curve.b, 7)]]} />{kind === 'logistic' && (curve.c! > Math.max(...v.x[0]) || curve.c! < Math.min(...v.x[0])) && <p className="small warn">The data covers less than half of the S-curve, so the level it approaches is only a rough guess.</p>}<p className="small dim">Found by repeated improvement from many starting points, without taking logarithms.</p></>}
       {curve && ['exp', 'abexp', 'power'].includes(kind) && <p className="small dim">Fitted after taking logarithms, as the fx-991 does. <Tex s={MODELS[kind as Model].tex} /></p>}
     </>}
   </>

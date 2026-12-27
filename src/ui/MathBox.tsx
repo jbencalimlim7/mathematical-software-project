@@ -11,14 +11,15 @@ import { useStore } from '../state/store'
 import { Field, GuideLink, Seg, Tex } from './bits'
 import { Chart, fmt } from './charts'
 import { attempt, Bad, Facts, need, Num, useExact, useForm, useScope, useText, Value } from './form'
+import { Sequences } from './Sequences'
 import './labs.css'
 
-/** The Math Box: experiments with chance, a number line and circles. */
+/** The Math Box: experiments with chance, a number line, circles and sequences. */
 export function MathBox() {
   const [tab, setTab] = useForm<BoxId>('box', 'dice'), page = BOXES.find(b => b.id === tab) ?? BOXES[0]
   return <section className="card panel statistics" aria-label="Math Box">
     <div className="panel-head"><Seg label="Page" value={page.id} onChange={setTab} options={BOXES.map(b => [b.id, b.name])} /><span className="spring" /><span className="small dim wide-only">{page.hint}</span><GuideLink to="Math Box" /></div>
-    <div className="panel-body stack" key={page.id}>{{ dice: <Trials key="dice" />, coins: <Trials key="coins" coins />, line: <Line />, circle: <Circle /> }[page.id]}</div>
+    <div className="panel-body stack" key={page.id}>{{ dice: <Trials key="dice" />, coins: <Trials key="coins" coins />, line: <Line />, circle: <Circle />, seq: <Sequences /> }[page.id]}</div>
   </section>
 }
 
