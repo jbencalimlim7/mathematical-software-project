@@ -7,6 +7,7 @@ export const SPACES: { id: Workspace; name: string; title: string; key?: number;
   { id: 'cas', name: 'CAS', title: 'Computer Algebra System', key: 6, guide: 'Computer Algebra System', about: 'Solvers for equations, algebra, calculus and differential equations, with the working.' },
   { id: 'geometry', name: 'Geometry', title: 'Geometry', key: 7, guide: 'Geometry', about: 'Figures that stay true while you move them.' }, { id: 'programs', name: 'Programs', title: 'Programs', key: 8, guide: 'Programs', about: 'Write your own calculations in the style of Python.' }, { id: 'mathbox', name: 'Math Box', title: 'Math Box', key: 9, guide: 'Math Box', about: 'Experiments with chance, number lines, circles and sequences.' },
   { id: 'numerical', name: 'Numerical', title: 'Numerical Methods', guide: 'Numerical methods', about: 'Methods that work step by step, with their errors and convergence charts.' },
+  { id: 'optimize', name: 'Optimize', title: 'Optimization', guide: 'Optimization', about: 'The best value under limits: linear, whole-number and nonlinear programming, global search, transport and assignment.' },
   { id: 'automata', name: 'Automata', title: 'Automata', guide: 'Automata', about: 'Draw state machines, run words through them step by step, and convert between automata, regular expressions and grammars.' },
   { id: 'features', name: 'Features', title: 'All features', guide: 'Menu bar and side bar', about: 'Everything in the app, and what the side bar shows.' },
 ]

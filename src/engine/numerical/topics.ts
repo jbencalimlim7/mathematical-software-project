@@ -4,19 +4,22 @@ import { LOWS } from './optimise'
 import { GRIDS, PDES } from './pde'
 import { ROOTS } from './roots'
 import { STEPPERS } from './steppers'
+import { PLANS } from '../optimize/topics'
 import type { TopicId } from './types'
 
 /** What each topic of the Numerical page asks for. The page draws its boxes from this list, and the engine takes its defaults from it. */
 export type Fields = Record<string, string>
 export interface Box {
   k: string; label: string
-  /** `math` takes textbook input, `lines` one equation on each line, and `whole` a whole number with arrows. */
-  kind: 'math' | 'lines' | 'whole' | 'number' | 'text' | 'choice'
+  /** `math` takes textbook input, `lines` one equation on each line, `grid` rows of numbers, and `whole` a whole number with arrows. */
+  kind: 'math' | 'lines' | 'grid' | 'whole' | 'number' | 'text' | 'choice'
   or: string; hint?: string; min?: number; max?: number
   options?: [string, string][]
   /** Kept under "More settings". */
   more?: boolean
   when?: (f: Fields) => boolean
+  /** For `lines`: what one line is called, and how many there can be. */
+  each?: string; most?: number
 }
 export interface Choice { id: string; name: string; about: string }
 export interface Topic { id: TopicId; name: string; hint: string; button: string; methods: (f: Fields) => Choice[]; boxes: Box[]; examples: Fields[] }
@@ -94,7 +97,7 @@ export const TOPICS: Topic[] = [
       { kind: 'poisson', method: 'sor', s2: '0', top: 'sin(pi x)', nx: '24', ny: '24', exact: 'sin(pi x) sinh(pi y)/sinh(pi)' },
       { kind: 'bvp', method: 'fem', f: "y'' + y = x", a: '0', b: '1', left: '0', right: '0', nx: '10', exact: 'x - sin(x)/sin(1)' }] },
 ]
-export const topicOf = (id: string | undefined): Topic => TOPICS.find(t => t.id === id) ?? TOPICS[0]
+export const topicOf = (id: string | undefined): Topic => [...TOPICS, ...PLANS].find(t => t.id === id) ?? TOPICS[0]
 /** All boxes with their values. Empty entries stay empty, and entries that were never made get the default. */
 export function filled(t: Topic, f: Fields): Fields {
   const out: Fields = Object.fromEntries(t.boxes.map(b => [b.k, f[b.k] ?? b.or])), all = t.methods(out)

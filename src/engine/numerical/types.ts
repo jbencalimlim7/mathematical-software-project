@@ -1,5 +1,7 @@
 /** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
-export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde'
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId
+/** The topics of the Optimization page. */
+export type OptId = 'linear' | 'integer' | 'nonlinear' | 'global' | 'goals' | 'transport' | 'assign'
 export interface NumQuery { topic: TopicId; fields: Record<string, string> }
 /** `main` is the chosen method, `other` the one it is compared with, and `true` a reference. */
 export interface Series { name: string; points: [number, number][]; look: 'main' | 'other' | 'true' | 'third'; dots?: boolean; line?: boolean }
@@ -7,7 +9,11 @@ export interface Plot { title: string; xLabel: string; yLabel?: string; logX?: b
 /** A cell is text, or a number with the digits that make sense for its column. */
 export interface Table { title: string; head: string[]; digits: number[]; rows: (string | number)[][]; note?: string; /** The row of the chosen method. */ chosen?: number }
 /** Values of a function of two letters on a grid, `z[j][i]` at `x[i]`, `y[j]`, with the path of a search. */
-export interface Field { title: string; x: number[]; y: number[]; z: number[][]; path?: [number, number][]; names: [string, string]; note?: string }
+export interface Field { title: string; x: number[]; y: number[]; z: number[][]; path?: [number, number][]; names: [string, string]; note?: string; /** Border lines of limits, as x1, y1, x2, y2. Places outside the limits have no height. */ edges?: [number, number, number, number][] }
+/** The places that satisfy limits on two letters: the shaded area, the border of each limit, and lines of equal value. */
+export interface Region { title: string; names: [string, string]; x: [number, number]; y: [number, number]; area: [number, number][]; borders: { name: string; from: [number, number]; to: [number, number] }[]; levels: [number, number][][]; corners: { at: [number, number]; value: number; best: boolean }[]; path?: [number, number][]; whole?: [number, number][]; best?: [number, number]; note?: string }
+/** How sure a result is: proved by the method, the best one nearby, or only the best one that was found. */
+export interface Proof { level: 'proved' | 'local' | 'found'; text: string }
 /** A solution that changes with time, one list of values for each time. */
 export interface Film { title: string; x: number[]; t: number[]; u: number[][]; xLabel: string; note?: string }
 export interface Fact { name: string; value: string | number; digits?: number; tip?: string; /** LaTeX to show in place of the value. */ tex?: string }
@@ -24,7 +30,9 @@ export interface NumAnswer {
   /** How far off the result is. `known` compares with an exact value, and `estimated` does not. */
   error: { value: number; relative: number | null; kind: 'known' | 'estimated' } | null
   facts: Fact[]; notes: string[]; warnings: string[]
-  plots: Plot[]; tables: Table[]; field?: Field; film?: Film
+  plots: Plot[]; tables: Table[]; field?: Field; film?: Film; region?: Region; proof?: Proof
+  /** The tables of a method that works by hand, in their order. */
+  steps?: Table[]
   /** Expressions for the 2D graph. */
   graph: string[]
 }

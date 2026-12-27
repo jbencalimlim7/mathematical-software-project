@@ -13,7 +13,7 @@ import { type Column, lists, SAMPLES } from './data'
 import { migrate } from './migrate'
 import { RAIL } from './pages'
 
-export type Workspace = 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'automata' | 'features'
+export type Workspace = 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'automata' | 'optimize' | 'features'
 export interface Entry {
   id: number
   /** What was typed: LaTeX from the textbook editor, or text. */
@@ -50,7 +50,7 @@ export interface State extends Data {
   busy: string | null; toast: { text: string; bad?: boolean; key: number } | null; palette: boolean; /** The guide is open at the section whose title starts with this text. */ guide: string | null; keyboard: boolean; tool: string; side: number
   /** The last question to the Computer Algebra System. `asked` is what was filled in then. */
   cas: { id: SolverId; asked: string; answer?: CasAnswer; error?: string; busy?: boolean } | null
-  /** The last question of the Numerical page. */
+  /** The last question of the Numerical page or the Optimization page. */
   numerical: { topic: TopicId; asked: string; answer?: NumAnswer; error?: string; busy?: boolean } | null
   /** What is filled in on the pages with forms, such as Statistics and the Computer Algebra System. */
   form: Record<string, string>

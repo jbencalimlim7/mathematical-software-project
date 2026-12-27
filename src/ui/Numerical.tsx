@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { type Box, exampleOf, type Fields, type Topic, topicOf, TOPICS } from '../engine/numerical/topics'
-import type { Field, Film, NumAnswer, Table } from '../engine/numerical/types'
+import { type Box, exampleOf, type Fields, type Topic, TOPICS } from '../engine/numerical/topics'
+import type { Field, Film, NumAnswer, Proof, Region, Table } from '../engine/numerical/types'
+import { PLANS } from '../engine/optimize/topics'
 import { calculate, copy, openNumerical, runNumerical, showGraph } from '../state/actions'
-import { numericalFields } from '../state/numerical'
+import { homeOf, numericalFields } from '../state/numerical'
 import { useStore } from '../state/store'
 import { GuideLink, Icon, IconBtn, MathField, type MathHandle, Tex } from './bits'
 import { Chart, fmt, type G } from './charts'
@@ -12,10 +13,13 @@ import { Keyboard } from './GraphKeyboard'
 import { Spin, stepKey } from './Spin'
 
 /** Numerical methods: one page for every topic, with the error and the convergence of each method. */
-export function Numerical() {
-  const id = useStore(s => s.form.num), fill = useStore(s => s.fill), topic = topicOf(id)
+export const Numerical = () => <Topics list={TOPICS} k="num" />
+/** The best value under limits. It has the same page, with other topics. */
+export const Optimize = () => <Topics list={PLANS} k="opt" />
+function Topics({ list, k }: { list: Topic[]; k: 'num' | 'opt' }) {
+  const id = useStore(s => s.form[k]), fill = useStore(s => s.fill), topic = list.find(t => t.id === id) ?? list[0]
   return <div className="cas num-page">
-    <nav className="card cas-nav" aria-label="Topics"><div>{TOPICS.map(t => <button key={t.id} aria-current={t === topic ? 'page' : undefined} title={t.hint} onClick={() => fill({ num: t.id })}>{t.name}</button>)}</div></nav>
+    <nav className="card cas-nav" aria-label="Topics"><div>{list.map(t => <button key={t.id} aria-current={t === topic ? 'page' : undefined} title={t.hint} onClick={() => fill({ [k]: t.id })}>{t.name}</button>)}</div></nav>
     <Page key={topic.id} topic={topic} />
   </div>
 }
@@ -28,24 +32,27 @@ function Page({ topic }: { topic: Topic }) {
   // Another method answers the same question at once, so that methods are easy to compare
   const change = (k: string, v: string) => { put(k, v); if (shown?.answer && !shown.busy && k !== 'kind') go() }
   const old = !!shown && !shown.busy && shown.asked !== JSON.stringify(q)
-  const boxes = topic.boxes.filter(b => !b.when || b.when(q)), wide = (b: Box) => b.kind === 'lines' || (b.kind === 'math' && (b.k === 'f' || b.k === 'g')), more = boxes.filter(b => b.more)
+  const boxes = topic.boxes.filter(b => !b.when || b.when(q)), plan = homeOf(id).workspace === 'optimize', wide = (b: Box) => b.kind === 'lines' || b.kind === 'grid' || (b.kind === 'math' && (b.k === 'f' || b.k === 'g')), more = boxes.filter(b => b.more)
   const draw = (b: Box) => {
     const v = q[b.k]
-    if (b.kind === 'lines') return <Lines key={b.k} value={v} put={x => put(b.k, x)} go={go} active={h => { active.current = h }} first={first} />
+    if (b.kind === 'lines') return <Lines key={b.k} label={b.label} each={b.each ?? 'Equation'} most={b.most ?? 6} value={v} put={x => put(b.k, x)} go={go} active={h => { active.current = h }} first={first} />
     if (b.kind === 'math') return <div className="lab-group" key={b.k}><span className="small dim" aria-hidden>{b.label}</span><MathLine label={b.label} value={v} onChange={x => put(b.k, x)} onEnter={go} onActive={h => { active.current = h }} first={b.k === 'f' ? first : undefined} /></div>
+    if (b.kind === 'grid') return <label className="lab" key={b.k}>{b.label}<textarea className="field grid-in num" rows={Math.max(3, Math.min(12, v.split('\n').length + 1))} value={v} spellCheck={false} autoComplete="off" onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go() } }} /><span className="small dim">One row on each line, with commas between the numbers. You can also paste from a spreadsheet, or type the name of a stored matrix.</span></label>
     if (b.kind === 'choice') return <label className="lab" key={b.k}>{b.label}<select className="field" value={v} onChange={e => change(b.k, e.target.value)}>{b.options!.map(([o, t]) => <option key={o} value={o}>{t}</option>)}</select></label>
     const input = <input className="field" value={v} placeholder={b.hint} inputMode={b.kind === 'whole' ? 'numeric' : undefined} spellCheck={false} autoComplete="off" autoCapitalize="off" onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (b.kind === 'whole') stepKey(e, x => put(b.k, x), b.min, b.max) }} />
-    return <label className={b.kind === 'text' && (b.k === 'x' || b.k === 'y' || (id === 'ode' && b.k === 'start')) ? 'lab full' : 'lab'} key={b.k}>{b.k === 'n' && id === 'integral' ? COUNT[q.method] ?? b.label : b.label}{b.kind === 'whole' ? <Spin value={v} onChange={x => put(b.k, x)} min={b.min} max={b.max}>{input}</Spin> : input}</label>
+    return <label className={b.kind === 'text' && (b.k === 'x' || b.k === 'y' || b.k === 'supply' || b.k === 'demand' || (id === 'ode' && b.k === 'start')) ? 'lab full' : 'lab'} key={b.k}>{b.k === 'n' && id === 'integral' ? COUNT[q.method] ?? b.label : b.label}{b.kind === 'whole' ? <Spin value={v} onChange={x => put(b.k, x)} min={b.min} max={b.max}>{input}</Spin> : input}</label>
   }
-  return <section className="cas-page" aria-label="Numerical Methods">
+  // On the Optimization page the boxes keep their order, with small ones side by side
+  const rows = boxes.filter(b => !b.more).reduce<Box[][]>((l, b) => { const last = l[l.length - 1]; if (!wide(b) && last && !wide(last[0])) last.push(b); else l.push([b]); return l }, []), name = plan ? 'Optimization' : 'Numerical Methods', rivals = id === 'nonlinear' || id === 'global' || (!plan && methods.length > 1 && !(id === 'pde' && q.kind === 'bvp'))
+  return <section className="cas-page" aria-label={name}>
     <div className="card panel-body stack">
       <header className="row wrap"><div className="grow"><h2 className="cas-title">{topic.name}</h2><p className="dim">{topic.hint}</p></div>
-        <a className="btn quiet s wide-only" href="#numerical" target="_blank" rel="noopener" title="Open Numerical Methods in its own window or tab"><Icon n="window" size={15} />New window</a><GuideLink to="Numerical methods" /></header>
+        <a className="btn quiet s wide-only" href={`#${plan ? 'optimize' : 'numerical'}`} target="_blank" rel="noopener" title={`Open ${name} in its own window or tab`}><Icon n="window" size={15} />New window</a>{plan ? <GuideLink to="Optimization" /> : <GuideLink to="Numerical methods" />}</header>
       <form className="stack" onSubmit={e => { e.preventDefault(); go() }}>
         <div className="num-method">{id === 'pde' && draw(topic.boxes[0])}<label className="lab">Method<select className="field" value={q.method} onChange={e => change('method', e.target.value)}>{methods.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label><p className="small dim">{method.about}</p></div>
-        {boxes.filter(b => wide(b) && !b.more).map(draw)}
-        <div className="cas-small">{boxes.filter(b => !wide(b) && !b.more && b.k !== 'kind').map(draw)}</div>
-        <details className="num-more"><summary>More settings</summary><div className="cas-small">{more.map(draw)}{methods.length > 1 && !(id === 'pde' && q.kind === 'bvp') && <label className="lab">Compare with<select className="field" value={q.versus} onChange={e => change('versus', e.target.value)}><option value="">automatic</option>{methods.filter(m => m.id !== q.method).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}</div></details>
+        {plan ? rows.map(l => (wide(l[0]) ? draw(l[0]) : <div className="cas-small" key={l[0].k}>{l.map(draw)}</div>)) : <>{boxes.filter(b => wide(b) && !b.more).map(draw)}
+        <div className="cas-small">{boxes.filter(b => !wide(b) && !b.more && b.k !== 'kind').map(draw)}</div></>}
+        {(!plan || more.length > 0 || rivals) && <details className="num-more"><summary>More settings</summary><div className="cas-small">{more.map(draw)}{rivals && <label className="lab">Compare with<select className="field" value={q.versus} onChange={e => change('versus', e.target.value)}><option value="">automatic</option>{methods.filter(m => m.id !== q.method).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}</div></details>}
         {keyboard && <Keyboard three={false} enter={topic.button} press={f => { const h = active.current ?? first.current; if (h) f(h) }} onEnter={go} />}
         <div className="row wrap"><button className="btn main-btn" disabled={!!busy}>{topic.button}</button><button type="button" className="btn" aria-pressed={keyboard} onClick={() => set({ keyboard: !keyboard })}><Icon n="keyboard" size={17} />Keyboard</button></div>
       </form>
@@ -57,6 +64,8 @@ function Page({ topic }: { topic: Topic }) {
 const COUNT: Record<string, string> = { trapezoid: 'Strips', midpoint: 'Strips', simpson: 'Strips (even)', romberg: 'Strips (power of 2)', gauss: 'Points', monte: 'Random points' }
 /** An example in a few words: its method and its question. */
 export function describe(t: Topic, x: Fields): string {
+  if (t.boxes.some(b => b.k === 'limits')) { const say = (g: string) => (g === 'max' ? 'highest' : 'lowest'); return t.id === 'goals' ? `${say(x.goal)[0].toUpperCase()}${say(x.goal).slice(1)} ${x.f}, ${say(x.goal2)} ${x.g}` : `${say(x.goal)[0].toUpperCase()}${say(x.goal).slice(1)} ${x.f}${x.limits ? `, ${x.limits.split('\n').slice(0, 2).join(', ')}${x.limits.split('\n').length > 2 ? ', …' : ''}` : ''}`.replace(/<=/g, '≤').replace(/>=/g, '≥') }
+  if (x.cost) { const l = x.cost.split('\n'); return `${t.id === 'assign' ? (x.goal === 'max' ? 'Highest total' : 'Lowest total') : t.methods(x).find(q => q.id === x.method)!.name.replace(/, then.*/, '')}, ${l.length} × ${l[0].split(',').length}` }
   const m = t.methods({ ...x })?.find(q => q.id === x.method)?.name ?? '', what = x.f ? x.f.split('\n').join(', ') : x.x ? `points (${x.x.split(', ').map((v, i) => `${v}, ${x.y.split(', ')[i]}`).join('), (')})` : t.boxes[0].options?.find(o => o[0] === x.kind)?.[1] ?? ''
   return `${m}: ${what}`
 }
@@ -64,41 +73,45 @@ function MathLine({ first, onActive, ...p }: { label: string; value: string; onC
   const own = useRef<MathHandle>(null)
   return <div className="math-in"><MathField {...p} handle={h => { own.current = h; if (first) first.current = h }} onFocus={() => onActive(own.current)} /></div>
 }
-/** One differential equation on each line. */
-function Lines({ value, put, go, active, first }: { value: string; put: (v: string) => void; go: () => void; active: (h: MathHandle | null) => void; first: { current: MathHandle | null } }) {
+/** One differential equation or limit on each line. */
+function Lines({ label, each, most, value, put, go, active, first }: { label: string; each: string; most: number; value: string; put: (v: string) => void; go: () => void; active: (h: MathHandle | null) => void; first: { current: MathHandle | null } }) {
   const lines = value.split('\n'), edit = (i: number, v: string | null) => put((v === null ? lines.filter((_, j) => j !== i) : lines.map((l, j) => (j === i ? v : l))).join('\n'))
-  return <div className="lab-group"><span className="small dim">{lines.length > 1 ? 'Equations' : 'Equation'}</span>
-    {lines.map((l, i) => <div className="row" key={i}><div className="grow"><MathLine label={lines.length > 1 ? `Equation ${i + 1}` : 'Equation'} value={l} onChange={v => edit(i, v)} onEnter={go} onActive={active} first={i ? undefined : first} /></div>{lines.length > 1 && <IconBtn small n="x" label={`Remove equation ${i + 1}`} onClick={() => edit(i, null)} />}</div>)}
-    {lines.length < 6 && <button type="button" className="btn quiet s add-line" onClick={() => put([...lines, ''].join('\n'))}><Icon n="plus" size={15} />Add an equation for a system</button>}
+  return <div className="lab-group"><span className="small dim">{each === 'Equation' ? (lines.length > 1 ? 'Equations' : 'Equation') : label}</span>
+    {lines.map((l, i) => <div className="row" key={i}><div className="grow"><MathLine label={lines.length > 1 ? `${each} ${i + 1}` : each} value={l} onChange={v => edit(i, v)} onEnter={go} onActive={active} first={i || each !== 'Equation' ? undefined : first} /></div>{lines.length > 1 && <IconBtn small n="x" label={`Remove ${each.toLowerCase()} ${i + 1}`} onClick={() => edit(i, null)} />}</div>)}
+    {lines.length < most && <button type="button" className="btn quiet s add-line" onClick={() => put([...lines, ''].join('\n'))}><Icon n="plus" size={15} />{each === 'Equation' ? 'Add an equation for a system' : `Add a ${each.toLowerCase()}`}</button>}
   </div>
 }
 
+const SURE: Record<Proof['level'], [string, string]> = { proved: ['Proved', 'exact'], local: ['Best nearby', 'approximate'], found: ['Best found', 'approximate'] }
 const tiny = (v: number) => (v < 2e-16 ? 'less than 2e−16' : fmt(v, 2))
 function Answer({ a, old }: { a: NumAnswer; old: boolean }) {
-  const e = a.error
+  const e = a.error, forms = a.facts.filter(f => f.tex).map(f => <div key={f.name}><span className="small dim">{f.name}</span><Tex s={f.tex!} block /></div>)
   return <article className={`card panel-body stack cas-answer${old ? ' old' : ''}`} aria-label="Answer">
     {old && <p className="small warn">The input has changed since this answer. Select the button again.</p>}
     <div className="cas-asked dim"><Tex s={a.asked} block /></div>
     <div className="cas-big"><Tex s={a.answer} block /></div>
     <p>{a.say}</p>
     {e && <p className="num-error"><span className={`tag ${e.kind === 'known' ? 'exact' : 'approximate'}`}>{e.kind === 'known' ? 'Error' : 'Estimated error'}</span> <b className="num">{tiny(e.value)}</b>{e.relative !== null && Number.isFinite(e.relative) && e.value >= 2e-16 && <span className="dim num"> or {e.relative < 2e-16 ? 'less than 2e−14' : fmt(100 * e.relative, 2)}% of the value</span>}</p>}
+    {a.proof && <p className="num-error"><span className={`tag ${SURE[a.proof.level][1]}`}>{SURE[a.proof.level][0]}</span> {a.proof.text}</p>}
     {a.warnings.map(w => <p key={w} className="warn">{w}</p>)}
     {!!a.facts.length && <Facts wide rows={a.facts.filter(f => !f.tex).map(f => [f.name, typeof f.value === 'number' ? fmt(f.value, f.digits) : f.value, f.tip])} />}
-    {a.facts.filter(f => f.tex).map(f => <div key={f.name}><span className="small dim">{f.name}</span><Tex s={f.tex!} block /></div>)}
-    <div className="charts">{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
+    {!a.steps && forms}
+    <div className="charts">{a.region && <RegionChart r={a.region} />}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
     {a.notes.map(n => <p key={n} className="small dim">{n}</p>)}
     {[...a.tables].reverse().map((t, i) => i ? <details key={t.title} className="num-more"><summary>{t.title}</summary><Rows t={t} /></details> : <section key={t.title} className="stack"><h3>{t.title}</h3><Rows t={t} /></section>)}
+    {a.steps && forms.length > 0 && <details className="num-more"><summary>Other ways to write the problem</summary><div className="stack">{forms}</div></details>}
+    {!!a.steps?.length && <details className="num-more"><summary>Every step of the method ({a.steps.length} {a.steps.length === 1 ? 'table' : 'tables'})</summary><div className="stack">{a.steps.map(t => <section key={t.title} className="stack"><h3>{t.title}</h3><Rows t={t} /></section>)}</div></details>}
     <div className="row wrap">
       {!!a.graph.length && <button className="btn s" onClick={() => showGraph({ items: a.graph, three: a.graph[0].startsWith('z') })}><Icon n="graph" size={15} />Graph</button>}
       {a.store && <button className="btn s" onClick={() => { useStore.getState().set({ workspace: 'calculator' }); void calculate(a.store) }}><Icon n="calculator" size={15} />Send to UltraCalc</button>}
       {a.store && <button className="btn quiet s" onClick={() => copy(a.store.replace(/approx\(([^()]*(?:\([^()]*\))?)\)/g, '$1'))}>Copy</button>}
-      <button className="btn quiet s" onClick={() => copy(a.tables.map(t => [t.title, t.head.join('\t'), ...t.rows.map(r => r.join('\t'))].join('\n')).join('\n\n'))}>Copy the tables</button>
+      <button className="btn quiet s" onClick={() => copy([...a.tables, ...(a.steps ?? [])].map(t => [t.title, t.head.join('\t'), ...t.rows.map(r => r.join('\t'))].join('\n')).join('\n\n'))}>Copy the tables</button>
     </div>
   </article>
 }
 function Rows({ t }: { t: Table }) {
   return <><div className="scroll-x num-rows" tabIndex={0} role="region" aria-label={t.title}><table className="data"><thead><tr>{t.head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
-    <tbody>{t.rows.map((r, i) => <tr key={i} aria-current={t.chosen === i || undefined}>{r.map((v, j) => typeof v === 'number' ? <td key={j} className="num">{fmt(v, t.digits[j] || 9)}</td> : j ? <td key={j}>{v}</td> : <th key={j}>{v}</th>)}</tr>)}</tbody></table></div>{t.note && <p className="small dim">{t.note}</p>}</>
+    <tbody>{t.rows.map((r, i) => <tr key={i} aria-current={t.chosen === i || undefined}>{r.map((v, j) => typeof v === 'number' ? <td key={j} className="num">{fmt(v, t.digits[j] || 9)}</td> : j ? <td key={j} className={/^[-\d]/.test(v) ? 'num' : undefined}>{v.replace(/^-(?=\d)/, '−')}</td> : <th key={j}>{v}</th>)}</tr>)}</tbody></table></div>{t.note && <p className="small dim">{t.note}</p>}</>
 }
 
 /** A solution that changes with time, with a slider for the time. */
@@ -111,6 +124,20 @@ function FilmChart({ f }: { f: Film }) {
     {g => <><path d={path(f.u[0], g)} fill="none" stroke="var(--text2)" strokeWidth={1.5} strokeDasharray="5 5" /><path d={path(f.u[k], g)} fill="none" stroke="var(--c1)" strokeWidth={2.2} /></>}
   </Chart>
     <div className="row"><IconBtn small n={play ? 'stop' : 'play'} label={play ? 'Stop' : 'Play from the start'} onClick={() => { if (!play) setAt(0); setPlay(!play) }} /><input className="grow" type="range" min={0} max={n - 1} value={k} aria-label="Time" aria-valuetext={`t = ${fmt(f.t[k], 4)}`} onChange={e => { setPlay(false); setAt(+e.target.value) }} /></div></div>
+}
+/** The region that limits on two letters allow, with their borders, the corners and lines of equal value. */
+function RegionChart({ r }: { r: Region }) {
+  const [on, setOn] = useState(-1), line = (q: [number, number][], g: G) => q.map((c, i) => `${i ? 'L' : 'M'}${g.X(c[0]).toFixed(1)},${g.Y(c[1]).toFixed(1)}`).join('')
+  return <div><Chart title={r.title} x={r.x} y={r.y} xLabel={r.names[0]} height={340} yLabel={`Up: ${r.names[1]}. ${r.note ?? ''}`} legend={[['var(--c1)', 'Allowed', 'box'], ['var(--text2)', 'Border of a limit', 'line'], ...(r.path && r.path.length > 1 ? [['var(--c2)', 'Path of the method', 'line'] as [string, string, 'line']] : []), ...(r.best ? [['var(--c2)', 'Best point', 'dot'] as [string, string, 'dot']] : [])]}
+    tip={(g, px, py) => { const near = r.corners.map(c => ({ c, d: Math.hypot(g.X(c.at[0]) - px, g.Y(c.at[1]) - py) })).sort((a, b) => a.d - b.d)[0]; return near && near.d < 24 ? { px: g.X(near.c.at[0]), py: g.Y(near.c.at[1]), lines: [`Value ${fmt(near.c.value, 7)}`, `${r.names[0]} = ${fmt(near.c.at[0], 6)}`, `${r.names[1]} = ${fmt(near.c.at[1], 6)}`] } : null }}>
+    {g => <>{r.area.length > 1 && <path d={`${line(r.area, g)}Z`} fill="var(--c1)" fillOpacity={0.2} stroke="var(--c1)" strokeWidth={r.area.length < 3 ? 4 : 1.5} />}
+      {r.borders.map((b, i) => <line key={i} x1={g.X(b.from[0])} y1={g.Y(b.from[1])} x2={g.X(b.to[0])} y2={g.Y(b.to[1])} stroke={i === on ? 'var(--text)' : 'var(--text2)'} strokeWidth={i === on ? 3 : 1.3} />)}
+      {r.levels.map((l, i) => <path key={i} d={line(l, g)} stroke="var(--c2)" strokeWidth={i ? 1 : 1.8} strokeDasharray="6 5" strokeOpacity={i ? 0.55 : 1} fill="none" />)}
+      {r.whole?.map((c, i) => <circle key={i} cx={g.X(c[0])} cy={g.Y(c[1])} r={2.6} fill="var(--c1)" />)}
+      {!r.whole && r.corners.map((c, i) => <circle key={i} cx={g.X(c.at[0])} cy={g.Y(c.at[1])} r={4} fill="var(--surface)" stroke="var(--c1)" strokeWidth={2} />)}
+      {r.path && r.path.length > 1 && <path d={line(r.path, g)} fill="none" stroke="var(--c2)" strokeWidth={2.4} strokeLinejoin="round" />}
+      {r.best && <circle cx={g.X(r.best[0])} cy={g.Y(r.best[1])} r={6} fill="var(--c2)" stroke="var(--surface)" strokeWidth={2} />}</>}
+  </Chart>{r.borders.length > 1 && <div className="row wrap borders"><span className="small dim">Show the border of</span>{r.borders.map((b, i) => <button key={i} type="button" className="btn quiet s" aria-pressed={i === on} onClick={() => setOn(i === on ? -1 : i)}>{b.name}</button>)}</div>}</div>
 }
 const BANDS = 14
 /** Heights over a rectangle as bands of one colour, from pale to strong, with the path of a search on top. */
@@ -134,6 +161,6 @@ function FieldChart({ f }: { f: Field }) {
   const x: [number, number] = [f.x[0], f.x[nx - 1]], y: [number, number] = [f.y[0], f.y[ny - 1]], path = f.path
   return <Chart title={f.title} x={x} y={y} xLabel={f.names[0]} height={330} legend={path ? [['var(--c2)', 'Steps', 'line']] : undefined} yLabel={`Up: ${f.names[1]}. Faint is low (${fmt(lo, 4)}), and strong is high (${fmt(hi, 4)}). ${f.note ?? ''}`}
     tip={(g, px, py) => { const i = Math.round(((g.ux(px) - x[0]) / (x[1] - x[0])) * (nx - 1)), j = Math.round(((g.y0 - py) / g.h) * (ny - 1)); return f.z[j]?.[i] === undefined ? null : { px: g.X(f.x[i]), py: g.Y(f.y[j]), lines: [fmt(f.z[j][i], 6), `${f.names[0]} = ${fmt(f.x[i], 4)}`, `${f.names[1]} = ${fmt(f.y[j], 4)}`] } }}>
-    {g => <>{src && <image href={src} x={g.x0} y={g.y0 - g.h} width={g.w} height={g.h} preserveAspectRatio="none" />}{path && <><path d={path.map((q, i) => `${i ? 'L' : 'M'}${g.X(q[0]).toFixed(1)},${g.Y(q[1]).toFixed(1)}`).join('')} fill="none" stroke="var(--c2)" strokeWidth={2} />{path.length < 80 && path.map((q, i) => <circle key={i} cx={g.X(q[0])} cy={g.Y(q[1])} r={3} fill="var(--c2)" stroke="var(--surface)" strokeWidth={1} />)}<circle cx={g.X(path[path.length - 1][0])} cy={g.Y(path[path.length - 1][1])} r={6} fill="none" stroke="var(--text)" strokeWidth={2.5} /></>}</>}
+    {g => <>{src && <image href={src} x={g.x0} y={g.y0 - g.h} width={g.w} height={g.h} preserveAspectRatio="none" />}{f.edges && <path d={f.edges.map(q => `M${g.X(q[0]).toFixed(1)},${g.Y(q[1]).toFixed(1)}L${g.X(q[2]).toFixed(1)},${g.Y(q[3]).toFixed(1)}`).join('')} fill="none" stroke="var(--text)" strokeWidth={1.7} />}{path && <><path d={path.map((q, i) => `${i ? 'L' : 'M'}${g.X(q[0]).toFixed(1)},${g.Y(q[1]).toFixed(1)}`).join('')} fill="none" stroke="var(--c2)" strokeWidth={2} />{path.length < 80 && path.map((q, i) => <circle key={i} cx={g.X(q[0])} cy={g.Y(q[1])} r={3} fill="var(--c2)" stroke="var(--surface)" strokeWidth={1} />)}<circle cx={g.X(path[path.length - 1][0])} cy={g.Y(path[path.length - 1][1])} r={6} fill="none" stroke="var(--text)" strokeWidth={2.5} /></>}</>}
   </Chart>
 }

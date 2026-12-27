@@ -2,12 +2,13 @@ import { type ReactNode, useState } from 'react'
 import { openNumerical, openSolver } from '../state/actions'
 import { SOLVERS } from '../state/cas'
 import { TOPICS } from '../engine/numerical/topics'
+import { PLANS } from '../engine/optimize/topics'
 import { AUTOMATA, BOXES, inRail, PAGES, RAIL, SPACES, spaceOf } from '../state/pages'
 import { useStore, type Workspace } from '../state/store'
 import { Icon } from './bits'
 import { TOOLS } from './tools'
 
-const GROUPS: [string, Workspace[]][] = [['Calculate and solve', ['calculator', 'cas', 'matrix', 'numerical']], ['Draw', ['graph', 'graph3d', 'geometry']], ['Data and chance', ['stats', 'mathbox']], ['Build your own', ['programs', 'automata']]]
+const GROUPS: [string, Workspace[]][] = [['Calculate and solve', ['calculator', 'cas', 'matrix', 'numerical']], ['Draw', ['graph', 'graph3d', 'geometry']], ['Data and chance', ['stats', 'mathbox']], ['Advanced mathematics', ['optimize', 'automata']], ['Build your own', ['programs']]]
 interface Part { name: string; hint: string; run: () => void }
 const S = useStore.getState
 /** The tools and pages inside a feature, each of which opens directly. */
@@ -15,6 +16,7 @@ const PARTS: Partial<Record<Workspace, { title: string; list: Part[] }>> = {
   calculator: { title: 'Tools', list: TOOLS.map(t => ({ name: t.name, hint: t.hint, run: () => S().set({ workspace: 'calculator', tool: t.id }) })) },
   cas: { title: 'Solvers', list: SOLVERS.map(q => ({ name: q.name, hint: q.hint, run: () => openSolver(q.id) })) },
   numerical: { title: 'Topics', list: TOPICS.map(t => ({ name: t.name, hint: t.hint, run: () => openNumerical(t.id) })) },
+  optimize: { title: 'Topics', list: PLANS.map(t => ({ name: t.name, hint: t.hint, run: () => openNumerical(t.id) })) },
   stats: { title: 'Pages', list: PAGES.map(p => ({ name: p.name, hint: p.hint, run: () => { S().fill({ tab: p.id }); S().set({ workspace: 'stats' }) } })) },
   automata: { title: 'Parts', list: AUTOMATA.map(a => ({ name: a.name, hint: a.hint, run: () => { S().fill({ 'auto.tab': a.id }); S().set({ workspace: 'automata' }) } })) },
   mathbox: { title: 'Pages', list: BOXES.map(b => ({ name: b.name, hint: b.hint, run: () => { S().fill({ box: b.id }); S().set({ workspace: 'mathbox' }) } })) },
