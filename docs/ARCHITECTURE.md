@@ -85,7 +85,7 @@ The fields of the Statistics pages live in the store as one record of text (`for
 
 ## Addresses and windows
 
-[state/route.ts](../src/state/route.ts) keeps the workspace in the address (`#cas`, `#graph`), so Back works and any workspace can have its own window. The workspace is not saved in the session. When one window saves, the others load the shared data through the browser's `storage` event.
+[state/pages.ts](../src/state/pages.ts) lists the workspaces. The menu bar, the All features page, the side bar and the command search are all built from it, and `RAIL` holds what the side bar shows by default. [state/route.ts](../src/state/route.ts) keeps the workspace in the address (`#cas`, `#graph`), so Back works and any workspace can have its own window. The workspace is not saved in the session. When one window saves, the others load the shared data through the browser's `storage` event.
 
 ## Conventions
 

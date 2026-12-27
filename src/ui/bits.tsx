@@ -17,6 +17,7 @@ export const Tex = memo(function Tex({ s, block, label }: { s: string; block?: b
 export const KeyLabel = ({ s }: { s: string }) => (s[0] === '$' ? <Tex s={s.slice(1)} /> : <>{s}</>)
 
 const PATHS: Record<string, string> = {
+  features: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', menu: 'M4 7h16M4 12h16M4 17h16', check: 'M5 12.5l4.5 4.5L19 7',
   calculator: 'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01',
   graph: 'M4 3v17h17M7 16c4 0 4-10 7-10s3 6 6 6', matrix: 'M7 4H4v16h3M17 4h3v16h-3M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01',
   graph3d: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5', stats: 'M4 20h17M7 20v-6M12 20V5M17 20v-9',

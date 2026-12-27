@@ -34,7 +34,7 @@ export const TOOLS: { id: string; name: string; hint: string; view: () => ReactN
 export function Tools({ id }: { id: string }) {
   const set = useStore(s => s.set), tool = TOOLS.find(t => t.id === id) ?? TOOLS[0]
   return <aside className="card panel" aria-label="Tools">
-    <div className="tools-nav" role="group" aria-label="Choose a tool">{TOOLS.map(t => <button key={t.id} aria-pressed={t.id === tool.id} title={t.hint} onClick={() => set({ tool: t.id })}>{t.name}</button>)}</div>
+    <div className="tool-pick"><select className="field" aria-label="Tool" value={tool.id} onChange={e => set({ tool: e.target.value })}>{TOOLS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select><p className="small dim">{tool.hint}</p></div>
     <div className="panel-body stack"><Fragment key={tool.id}>{tool.view()}</Fragment></div>
   </aside>
 }

@@ -23,7 +23,7 @@ What do you want to do? Select a line to jump to the steps.
 
 ### The screen
 
-UltraMath opens on **Home**, which shows every feature. Select one to open it. The buttons on the left (at the bottom on a phone) switch between the parts at any time, and the Back button of the browser works too.
+UltraMath opens on **Home**, which introduces the main parts. The side bar on the left (at the bottom on a phone) switches between them, and the Back button of the browser works too. Programs and Math Box are not in the side bar at first: open them from the **Features** menu, or [add them to the side bar](#menu-bar-and-side-bar).
 
 | Workspace | Use it for | Keys |
 |---|---|---|
@@ -42,13 +42,35 @@ All of them share the same memory. A number, a function, a matrix or a column of
 
 - **Words bar**, at the top: type a question in plain English and press Enter.
 - **RAD / DEG / GRAD**, at the top right: the angle unit. Check it before you use sin, cos or tan.
-- **Settings**, beside it: decimal places, number of digits and the form of complex numbers.
-- **Question mark**: opens this guide at the part for the screen that you are on.
-- **Commands**, or Ctrl+K: search every tool and operation by name.
 - **Undo and redo** cover variables, graphs, matrices, data, figures and programs.
 - The **sun or moon** button at the upper right, beside undo, switches between light and dark mode.
 
 Your work is saved in this browser, so it is still there next time.
+
+### Menu bar and side bar
+
+The menu bar is at the top. On a narrow screen, select **Menu** to see all of it.
+
+| Menu | What is in it |
+|---|---|
+| Features | Every part of the app, and the page **All features** |
+| Edit | Undo, redo, copy the last answer, clear the history |
+| View | Dark or light mode, this page in a new window, what the side bar shows |
+| Settings | Angle unit, decimal places, number of digits, form of complex numbers |
+| Help | The guide for this page, keyboard shortcuts, and a search of all commands (Ctrl+K) |
+
+**All features** lists everything on one page. Type in the box to find a feature, tool or solver, and press Enter to open the first one.
+
+To choose what the side bar shows:
+
+1. Open **Features**, then **All features**.
+2. Turn the switch beside a feature on or off. The side bar changes at once, and the choice is saved.
+3. To go back to the first set, select **Reset the side bar**.
+
+A feature that is not in the side bar still works. Open it from the menu bar, with its Alt key or in words.
+
+- Try: `open all features`
+- Try: `open programs`
 
 ## Ask in words
 
@@ -114,7 +136,7 @@ UltraCalc is the main calculator. Use the on-screen keys, your own keyboard, or 
 
 ### Tools
 
-The panel beside the keys holds the tools. On a phone it is below them.
+The panel beside the keys holds the tools. On a phone it is below them. Choose a tool from the list at the top of the panel.
 
 | Tool | Use it to |
 |---|---|
@@ -332,7 +354,7 @@ In the calculator, a column is a list with the name of the column: `mean(hours)`
 
 ## Computer Algebra System
 
-This page holds the solvers. Each one gives the answer and, where it can, the working and a check. Open it with **CAS** in the menu or Alt+6.
+This page holds the solvers. Each one gives the answer and, where it can, the working and a check. Open it with **CAS** in the side bar or Alt+6.
 
 ### Solve step by step
 
@@ -412,7 +434,7 @@ The buttons under the answer appear when they fit it.
 
 ### Open it in its own window
 
-Select **New window** at the top of the page to keep the solvers beside your graph or calculator. Both windows share the same variables, graphs and data. Any workspace can have its own window: open its button in the menu in a new tab.
+Select **New window** at the top of the page to keep the solvers beside your graph or calculator. Both windows share the same variables, graphs and data. Any workspace can have its own window: open the **View** menu there and select **Open this page in a new window**.
 
 ## Choose a test
 
@@ -489,7 +511,7 @@ The **Probability** page has four parts. Fractions, decimals and percentages all
 
 ## Geometry
 
-A figure here is built from points. Move a point, and everything that depends on it moves too. That shows which facts are always true. Open it with **Geometry** in the menu or Alt+7.
+A figure here is built from points. Move a point, and everything that depends on it moves too. That shows which facts are always true. Open it with **Geometry** in the side bar or Alt+7.
 
 ### Draw your first figure
 
@@ -550,7 +572,7 @@ A point on a line or circle can travel by itself: select it, then select the pla
 
 ## Programs
 
-Write the steps of a calculation once and run them as often as you like. The language follows Python, numbers stay exact, and every function of the calculator works. Open it with **Programs** in the menu or Alt+8.
+Write the steps of a calculation once and run them as often as you like. The language follows Python, numbers stay exact, and every function of the calculator works. Open it with **Programs** in the Features menu or Alt+8.
 
 ### Write your first program
 
@@ -611,7 +633,7 @@ Programs that you saved before, with `end` and `repeat`, still run and can be ch
 
 ## Math Box
 
-Five small experiments for class or for curiosity. Open it with **Math Box** in the menu or Alt+9.
+Five small experiments for class or for curiosity. Open it with **Math Box** in the Features menu or Alt+9.
 
 ### Roll dice and toss coins
 
@@ -659,6 +681,7 @@ Terms are exact while they are short, and decimals after that. A pattern that th
 | Arrow keys, Delete, Esc | Move or delete the selected point, or put the tool away, when the geometry plane is selected |
 | Ctrl+Enter | Run the program, in the editor |
 | Ctrl+K | Search all commands |
+| Arrow keys, Enter, Esc | Move through the menu bar, choose, or close a menu |
 | / | Go to the words bar, when you are not typing |
 | ? | Open this guide, when you are not typing |
 | Ctrl+Z, Ctrl+Y | Undo, redo |

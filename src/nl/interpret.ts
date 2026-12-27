@@ -29,7 +29,7 @@ export type Intent =
   | { op: 'currency'; value: string; from: string; to: string; rate?: Exchange; say: string }
   | { op: 'base'; expr: string; base: number; say: string }
   | { op: 'setting'; key: 'angle' | 'theme' | 'digits'; value: string; say: string }
-  | { op: 'open'; workspace: 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox'; set?: Record<string, string>; say: string }
+  | { op: 'open'; workspace: 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'features'; set?: Record<string, string>; say: string }
   /** Opens a solver of the Computer Algebra System, for a question that has no form in the calculator. */
   | { op: 'solver'; id: SolverId; fields: { f: string; v?: string; c?: string }; say: string }
   /** Fills in a page of the Statistics section and opens it. */
@@ -95,6 +95,7 @@ export function interpret(input: string, ctx: NlContext): Intent {
   if ((m = /\b(\d+)\s+(?:significant\s+)?(?:digits|figures)$/.exec(low)) && /^(?:use|set|show|with)\b/.test(low)) return { op: 'setting', key: 'digits', value: m[1], say: `Show ${m[1]} significant digits` }
   const lab = labs(low)
   if (lab) return lab
+  if (/^(?:(?:open|go to|show)\s+)?(?:(?:all|the|list of)\s+)*features(?:\s+(?:page|list))?$/.test(low)) return { op: 'open', workspace: 'features', say: 'Open all features' }
   if ((m = /^(?:open|go(?: to)?|switch to|show)\s+(?:the\s+)?(home|start|cas|computer algebra|algebra|solvers?)(?:\s+(?:page|system|section|workspace))*$/.exec(low))) return { op: 'open', workspace: /^(?:home|start)/.test(m[1]) ? 'home' : 'cas', say: `Open ${m[1]}` }
   if ((m = /^(?:open|go to|switch to|show)\s+(?:the\s+)?((?:ultra)?calc(?:ulator)?|(?:3d|three[\s-]dimensional)\s+graph(?:ing|s)?|(?:2d\s+)?graph(?:ing|s)?|matri(?:x|ces)|statistics|stats|data(?:\s+table)?|regression|distributions?|probability|tests)(?:\s+(?:workspace|workbench|calculator|section|page))?$/.exec(low))) {
     const page = { r: 'fit', t: 'tests', p: 'prob' }[m[1][0]] ?? (m[1].startsWith('dist') ? 'dist' : undefined), w = /^(?:ultra)?calc/.test(m[1]) ? 'calculator' : /^(?:3d|three)/.test(m[1]) ? 'graph3d' : /graph/.test(m[1]) ? 'graph' : m[1][0] === 'm' ? 'matrix' : 'stats'

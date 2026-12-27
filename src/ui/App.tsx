@@ -3,11 +3,11 @@ import { ask, copy, openSolver, runMatrixOp } from '../state/actions'
 import { cancelAll } from '../state/client'
 import { type Workspace, useStore } from '../state/store'
 import { DISTS } from '../engine/distributions'
-import { BOXES, PAGES, SPACES, TESTS } from '../state/pages'
+import { BOXES, PAGES, SPACES, spaceOf, TESTS } from '../state/pages'
 import { SOLVERS } from '../state/cas'
 import { OPS } from '../engine/linalg/index'
-import { Icon, IconBtn, Seg } from './bits'
-import { Spin } from './Spin'
+import { Icon, IconBtn } from './bits'
+import { MenuBar } from './Menu'
 import { Calculator } from './Calculator'
 import { TOOLS } from './tools'
 const Graph = lazy(() => import('./Graph').then(m => ({ default: m.Graph })))
@@ -15,15 +15,16 @@ const Guide = lazy(() => import('./Guide').then(m => ({ default: m.Guide })))
 const Space = lazy(() => import('./Space').then(m => ({ default: m.Space })))
 const Stats = lazy(() => import('./Stats').then(m => ({ default: m.Stats })))
 const Home = lazy(() => import('./Home').then(m => ({ default: m.Home })))
+const Features = lazy(() => import('./Features').then(m => ({ default: m.Features })))
 const Cas = lazy(() => import('./Cas').then(m => ({ default: m.Cas })))
 const Geometry = lazy(() => import('./Geometry').then(m => ({ default: m.Geometry })))
 const Programs = lazy(() => import('./Programs').then(m => ({ default: m.Programs })))
 const MathBox = lazy(() => import('./MathBox').then(m => ({ default: m.MathBox })))
 const Matrix = lazy(() => import('./Matrix').then(m => ({ default: m.Matrix })))
 
-const spaceOf = (id: Workspace) => SPACES.find(s => s.id === id)!
 const EXAMPLES: Record<Workspace, string> = {
   home: 'Ask in words: 15% of 240, plot sin x, solve x^2 = 5x - 6',
+  features: 'Ask in words: 15% of 240, plot sin x, solve x^2 = 5x - 6',
   cas: 'Ask in words: solve x + y = 3 and x - y = 1, factor x^4 - 1, integrate x e^x',
   calculator: 'Ask in words: derivative of x^2 sin x, 15% of 240, solve x^2 = 5x - 6',
   graph: 'Ask in words: plot sin x from -pi to pi, area between x^2 and x + 2',
@@ -59,10 +60,11 @@ export function App() {
       <div className="backdrop" aria-hidden><i /><i /></div>
       <nav className="rail" aria-label="Workspaces">
         <svg className="brand" viewBox="0 0 40 40" aria-hidden><rect width="40" height="40" rx="11" fill="var(--raised)" /><path d="M7 27C14 27 14 11 20 11s6 16 13 16" fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" /><circle cx="20" cy="11" r="3" fill="var(--accent2)" /></svg>
-        {SPACES.map(({ id, name, title, key }) => <a key={id} href={`#${id}`} aria-current={s.workspace === id ? 'page' : undefined} title={`${title} (Alt+${key})`}><Icon n={id} size={22} />{name}</a>)}
+        {SPACES.filter(p => s.rail.includes(p.id)).map(({ id, name, title, key }) => <a key={id} href={`#${id}`} aria-current={s.workspace === id ? 'page' : undefined} title={`${title} (Alt+${key})`}><Icon n={id} size={22} />{name}</a>)}
       </nav>
       <header className="top">
         <h1 className="name">UltraMath <small>by JB Calimlim</small></h1>
+        <MenuBar />
         <Ask />
         {s.busy && <button className="btn" onClick={cancelAll}><Icon n="stop" size={14} />Stop</button>}
         <span className="spring" />
@@ -70,11 +72,8 @@ export function App() {
         <IconBtn n="undo" label="Undo a change to variables, graphs, matrices or data" onClick={s.undo} disabled={!s.past.length} />
         <IconBtn n="redo" label="Redo" onClick={s.redo} disabled={!s.future.length} />
         <button className="btn" title="Angle unit. Click to change." onClick={() => s.setting({ angle: s.settings.angle === 'deg' ? 'rad' : s.settings.angle === 'rad' ? 'grad' : 'deg' })}><span className="sr">Angle unit: </span>{s.settings.angle.toUpperCase()}</button>
-        <Settings />
-        <IconBtn n="help" label="Guide: how to use the app (?)" onClick={() => s.set({ guide: spaceOf(s.workspace).guide })} />
-        <button className="btn quiet" onClick={() => s.set({ palette: true })}><Icon n="search" size={16} /><span className="hide-s">Commands</span><kbd className="hide-s">Ctrl K</kbd></button>
       </header>
-      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : <Matrix />}</Suspense></main>
+      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'features' ? <Features /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : <Matrix />}</Suspense></main>
       {s.palette && <Palette />}
       {s.guide !== null && <Suspense><Guide /></Suspense>}
       <div role="status" aria-live="polite">{s.toast && <div key={s.toast.key} className={`toast${s.toast.bad ? ' bad' : ''}`}>{s.toast.text}</div>}</div>
@@ -91,27 +90,13 @@ function Ask() {
     <button className="btn main-btn icon" aria-label="Run" disabled={!!busy || !text.trim()}><Icon n="go" size={16} /></button>
   </form>
 }
-function Settings() {
-  const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), { settings: v, setting, theme, set } = useStore()
-  useEffect(() => { if (!open) return; const f = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current?.contains(e.target as Node)) setOpen(false) }; addEventListener('pointerdown', f); addEventListener('keydown', f); return () => { removeEventListener('pointerdown', f); removeEventListener('keydown', f) } }, [open])
-  return <div ref={box} style={{ position: 'relative' }}>
-    <IconBtn n="gear" label="Settings: number format and theme" onClick={() => setOpen(!open)} aria-expanded={open} />
-    {open && <div className="pop stack" style={{ right: 0, top: 42, width: 300 }} role="dialog" aria-label="Settings">
-      <div className="lab small dim">Decimal notation<Seg label="Decimal notation" value={v.notation} onChange={notation => setting({ notation })} options={[['norm', 'Norm'], ['fix', 'Fix'], ['sci', 'Sci'], ['eng', 'Eng']]} /></div>
-      {(v.notation === 'fix' || v.notation === 'sci') && <label className="lab">{v.notation === 'fix' ? 'Decimal places' : 'Significant digits'}<Spin value={String(v.places)} min={v.notation === 'fix' ? 0 : 1} max={50} onChange={t => setting({ places: +t })}><input className="field" type="number" min={v.notation === 'fix' ? 0 : 1} max={50} value={v.places} onChange={e => setting({ places: Math.max(0, Math.min(50, +e.target.value || 0)) })} /></Spin></label>}
-      <label className="lab">Digits shown (up to 200)<Spin value={String(v.digits)} min={3} max={200} onChange={t => setting({ digits: +t })}><input className="field" type="number" min={3} max={200} value={v.digits} onChange={e => setting({ digits: Math.max(1, Math.min(200, Math.round(+e.target.value) || 12)) })} /></Spin></label>
-      <div className="lab small dim">Complex numbers<Seg label="Complex numbers" value={v.complexForm} onChange={complexForm => setting({ complexForm })} options={[['rect', 'a + bi'], ['polar', 'r∠θ']]} /></div>
-      <div className="lab small dim">Theme<Seg label="Theme" value={theme} onChange={theme => set({ theme })} options={[['dark', 'Dark'], ['light', 'Light']]} /></div>
-    </div>}
-  </div>
-}
 interface Command { name: string; hint?: string; key?: string; run: () => void }
 function Palette() {
   const [q, setQ] = useState(''), [at, setAt] = useState(0), set = useStore(s => s.set), list = useRef<HTMLUListElement>(null)
   const all = useMemo<Command[]>(() => {
     const S = useStore.getState, go = (p: Parameters<typeof set>[0]) => () => S().set(p)
     return [
-      ...SPACES.map(s => ({ name: `Open ${s.title}`, key: `Alt ${s.key}`, run: go({ workspace: s.id }) })),
+      ...SPACES.map(s => ({ name: `Open ${s.title}`, key: s.key === undefined ? undefined : `Alt ${s.key}`, run: go({ workspace: s.id }) })),
       ...SOLVERS.map(q => ({ name: `Solver: ${q.name}`, hint: q.hint, run: () => openSolver(q.id) })),
       ...TOOLS.map(t => ({ name: `Tool: ${t.name}`, hint: t.hint, run: go({ workspace: 'calculator', tool: t.id }) })),
       { name: 'Open the guide', hint: 'How to use the app', key: '?', run: go({ guide: '' }) }, { name: 'Graph keyboard on or off', run: () => S().set({ workspace: S().workspace === 'graph3d' ? 'graph3d' : 'graph', keyboard: !S().keyboard }) },

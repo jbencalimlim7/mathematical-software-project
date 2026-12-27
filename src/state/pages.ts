@@ -1,12 +1,18 @@
 import type { Workspace } from './store'
 
 /** The workspaces in the order of the menu. `guide` is the guide section that explains each one, and `key` opens it with Alt. */
-export const SPACES: { id: Workspace; name: string; title: string; key: number; guide: string }[] = [
-  { id: 'home', name: 'Home', title: 'Home', key: 0, guide: 'Start here' }, { id: 'calculator', name: 'UltraCalc', title: 'UltraCalc', key: 1, guide: 'UltraCalc' }, { id: 'graph', name: 'Graph', title: '2D Graph', key: 2, guide: '2D Graph' },
-  { id: 'graph3d', name: '3D Graph', title: '3D Graph', key: 3, guide: '3D Graph' }, { id: 'matrix', name: 'Matrix', title: 'Matrix', key: 4, guide: 'Matrix' }, { id: 'stats', name: 'Statistics', title: 'Statistics', key: 5, guide: 'Statistics' },
-  { id: 'cas', name: 'CAS', title: 'Computer Algebra System', key: 6, guide: 'Computer Algebra System' },
-  { id: 'geometry', name: 'Geometry', title: 'Geometry', key: 7, guide: 'Geometry' }, { id: 'programs', name: 'Programs', title: 'Programs', key: 8, guide: 'Programs' }, { id: 'mathbox', name: 'Math Box', title: 'Math Box', key: 9, guide: 'Math Box' },
+export const SPACES: { id: Workspace; name: string; title: string; key?: number; guide: string; about: string }[] = [
+  { id: 'home', name: 'Home', title: 'Home', key: 0, guide: 'Start here', about: 'An overview, with live examples.' }, { id: 'calculator', name: 'UltraCalc', title: 'UltraCalc', key: 1, guide: 'UltraCalc', about: 'A scientific calculator with textbook input and small tools.' }, { id: 'graph', name: 'Graph', title: '2D Graph', key: 2, guide: '2D Graph', about: 'Curves and regions in the plane.' },
+  { id: 'graph3d', name: '3D Graph', title: '3D Graph', key: 3, guide: '3D Graph', about: 'Surfaces and curves in space.' }, { id: 'matrix', name: 'Matrix', title: 'Matrix', key: 4, guide: 'Matrix', about: 'A workbench for matrices and linear systems.' }, { id: 'stats', name: 'Statistics', title: 'Statistics', key: 5, guide: 'Statistics', about: 'Data, tests and probability.' },
+  { id: 'cas', name: 'CAS', title: 'Computer Algebra System', key: 6, guide: 'Computer Algebra System', about: 'Solvers for equations, algebra, calculus and differential equations, with the working.' },
+  { id: 'geometry', name: 'Geometry', title: 'Geometry', key: 7, guide: 'Geometry', about: 'Figures that stay true while you move them.' }, { id: 'programs', name: 'Programs', title: 'Programs', key: 8, guide: 'Programs', about: 'Write your own calculations in the style of Python.' }, { id: 'mathbox', name: 'Math Box', title: 'Math Box', key: 9, guide: 'Math Box', about: 'Experiments with chance, number lines, circles and sequences.' },
+  { id: 'features', name: 'Features', title: 'All features', guide: 'Menu bar and side bar', about: 'Everything in the app, and what the side bar shows.' },
 ]
+export const spaceOf = (id: Workspace) => SPACES.find(s => s.id === id)!
+/** What the side bar shows until someone changes it on the features page. Home is always there. */
+export const RAIL: Workspace[] = ['home', 'calculator', 'graph', 'graph3d', 'matrix', 'stats', 'cas', 'geometry']
+/** Adds a workspace to the side bar or takes it away. The order is always that of the menu. */
+export const inRail = (rail: Workspace[], id: Workspace, on: boolean): Workspace[] => SPACES.map(s => s.id).filter(w => w === 'home' || (w === id ? on : rail.includes(w)))
 /** Pages of the Statistics section and its tests, with the question that each one answers. */
 export type Page = 'describe' | 'fit' | 'tests' | 'dist' | 'prob'
 export const PAGES: { id: Page; name: string; hint: string }[] = [

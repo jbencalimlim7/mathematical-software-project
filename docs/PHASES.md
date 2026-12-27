@@ -33,7 +33,8 @@ Done:
 - **Programs**: a language in the style of Python, with a guide on the page, loops, conditions, lists and functions on the exact engine.
 - **Math Box**: dice and coin experiments, number line, unit circle, half circle and clock, as on the Casio fx-991CW, and sequences with recursion and cobwebs.
 - **Loans and savings** in UltraCalc, and **logistic and sine regression** in Statistics.
-- **Home**, a page that presents every feature. The base calculator is now called **UltraCalc**.
+- **Home**, a page that presents the features. The base calculator is now called **UltraCalc**.
+- **Menu bar and All features page**, with a side bar that people can change.
 
 Still to come: continuity, multivariate polynomial GCD, infinite sums, multiple integrals over regions, vector calculus (divergence, curl, line and surface integrals), systems of differential equations and phase portraits. The 3D section already draws what multiple integrals and vector calculus need.
 
