@@ -72,7 +72,7 @@ export function Home() {
     <nav className="boxes" aria-label="Open a feature">{BOXES.flatMap(g => g.list.map(([id, what]) => <a key={id} className="card box" href={`#${id}`} style={{ '--tone': g.tone } as CSSProperties}><i><Icon n={id} size={24} /></i><b>{spaceOf(id).name}</b><small>{what}</small></a>))}</nav>
 
     <section className="card feature" aria-labelledby="f-calc">
-      <header><Icon n="calculator" size={30} /><div className="grow"><h2 id="f-calc">UltraCalc</h2><p className="dim">The base calculator. It has the tools of a Casio fx-991, on a line that understands algebra and calculus.</p></div><Open id="calculator" main /></header>
+      <header><Icon n="calculator" size={30} /><div className="grow"><h2 id="f-calc">UltraCalc</h2><p className="dim">The Ultra Calculator, your ultimate base calculator. It brings together the tools of the most advanced scientific and graphing calculators, on one line that understands algebra and calculus.</p></div><Open id="calculator" main /></header>
       <ul className="points">{ULTRACALC.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ul>
     </section>
 
