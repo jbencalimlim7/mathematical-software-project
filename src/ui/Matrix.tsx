@@ -5,7 +5,7 @@ import { type Mat, scopeOf, toMat, useStore } from '../state/store'
 import { type Generator, generate, OPS, type OpResult } from '../engine/linalg/index'
 import { parse } from '../engine/parser'
 import { names } from '../engine/evaluate'
-import { Icon, IconBtn, Seg, Split, Tex } from './bits'
+import { GuideLink, Icon, IconBtn, Seg, Split, Tex } from './bits'
 import { save } from './download'
 import { Visual } from './matrixViz'
 
@@ -63,7 +63,7 @@ function Editor({ role, name, pick, create }: { role: string; name: string; pick
 }
 function Ops({ a, b }: { a: string; b: string }) {
   const [q, setQ] = useState(''), [k, setK] = useState('2'), op = useStore(s => s.op), groups = [...new Set(OPS.map(o => o.group))], w = q.toLowerCase(), name = (l: string) => l.replace(/\bA\b/g, a).replace(/\bB\b/g, b).replace('Aᵏ', `${a}ᵏ`)
-  return <aside className="card panel" aria-label="Matrix operations"><div className="panel-head"><h2>Operations</h2><span className="spring" /><span className="small dim">on {a}{b !== a && ` and ${b}`}</span></div>
+  return <aside className="card panel" aria-label="Matrix operations"><div className="panel-head"><h2>Operations</h2><GuideLink to="Matrix" /><span className="spring" /><span className="small dim">on {a}{b !== a && ` and ${b}`}</span></div>
     <div className="panel-body ops"><div className="row"><input className="field" type="search" aria-label="Search operations" placeholder="Search operations" value={q} onChange={e => setQ(e.target.value)} /><label className="row small dim">k<input className="field num" style={{ width: 58 }} value={k} onChange={e => setK(e.target.value)} /></label></div>
       {groups.map(g => { const l = OPS.filter(o => o.group === g && `${o.label} ${o.hint} ${o.id}`.toLowerCase().includes(w)); return l.length ? <section key={g}><h3>{g.replace('AX = B', `${a}X = ${b}`)}</h3><div className="row wrap" style={{ gap: 6 }}>{l.map(o => <button key={o.id} className="btn" title={o.hint} aria-pressed={op?.id === o.id} onClick={() => runMatrixOp(o.id, o.needs === 'Ak' ? k : undefined)}>{g === 'Arithmetic' ? name(o.label) : o.label}</button>)}</div></section> : null })}</div></aside>
 }

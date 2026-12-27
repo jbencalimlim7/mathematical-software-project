@@ -5,6 +5,9 @@ import { GREEK, parse } from '../engine/parser'
 import { findUnit } from '../engine/units'
 import { names, type Scope } from '../engine/evaluate'
 import { type Expr, contains, freeSyms } from '../engine/ast'
+import { classify } from '../graph/model'
+import { calcName } from '../state/data'
+import { statistics } from './statistics'
 import { ORDINAL, wordsToMath } from './words'
 
 /**
@@ -21,7 +24,9 @@ export type Intent =
   | { op: 'convert'; value: string; from: string; to: string; say: string }
   | { op: 'base'; expr: string; base: number; say: string }
   | { op: 'setting'; key: 'angle' | 'theme' | 'digits'; value: string; say: string }
-  | { op: 'open'; workspace: 'calculator' | 'graph' | 'matrix'; say: string }
+  | { op: 'open'; workspace: 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats'; set?: Record<string, string>; say: string }
+  /** Fills in a page of the Statistics section and opens it. */
+  | { op: 'stats'; set: Record<string, string>; say: string }
   | { op: 'unsupported'; phase: string; say: string }
 export type Domain = 'arithmetic' | 'algebra' | 'calculus' | 'matrix' | 'statistics' | 'probability'
 
@@ -34,7 +39,7 @@ const MATRIX_OPS: [RegExp, string][] = [
 ]
 const LATER: [RegExp, string][] = [
   [/\blimit\s+(?:of|as)\b/, 'Limits come with the algebra and calculus phase'], [/\b(?:taylor|maclaurin|fourier)\s+series\b/, 'Series come with the algebra and calculus phase'], [/\bdifferential\s+equation\b/, 'Differential equations come with the algebra and calculus phase'],
-  [/\b(?:laplace|fourier|z)[\s-]transform\b/, 'Transforms come with the engineering and transforms phase'], [/\b(?:hypothesis|t|chi[\s-]?square)[\s-]test\b|\banova\b/, 'Statistical tests come with the statistics phase'], [/\bpartial\s+fractions?\b/, 'Partial fractions come with the algebra and calculus phase'],
+  [/\b(?:laplace|fourier|z)[\s-]transform\b/, 'Transforms come with the engineering and transforms phase'], [/\bpartial\s+fractions?\b/, 'Partial fractions come with the algebra and calculus phase'],
 ]
 const FILLER = /^(?:(?:hey|hi|ok|okay|so|now|and|then|please|also|could you|can you|would you|will you|kindly|i want to|i want|i need to|i need|i'd like to|help me|let's|let us|show me|tell me|give me|find me)\b[\s,]*)+/i
 const REF = /\b(?:(?:this|that|the)\s+(?:result|answer|last (?:one|result|answer)|expression|function|equation|matrix)|it|that|this)\b/i
@@ -45,6 +50,8 @@ export interface NlContext {
   last?: string
   matrices: string[]
   lastMatrix?: string
+  /** Names of the columns in the data table. */
+  columns?: string[]
 }
 
 const clean = (s: string) => s.trim().replace(/^(?:the\s+)?(?:function|expression|equation|curve|graph|polynomial|value|number|matrix)s?\s+(?:of\s+)?(?=\S)/i, '').replace(/^of\s+/i, '').trim()
@@ -77,7 +84,12 @@ export function interpret(input: string, ctx: NlContext): Intent {
   if ((m = /\b(?:use|switch to|set|change to|in)\b.*\b(degrees?|radians?|gradians?|grads?)(?:\s+mode)?$/.exec(low)) && !/\d/.test(low)) { const v = m[1].startsWith('d') ? 'deg' : m[1].startsWith('r') ? 'rad' : 'grad'; return { op: 'setting', key: 'angle', value: v, say: `Angle mode: ${v.toUpperCase()}` } }
   if ((m = /\b(dark|light)\s+(?:mode|theme)\b/.exec(low))) return { op: 'setting', key: 'theme', value: m[1], say: `${m[1][0].toUpperCase()}${m[1].slice(1)} theme` }
   if ((m = /\b(\d+)\s+(?:significant\s+)?(?:digits|figures)$/.exec(low)) && /^(?:use|set|show|with)\b/.test(low)) return { op: 'setting', key: 'digits', value: m[1], say: `Show ${m[1]} significant digits` }
-  if ((m = /^(?:open|go to|switch to|show)\s+(?:the\s+)?(calculator|graph(?:ing|s)?|matri(?:x|ces))(?:\s+(?:workspace|workbench|calculator|page))?$/.exec(low))) { const w = m[1][0] === 'c' ? 'calculator' : m[1][0] === 'g' ? 'graph' : 'matrix'; return { op: 'open', workspace: w, say: `Open the ${w} workspace` } }
+  if ((m = /^(?:open|go to|switch to|show)\s+(?:the\s+)?(calculator|(?:3d|three[\s-]dimensional)\s+graph(?:ing|s)?|(?:2d\s+)?graph(?:ing|s)?|matri(?:x|ces)|statistics|stats|data(?:\s+table)?|regression|distributions?|probability|tests)(?:\s+(?:workspace|workbench|calculator|section|page))?$/.exec(low))) {
+    const page = { r: 'fit', t: 'tests', p: 'prob' }[m[1][0]] ?? (m[1].startsWith('dist') ? 'dist' : undefined), w = m[1][0] === 'c' ? 'calculator' : /^(?:3d|three)/.test(m[1]) ? 'graph3d' : /graph/.test(m[1]) ? 'graph' : m[1][0] === 'm' ? 'matrix' : 'stats'
+    return { op: 'open', workspace: w, set: w === 'stats' && !m[1].startsWith('three') ? { tab: page ?? 'describe' } : undefined, say: `Open ${m[1]}` }
+  }
+  const st = statistics(s, ctx.columns ?? [])
+  if (st) return st
 
   // units: convert 5 miles to km
   if ((m = /^(?:convert\s+)?(-?[\d.,/ ]+?(?:e-?\d+)?)\s*([a-z°²³/·' ]+?[²³23]?)\s+(?:to|in|into|as)\s+([a-z°²³/· ]+?[²³23]?)$/i.exec(wordsNum(s)))) {
@@ -115,11 +127,12 @@ export function interpret(input: string, ctx: NlContext): Intent {
 
   // graphs
   if ((m = /^(?:plot|graph|draw|sketch|visuali[sz]e|show (?:the |a )?graph of)\s+(?:the\s+)?(?:graphs?\s+of\s+)?(?:the\s+)?(?:(?:functions?|surface|curves?|circle|ellipse|parabola|hyperbola|line|sphere|plane|equation|inequality|region|points?)\s+)?(.+)$/i.exec(s))) {
-    let body = m[1], range: [string, string] | undefined
+    let body = m[1], range: [string, string] | undefined, deep = false
+    if ((m = /\s+in\s+(?:3d|three dimensions|space)$/i.exec(body))) { deep = true; body = body.slice(0, m.index) }
     const r = /\s+(?:from|between|for\s+x\s+from)\s+(?:x\s*=\s*)?(.+?)\s+(?:to|and)\s+(.+)$/i.exec(body)
     if (r) { range = [bound(read, r[1]), bound(read, r[2])]; body = body.slice(0, r.index) }
     const parts = REF.test(body) && !/\band\b/.test(body) ? [body] : splitTop(body)
-    const items = parts.map(read), three = items.some(e => { const t = parse(e, n), f = freeSyms(t); return f.has('z') || (!/[=<>]/.test(e) && f.has('x') && f.has('y')) })
+    const items = parts.map(read), three = deep || items.some(e => { try { return classify(e, ctx.scope).three } catch { return freeSyms(parse(e, n)).has('z') } })
     return { op: 'graph', items, range, three, say: `Graph ${items.join(' and ')}${range ? ` from ${range[0]} to ${range[1]}` : ''}` }
   }
   if ((m = /^(?:analy[sz]e|(?:local\s+)?(?:maxim(?:a|um)|minim(?:a|um)|extrema|critical points?|inflection points?|asymptotes?|intercepts?|domain(?:\s+and\s+range)?|range)(?:\s+(?:and|or)\s+(?:maxim(?:a|um)|minim(?:a|um)|range))?\s+(?:of|for))\s+(.+)$/i.exec(s))) return { op: 'analyze', expr: read(m[1]).replace(/^y\s*=\s*/, ''), say: 'Analyze the function' }
@@ -146,10 +159,10 @@ export function interpret(input: string, ctx: NlContext): Intent {
   if ((m = /^prime\s+factor(?:s|i[sz]ation)?\s+(?:of\s+)?(.+)$/i.exec(s))) return { op: 'evaluate', expr: `factorint(${read(m[1])})`, domain: 'arithmetic', say: 'Prime factorization' }
   if ((m = /^is\s+(.+?)\s+(?:a\s+)?prime(?:\s+number)?$/i.exec(s))) return { op: 'evaluate', expr: `isprime(${read(m[1])}) = 1`, domain: 'arithmetic', say: 'Prime test' }
   if ((m = /^(greatest common (?:divisor|factor)|gcd|gcf|hcf|highest common factor|least common multiple|lowest common multiple|lcm)\s+(?:of\s+)?(.+)$/i.exec(s))) { const f = /^(?:l)/i.test(m[1]) ? 'lcm' : 'gcd'; return { op: 'evaluate', expr: `${f}(${listOf(m[2], read)})`, domain: 'arithmetic', say: f === 'gcd' ? 'Greatest common divisor' : 'Least common multiple' } }
-  if ((m = /^(sample\s+standard\s+deviation|standard\s+deviation|sample\s+variance|variance|mean|average|median|mode|maximum|minimum|sum|total)\s+(?:of\s+)?(.+)$/i.exec(s)) && /,|\band\b/.test(m[2])) {
+  if ((m = /^(sample\s+standard\s+deviation|standard\s+deviation|sample\s+variance|variance|mean|average|median|mode|maximum|minimum|sum|total)\s+(?:of\s+)?(.+)$/i.exec(s)) && (/,|\band\b/.test(m[2]) || column(m[2], ctx))) {
     const f: Record<string, string> = { mean: 'mean', average: 'mean', median: 'median', mode: 'mode', variance: 'variance', 'sample variance': 'svariance', 'standard deviation': 'stdev', 'sample standard deviation': 'sstdev', maximum: 'max', minimum: 'min', sum: 'total', total: 'total' }
     const k = m[1].toLowerCase().replace(/\s+/g, ' ')
-    return { op: 'evaluate', expr: `${f[k]}({${listOf(m[2].replace(/^[({[]|[)}\]]$/g, ''), read)}})`, domain: 'statistics', say: `${m[1][0].toUpperCase()}${m[1].slice(1).toLowerCase()}${k === 'standard deviation' || k === 'variance' ? ' (population)' : ''}` }
+    return { op: 'evaluate', expr: column(m[2], ctx) ? `${f[k]}(${column(m[2], ctx)})` : `${f[k]}({${listOf(m[2].replace(/^[({[]|[)}\]]$/g, ''), read)}})`, domain: 'statistics', say: `${m[1][0].toUpperCase()}${m[1].slice(1).toLowerCase()}${k === 'standard deviation' || k === 'variance' ? ' (population)' : ''}` }
   }
   if ((m = /^(?:(?:number\s+of\s+)?(combinations?|permutations?)|(?:how\s+many\s+)?ways\s+to\s+(choose|arrange))\s+(?:of\s+)?(.+?)\s+(?:taken\s+)?(?:choose|items?\s+from|from|out\s+of|taken|at a time)\s*(.+?)(?:\s+at\s+a\s+time)?$/i.exec(s))) {
     const f = /^p|^arr/i.test(m[1] ?? m[2]) ? 'nPr' : 'nCr', flip = /from|out\s+of/i.test(s), a = read(m[3]), b = read(m[4])
@@ -236,3 +249,5 @@ function matrixIntent(s: string, low: string, ctx: NlContext): Intent | null {
   if (!found) return null
   return { op: 'matrix', id: found[1], A, say: `${found[1] === 'det' ? 'Determinant' : 'Matrix operation'} on ${A.length > 20 ? 'the matrix' : A}` }
 }
+/** The calculator name of a column of the data table, or null. */
+function column(t: string, ctx: NlContext): string | null { const q = t.trim().toLowerCase().replace(/^(?:the|my)\s+/, ''), c = (ctx.columns ?? []).find(n => n.toLowerCase() === q || calcName(n)?.toLowerCase() === q), k = c ? calcName(c) : null; return k && names(ctx.scope).vars.includes(k) ? k : null }

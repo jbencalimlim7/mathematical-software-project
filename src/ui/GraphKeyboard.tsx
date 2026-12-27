@@ -24,11 +24,11 @@ export function Keyboard({ three, press, onEnter }: { three: boolean; press: (f:
 export function Common({ three, scope }: { three: boolean; scope: Scope }) {
   const groups = three ? COMMON3 : COMMON2, [pick, setPick] = useState(''), group = pick in groups ? pick : Object.keys(groups)[0]
   const add = (p: Preset) => {
-    const s = useStore.getState(), [id] = s.addItems([p.src])
+    const s = useStore.getState(), [id] = s.addItems([p.src], three), list = three ? 'items3' : 'items'
     // Same undo step as the new expression. A letter that already has a value keeps it.
-    useStore.setState(d => ({ selected: id, items: d.items.map(i => (i.id === id && p.range ? { ...i, range: p.range } : i)), sliders: { ...Object.fromEntries(Object.entries(p.s ?? {}).filter(([k]) => !(k in d.vars) && !(k in d.mats)).map(([k, value]) => [k, { value, min: -5, max: 5, step: 0.1, play: false, speed: 1 }])), ...d.sliders } }))
+    useStore.setState(d => ({ [three ? 'selected3' : 'selected']: id, [list]: d[list].map(i => (i.id === id ? { ...i, ...(p.range && { range: p.range }), ...(p.range2 && { range2: p.range2 }) } : i)), sliders: { ...Object.fromEntries(Object.entries(p.s ?? {}).filter(([k]) => !(k in d.vars) && !(k in d.mats)).map(([k, value]) => [k, { value, min: -5, max: 5, step: 0.1, play: false, speed: 1 }])), ...d.sliders } }))
   }
-  return <section className="stack" style={{ gap: 8 }} aria-label="Common functions"><h3>Common functions</h3>
+  return <section className="stack" style={{ gap: 8 }} aria-label="Common functions"><h3>{three ? 'Common surfaces and curves' : 'Common functions'}</h3>
     <label className="lab">Kind<select className="field" value={group} onChange={e => setPick(e.target.value)}>{Object.keys(groups).map(g => <option key={g}>{g}</option>)}</select></label>
     <div className="shapes">{groups[group].map(p => <button type="button" key={p.name} title={`Add ${p.src}`} onClick={() => add(p)}><b>{p.name}</b><span aria-hidden><Tex s={itemLatex(p.src, scope)} /></span></button>)}</div>
   </section>

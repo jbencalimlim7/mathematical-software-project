@@ -2,18 +2,26 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ask, copy, runMatrixOp } from '../state/actions'
 import { cancelAll } from '../state/client'
 import { type Workspace, useStore } from '../state/store'
+import { DISTS } from '../engine/distributions'
+import { PAGES, TESTS } from '../state/pages'
 import { OPS } from '../engine/linalg/index'
 import { Icon, IconBtn, Seg } from './bits'
 import { Calculator } from './Calculator'
 import { TOOLS } from './tools'
 const Graph = lazy(() => import('./Graph').then(m => ({ default: m.Graph })))
 const Guide = lazy(() => import('./Guide').then(m => ({ default: m.Guide })))
+const Space = lazy(() => import('./Space').then(m => ({ default: m.Space })))
+const Stats = lazy(() => import('./Stats').then(m => ({ default: m.Stats })))
 const Matrix = lazy(() => import('./Matrix').then(m => ({ default: m.Matrix })))
 
-const SPACES: [Workspace, string][] = [['calculator', 'Calculate'], ['graph', 'Graph'], ['matrix', 'Matrix']]
+const SPACES: [Workspace, string][] = [['calculator', 'Calculate'], ['graph', 'Graph'], ['graph3d', '3D Graph'], ['matrix', 'Matrix'], ['stats', 'Statistics']]
+/** The guide section that explains each workspace. */
+const GUIDE: Record<Workspace, string> = { calculator: 'Calculate', graph: '2D Graph', graph3d: '3D Graph', matrix: 'Matrix', stats: 'Statistics' }
 const EXAMPLES: Record<Workspace, string> = {
   calculator: 'Ask in words: derivative of x^2 sin x, 15% of 240, solve x^2 = 5x - 6',
   graph: 'Ask in words: plot sin x from -pi to pi, area between x^2 and x + 2',
+  graph3d: 'Ask in words: plot z = sin x cos y, draw the sphere x^2 + y^2 + z^2 = 9',
+  stats: 'Ask in words: histogram of score, mean of hours, P(X < 70) if normal with mean 65 and sd 8',
   matrix: 'Ask in words: determinant of A, solve A X = B, eigenvalues of A',
 }
 export function App() {
@@ -23,11 +31,11 @@ export function App() {
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement, typing = /^(INPUT|TEXTAREA|SELECT|MATH-FIELD)$/.test(t.tagName), mod = e.ctrlKey || e.metaKey, st = useStore.getState()
       if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); st.set({ palette: !st.palette }) }
-      else if (e.altKey && ['1', '2', '3'].includes(e.key)) { e.preventDefault(); st.set({ workspace: SPACES[+e.key - 1][0] }) }
+      else if (e.altKey && /^[1-5]$/.test(e.key)) { e.preventDefault(); st.set({ workspace: SPACES[+e.key - 1][0] }) }
       else if (!typing && mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) st.redo(); else st.undo() }
       else if (!typing && mod && e.key.toLowerCase() === 'y') { e.preventDefault(); st.redo() }
       else if (!typing && e.key === '/') { e.preventDefault(); document.getElementById('ask')?.focus() }
-      else if (!typing && e.key === '?') { e.preventDefault(); st.set({ guide: true }) }
+      else if (!typing && e.key === '?') { e.preventDefault(); st.set({ guide: GUIDE[st.workspace] }) }
       else if (e.key === 'Escape' && st.busy) cancelAll()
     }
     addEventListener('keydown', key)
@@ -47,16 +55,16 @@ export function App() {
         <Ask />
         {s.busy && <button className="btn" onClick={cancelAll}><Icon n="stop" size={14} />Stop</button>}
         <span className="spring" />
-        <IconBtn n="undo" label="Undo a change to variables, graphs or matrices" onClick={s.undo} disabled={!s.past.length} />
+        <IconBtn n="undo" label="Undo a change to variables, graphs, matrices or data" onClick={s.undo} disabled={!s.past.length} />
         <IconBtn n="redo" label="Redo" onClick={s.redo} disabled={!s.future.length} />
         <button className="btn" title="Angle unit. Click to change." onClick={() => s.setting({ angle: s.settings.angle === 'deg' ? 'rad' : s.settings.angle === 'rad' ? 'grad' : 'deg' })}><span className="sr">Angle unit: </span>{s.settings.angle.toUpperCase()}</button>
         <Settings />
-        <IconBtn n="help" label="Guide: how to use the app (?)" onClick={() => s.set({ guide: true })} />
+        <IconBtn n="help" label="Guide: how to use the app (?)" onClick={() => s.set({ guide: GUIDE[s.workspace] })} />
         <button className="btn quiet" onClick={() => s.set({ palette: true })}><Icon n="search" size={16} /><span className="hide-s">Commands</span><kbd className="hide-s">Ctrl K</kbd></button>
       </header>
-      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : <Matrix />}</Suspense></main>
+      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : <Matrix />}</Suspense></main>
       {s.palette && <Palette />}
-      {s.guide && <Suspense><Guide /></Suspense>}
+      {s.guide !== null && <Suspense><Guide /></Suspense>}
       <div role="status" aria-live="polite">{s.toast && <div key={s.toast.key} className={`toast${s.toast.bad ? ' bad' : ''}`}>{s.toast.text}</div>}</div>
     </div>
   )
@@ -90,13 +98,14 @@ function Palette() {
   const all = useMemo<Command[]>(() => {
     const S = useStore.getState, go = (p: Parameters<typeof set>[0]) => () => S().set(p)
     return [
-      ...SPACES.map(([w, n], i) => ({ name: `Open ${n.toLowerCase()} workspace`, key: `Alt ${i + 1}`, run: go({ workspace: w }) })),
+      ...SPACES.map(([w, n], i) => ({ name: `Open ${n}`, key: `Alt ${i + 1}`, run: go({ workspace: w }) })),
       ...TOOLS.map(t => ({ name: `Tool: ${t.name}`, hint: t.hint, run: go({ workspace: 'calculator', tool: t.id }) })),
-      { name: 'Open the guide', hint: 'How to use the app', key: '?', run: go({ guide: true }) }, { name: 'Graph keyboard on or off', run: () => S().set({ workspace: 'graph', keyboard: !S().keyboard }) },
+      { name: 'Open the guide', hint: 'How to use the app', key: '?', run: go({ guide: '' }) }, { name: 'Graph keyboard on or off', run: () => S().set({ workspace: S().workspace === 'graph3d' ? 'graph3d' : 'graph', keyboard: !S().keyboard }) },
       { name: 'Ask in words', key: '/', run: () => setTimeout(() => document.getElementById('ask')?.focus()) },
       { name: 'Use degrees', run: () => S().setting({ angle: 'deg' }) }, { name: 'Use radians', run: () => S().setting({ angle: 'rad' }) }, { name: 'Use gradians', run: () => S().setting({ angle: 'grad' }) },
       { name: 'Dark theme', run: go({ theme: 'dark' }) }, { name: 'Light theme', run: go({ theme: 'light' }) },
-      { name: 'Two-dimensional graph', run: go({ workspace: 'graph', three: false }) }, { name: 'Three-dimensional graph', run: go({ workspace: 'graph', three: true }) },
+      ...PAGES.map(p => ({ name: `Statistics: ${p.name}`, hint: p.hint, run: () => { S().fill({ tab: p.id }); S().set({ workspace: 'stats' }) } })), ...TESTS.map(t => ({ name: `Test: ${t.name}`, hint: t.q, run: () => { S().fill({ tab: 'tests', test: t.id }); S().set({ workspace: 'stats' }) } })),
+      ...Object.values(DISTS).map(d => ({ name: `Distribution: ${d.name}`, hint: d.use, run: () => { S().fill({ tab: 'dist', dist: d.id }); S().set({ workspace: 'stats' }) } })),
       { name: 'Undo', key: 'Ctrl Z', run: () => S().undo() }, { name: 'Redo', key: 'Ctrl Y', run: () => S().redo() },
       { name: 'Copy last answer', run: () => copy(S().ans) }, { name: 'Clear history', run: () => { S().set({ history: [] }); S().say('History cleared') } },
       ...OPS.map(o => ({ name: `Matrix: ${o.label}`, hint: o.hint, run: () => { S().set({ workspace: 'matrix' }); if (o.needs !== 'Ak') void runMatrixOp(o.id) } })),

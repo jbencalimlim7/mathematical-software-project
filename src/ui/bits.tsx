@@ -18,6 +18,7 @@ export const KeyLabel = ({ s }: { s: string }) => (s[0] === '$' ? <Tex s={s.slic
 const PATHS: Record<string, string> = {
   calculator: 'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01',
   graph: 'M4 3v17h17M7 16c4 0 4-10 7-10s3 6 6 6', matrix: 'M7 4H4v16h3M17 4h3v16h-3M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01',
+  graph3d: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5', stats: 'M4 20h17M7 20v-6M12 20V5M17 20v-9',
   sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19', moon: 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z',
   gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5', undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', redo: 'm15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
   help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.1-2.5 3.8M12 17h.01', keyboard: 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM7 10h.01M11 10h.01M15 10h.01M8 14h8',
@@ -25,6 +26,8 @@ const PATHS: Record<string, string> = {
 }
 export const Icon = ({ n, size = 18 }: { n: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={n === 'more' || n === 'calculator' || n === 'matrix' ? 2 : 1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={PATHS[n]} /></svg>
 export const IconBtn = ({ n, label, onClick, small, ...rest }: { n: string; label: string; onClick: () => void; small?: boolean; disabled?: boolean; 'aria-pressed'?: boolean; 'aria-expanded'?: boolean }) => <button type="button" className={`btn icon quiet${small ? ' s' : ''}`} aria-label={label} title={label} onClick={onClick} {...rest}><Icon n={n} size={small ? 16 : 18} /></button>
+/** Opens the guide at the section whose title starts with `to`. */
+export const GuideLink = ({ to }: { to: string }) => <IconBtn small n="help" label={`Guide: ${to}`} onClick={() => useStore.setState({ guide: to })} />
 export function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
   return <div className="seg" role="group" aria-label={label}>{options.map(([v, t]) => <button type="button" key={v} aria-pressed={v === value} onClick={() => onChange(v)}>{t}</button>)}</div>
 }

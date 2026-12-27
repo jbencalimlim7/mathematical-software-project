@@ -6,6 +6,7 @@
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.35); --key-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 2px 6px rgba(0, 0, 0, 0.3);
   --orb: 0.16; --dots: rgba(255, 255, 255, 0.035);
   --p0: #5b9cf6; --p1: #f472b6; --p2: #34d399; --p3: #fbbf24; --p4: #a78bfa; --p5: #fb923c; --p6: #22d3ee; --p7: #e8eaf0;
+  --c1: #4a8ae8; --c2: #d9569b; /* chart series, checked for colour blindness on --surface */
   --display: 'Syne Variable', system-ui, sans-serif; --body: 'DM Sans Variable', system-ui, sans-serif;
   --r: 16px; --r2: 8px; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   color-scheme: dark;
@@ -16,6 +17,6 @@
   --text: #14161d; --text2: #555b6e; --muted: #a3a9ba; --line: rgba(15, 18, 30, 0.1); --line2: rgba(15, 18, 30, 0.2);
   --shadow: 0 12px 32px rgba(30, 40, 80, 0.12); --key-shadow: 0 1px 2px rgba(30, 40, 80, 0.14), 0 0 0 1px rgba(15, 18, 30, 0.05);
   --orb: 0.1; --dots: rgba(15, 18, 30, 0.045);
-  --p0: #1f5fd0; --p1: #c0267e; --p2: #0a7a53; --p3: #a16207; --p4: #6b4bd6; --p5: #c2410c; --p6: #0e7490; --p7: #14161d;
+  --p0: #1f5fd0; --p1: #c0267e; --p2: #0a7a53; --p3: #a16207; --p4: #6b4bd6; --p5: #c2410c; --p6: #0e7490; --p7: #14161d; --c1: #1f5fd0; --c2: #c0267e;
   color-scheme: light;
 }

@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { calcName, lists } from '../state/data'
 import { calculate, copy, showGraph } from '../state/actions'
 import { compute } from '../state/client'
 import { scopeOf, useStore } from '../state/store'
@@ -65,6 +66,7 @@ function Variables() {
       <Var k="Ans" v={s.ans} />
       {Object.entries(s.vars).map(([k, v]) => <Var key={k} k={k} v={v} drop={() => drop('vars', k)} />)}
       {Object.entries(s.fns).map(([k, f]) => <div className="list-row" key={k}><button className="grow entry-in num" onClick={() => insert(`${k}\\left(#0\\right)`)}><b>{k}({f.params.join(', ')})</b> = {f.body}</button>{f.params.length < 3 && <button className="btn quiet s" onClick={() => showGraph({ items: [f.params[0] === 'x' && f.params.length === 1 ? `y = ${k}(x)` : `${k}(${f.params.join(', ')}) = ${f.body}`], three: f.params.length === 2 })}>Graph</button>}<IconBtn small n="x" label={`Delete ${k}`} onClick={() => drop('fns', k)} /></div>)}
+      {Object.entries(lists(s.data)).filter(([k]) => !(k in s.vars) && !(k in s.fns) && !(k in s.mats)).map(([k, v]) => <div className="list-row" key={`data ${k}`}><button className="grow entry-in" onClick={() => insert(`\\mathrm{${k}}`)}><b>{k}</b> <span className="dim">data, {v.split(',').length} values</span></button><button className="btn quiet s" onClick={() => { s.fill({ tab: 'describe', col: s.data.find(c => calcName(c.name) === k)!.name }); s.set({ workspace: 'stats' }) }}>Open</button></div>)}
       {Object.entries(s.mats).map(([k, m]) => <div className="list-row" key={k}><button className="grow entry-in" onClick={() => insert(k)}><b>{k}</b> <span className="dim">{m.length} × {m[0].length} matrix</span></button><button className="btn quiet s" onClick={() => s.set({ workspace: 'matrix', matrix: k })}>Open</button><IconBtn small n="x" label={`Delete ${k}`} onClick={() => drop('mats', k)} /></div>)}
     </div>
   </>

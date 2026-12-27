@@ -41,8 +41,8 @@ export const GRAPH_KEYS = (three: boolean): Record<'main' | 'functions' | 'lette
     plain('x'), plain('y'), plain(three ? 'z' : 'r'), ['θ', '\\theta', 'Theta'], plain('t'), from('Open bracket'), from('Close bracket'),
     plain('7'), plain('8'), plain('9'), ['÷', '\\frac{#@}{#?}', 'Divide, as a fraction'], from('Square'), from('Power'), from('Square root'),
     plain('4'), plain('5'), plain('6'), ['×', '\\times', 'Multiply'], from('Absolute value'), from('Exponential'), from('Pi'),
-    plain('1'), plain('2'), plain('3'), ['−', '-', 'Subtract'], from('Less than'), from('Greater than'), ['=', '=', 'Equals sign'],
-    plain('0'), ['.', '.', 'Decimal point'], from('Comma'), ['+', '+', 'Add'], from('Less than or equal to'), from('Greater than or equal to'), from("Euler's number"),
+    plain('1'), plain('2'), plain('3'), ['−', '-', 'Subtract'], ...(three ? [plain('u'), plain('v')] : [from('Less than'), from('Greater than')]), ['=', '=', 'Equals sign'],
+    plain('0'), ['.', '.', 'Decimal point'], from('Comma'), ['+', '+', 'Add'], ...(three ? [['ρ', '\\rho', 'Rho, distance from the centre'] as Key, ['φ', '\\varphi', 'Phi, angle from the z-axis'] as Key] : [from('Less than or equal to'), from('Greater than or equal to')]), from("Euler's number"),
   ],
   functions: [
     from('Sine'), from('Cosine'), from('Tangent'), from('Secant'), from('Cosecant'), from('Cotangent'), from('Natural logarithm'),
@@ -52,6 +52,6 @@ export const GRAPH_KEYS = (three: boolean): Record<'main' | 'functions' | 'lette
   ],
   letters: [
     ...[...'abcdfgh'].map(plain), ...[...'kmnpqsw'].map(plain),
-    plain('u'), plain('v'), plain('r'), plain('z'), ['ρ', '\\rho', 'Rho, distance in 3D'], ['φ', '\\varphi', 'Phi, angle in 3D'], ['field', '\\operatorname{field}\\left(#?,#?\\right)', 'Vector field'],
+    plain('u'), plain('v'), plain('r'), plain('z'), ['ρ', '\\rho', 'Rho, distance in 3D'], ['φ', '\\varphi', 'Phi, angle in 3D'], ['field', three ? '\\operatorname{field}\\left(#?,#?,#?\\right)' : '\\operatorname{field}\\left(#?,#?\\right)', 'Vector field'],
   ],
 })

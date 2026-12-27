@@ -8,7 +8,7 @@ const isMatrixText = (t: string) => t.startsWith('[')
 export function context(): NlContext {
   const s = S(), h = [...s.history].reverse().find(e => e.result), r = h?.result
   const last = r ? (r.kind === 'definition' && r.assign?.params ? r.assign.text : r.free.length ? (r.kind === 'relation' || r.kind === 'list' ? r.input.text : r.store) : r.store) : undefined
-  return { scope: scopeOf(s), last, matrices: Object.keys(s.mats), lastMatrix: s.workspace === 'matrix' ? s.matrix : last && isMatrixText(last) ? last : s.matrix }
+  return { scope: scopeOf(s), last, matrices: Object.keys(s.mats), columns: s.data.filter(c => c.cells.some(x => x.trim())).map(c => c.name), lastMatrix: s.workspace === 'matrix' ? s.matrix : last && isMatrixText(last) ? last : s.matrix }
 }
 async function guard<T>(what: string, f: () => Promise<T>, fail: (m: string) => void): Promise<T | undefined> {
   S().set({ busy: what })
@@ -37,7 +37,9 @@ export async function runIntent(intent: Intent, words?: string) {
   if (a) apply(a, words)
 }
 export function showGraph(g: NonNullable<Answer['graph']>, extra: Partial<State> = {}) {
-  const s = S(), ids = s.addItems(g.items), p: Partial<State> = { workspace: 'graph', three: g.three, selected: ids[ids.length - 1] ?? null, shade: g.fill ? { f: g.items[0], g: g.items[1], a: g.fill[0], b: g.fill[1] } : null, ...extra }
+  const s = S(), ids = s.addItems(g.items, g.three), last = ids[ids.length - 1] ?? null
+  if (g.three) { s.set({ workspace: 'graph3d', selected3: last, ...(g.range ? { opts: { ...s.opts, range3: [...g.range, ...g.range, s.opts.range3[4], s.opts.range3[5]] } } : {}), ...extra }); return }
+  const p: Partial<State> = { workspace: 'graph', selected: last, shade: g.fill ? { f: g.items[0], g: g.items[1], a: g.fill[0], b: g.fill[1] } : null, ...extra }
   if (g.range) { const [a, b] = g.range, w = (b - a) / 2, y = (s.view[2] + s.view[3]) / 2, h = (w * (s.view[3] - s.view[2])) / (s.view[1] - s.view[0]); p.view = [a, b, y - h, y + h] }
   s.set(p)
 }
@@ -52,7 +54,8 @@ function apply(a: Answer, words?: string) {
       return
     }
     case 'setting': if (i.key === 'theme') s.set({ theme: i.value as State['theme'] }); else if (i.key === 'angle') s.setting({ angle: i.value as 'deg' }); else s.setting({ digits: Math.max(1, Math.min(200, +i.value)) }); s.say(i.say); return
-    case 'open': s.set({ workspace: i.workspace }); return
+    case 'open': if (i.set) s.fill(i.set); s.set({ workspace: i.workspace }); return
+    case 'stats': s.fill(i.set); s.set({ workspace: 'stats' }); s.say(i.say); return
     case 'unsupported': s.say(i.phase, true); return
     default:
       s.push({ src: 'expr' in i ? i.expr : words ?? '', words, say: i.say, result: a.result, steps: a.steps, graph: a.graph })

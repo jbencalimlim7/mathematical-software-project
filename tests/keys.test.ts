@@ -1,11 +1,13 @@
 import { expect, it } from 'vitest'
 import { evaluate } from '../src/engine/evaluate'
 import { FN, GRAPH_KEYS } from '../src/ui/keys'
-import { classify } from '../src/graph/model'
+import { classify, classify3 } from '../src/graph/model'
 import { itemLatex } from '../src/graph/text'
 import { COMMON2, COMMON3 } from '../src/graph/library'
-import { parseGuide } from '../src/ui/guideText'
+import { parseGuide, searchGuide, slug } from '../src/ui/guideText'
 import { ask } from '../src/nl/run'
+import { lists, SAMPLES } from '../src/state/data'
+import { TESTS } from '../src/state/pages'
 import guideMd from '../docs/GUIDE.md?raw'
 import toolsSrc from '../src/ui/tools.tsx?raw'
 import { FUNCTIONS } from '../src/engine/functions'
@@ -38,14 +40,20 @@ it.each(graphKeys)('graph key %s can be drawn', (_, tex) => {
 })
 it.each([...Object.values(COMMON2).flat().map(p => [p.name, p, false] as const), ...Object.values(COMMON3).flat().map(p => [p.name, p, true] as const)])('common function %s draws, in text and in textbook form', (_, p, three) => {
   for (const src of [p.src, itemLatex(p.src, scope())]) {
-    const c = classify(src, scope(), p.s ?? {}, three)
+    const c = three ? classify3(src, scope(), p.s ?? {}) : classify(src, scope(), p.s ?? {})
     expect(c.missing).toEqual([]); expect(['empty', 'value']).not.toContain(c.kind); expect(c.three || !three).toBe(true)
   }
 })
-const guide = parseGuide(guideMd), ctx = { scope: scope({}, { vars: { A: '[2,1;1,3]', B: '[1;2]' } }), matrices: ['A', 'B'], lastMatrix: 'A' }
-it.each(guide.flatMap(b => (b.k === 'ul' ? b.items : [])).flatMap(t => /^Try: `(.+)`$/.exec(t)?.[1] ?? []))('guide example works: %s', q => { const a = ask(q, ctx); expect(a.result ?? a.matrix ?? a.graph).toBeTruthy() })
-it.each(guide.flatMap(b => (b.k === 'table' && b.rows[0][0] === 'Kind' ? b.rows.slice(1) : [])))('guide graph example draws: %s', (_, code) => expect(classify(code.replace(/`/g, ''), scope(), {}, code.includes('z')).kind).not.toBe('empty'))
+const guide = parseGuide(guideMd), ctx = { scope: scope({}, { vars: { A: '[2,1;1,3]', B: '[1;2]', ...lists(SAMPLES[0].columns) } }), columns: SAMPLES[0].columns.map(c => c.name), matrices: ['A', 'B'], lastMatrix: 'A' }
+it.each(guide.flatMap(b => (b.k === 'ul' ? b.items : [])).flatMap(t => /^Try: `(.+)`$/.exec(t)?.[1] ?? []))('guide example works: %s', q => { const a = ask(q, ctx); expect(a.result ?? a.matrix ?? a.graph ?? (a.intent.op === 'stats' && a.intent)).toBeTruthy() })
+it.each(guide.flatMap(b => (b.k === 'table' && b.rows[0][0] === 'Kind' ? b.rows.slice(1) : [])))('guide graph example draws: %s', (_, code) => expect((code.includes('z') || /rho|\(u\)|, t\/|3\)/.test(code) && !code.includes('r = 4') ? classify3 : classify)(code.replace(/`/g, ''), scope(), {}).kind).not.toBe('empty'))
 it('names every tool in the guide', () => { const names = [...toolsSrc.matchAll(/\{ id: '\w+', name: '([^']+)'/g)].map(m => m[1]); expect(names).toHaveLength(13); expect(guide.find(b => b.k === 'table' && b.rows[0][0] === 'Tool')).toMatchObject({ rows: expect.arrayContaining(names.map(n => expect.arrayContaining([n]))) }) })
 
 it.each(Object.keys(FUNCTIONS))('%s from the function search is read by name', n => expect(latexToText(edited(`\\operatorname{${n}}\\left(2,3\\right)`)).replace(/\s/g, '')).toBe(`${n}(2,3)`))
 it('abs(150) from the function search', () => expect(evaluate('\\operatorname{\\mathrm{abs}}\\left(150\\right)', scope()).main.text).toBe('150'))
+const heads = guide.flatMap(b => (b.k === 'h2' || b.k === 'h3' ? [b.text] : []))
+it('has no broken link and no repeated heading in the guide', () => { expect(new Set(heads.map(slug)).size).toBe(heads.length); for (const [, to] of guideMd.matchAll(/\]\(#([^)]+)\)/g)) expect(heads.map(slug)).toContain(to) })
+it('opens the guide at a section that exists', () => { const src = Object.values(import.meta.glob('../src/ui/*.tsx', { query: '?raw', import: 'default', eager: true })).join('\n') as string; const to = [...src.matchAll(/GuideLink to="([^"]+)"/g), ...src.matchAll(/(?:calculator|graph|graph3d|matrix|stats|describe|fit|tests|dist|prob): '((?:Calculate|2D|3D|Matrix|Statistics|Choose|Probability)[^']*)'/g)].map(m => m[1]); expect(to.length).toBeGreaterThan(8); for (const t of to) expect(heads.some(h => h.startsWith(t))).toBe(true) })
+it('explains every test with the same question as the app', () => { const rows = guide.flatMap(b => (b.k === 'table' && b.rows[0][0] === 'Your question' ? b.rows : [])); for (const t of TESTS) expect(rows.some(r => r[0] === t.q && r[1] === t.name)).toBe(true) })
+it.each([['median', 'Statistics: Describe it'], ['tangent plane', '3D Graph: Study a surface'], ['p-value', 'Choose a test: Read the result'], ['transpose', 'Calculate: Matrices: det and Aᵀ']])('finds %s in the guide', (q, want) => expect(searchGuide(guide, q).flatMap(b => (b.k === 'h3' ? [b.text] : []))).toContain(want))
+it('finds nothing for nonsense', () => expect(searchGuide(guide, 'qwertyx')).toEqual([]))
