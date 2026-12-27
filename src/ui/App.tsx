@@ -3,7 +3,7 @@ import { ask, copy, openNumerical, openSolver, runMatrixOp } from '../state/acti
 import { cancelAll } from '../state/client'
 import { type Workspace, useStore } from '../state/store'
 import { DISTS } from '../engine/distributions'
-import { BOXES, PAGES, SPACES, spaceOf, TESTS } from '../state/pages'
+import { AUTOMATA, BOXES, PAGES, SPACES, spaceOf, TESTS } from '../state/pages'
 import { SOLVERS } from '../state/cas'
 import { TOPICS } from '../engine/numerical/topics'
 import { OPS } from '../engine/linalg/index'
@@ -22,6 +22,7 @@ const Geometry = lazy(() => import('./Geometry').then(m => ({ default: m.Geometr
 const Programs = lazy(() => import('./Programs').then(m => ({ default: m.Programs })))
 const MathBox = lazy(() => import('./MathBox').then(m => ({ default: m.MathBox })))
 const Numerical = lazy(() => import('./Numerical').then(m => ({ default: m.Numerical })))
+const Automata = lazy(() => import('./Automata').then(m => ({ default: m.Automata })))
 const Matrix = lazy(() => import('./Matrix').then(m => ({ default: m.Matrix })))
 
 const EXAMPLES: Record<Workspace, string> = {
@@ -36,6 +37,7 @@ const EXAMPLES: Record<Workspace, string> = {
   programs: 'Ask in words, or write a program below',
   mathbox: 'Ask in words: roll 2 dice 100 times, flip a coin 50 times',
   numerical: "Ask in words: newton's method for x^3 - 2x - 5 starting at 2, simpson's rule for e^(-x^2) from 0 to 1",
+  automata: 'Ask in words: dfa for (a|b)*abb, does a*b accept aab',
   matrix: 'Ask in words: determinant of A, solve A X = B, eigenvalues of A',
 }
 export function App() {
@@ -76,7 +78,7 @@ export function App() {
         <IconBtn n="redo" label="Redo" onClick={s.redo} disabled={!s.future.length} />
         <button className="btn" title="Angle unit. Click to change." onClick={() => s.setting({ angle: s.settings.angle === 'deg' ? 'rad' : s.settings.angle === 'rad' ? 'grad' : 'deg' })}><span className="sr">Angle unit: </span>{s.settings.angle.toUpperCase()}</button>
       </header>
-      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'features' ? <Features /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : s.workspace === 'numerical' ? <Numerical /> : <Matrix />}</Suspense></main>
+      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'features' ? <Features /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : s.workspace === 'numerical' ? <Numerical /> : s.workspace === 'automata' ? <Automata /> : <Matrix />}</Suspense></main>
       {s.palette && <Palette />}
       {s.guide !== null && <Suspense><Guide /></Suspense>}
       <div role="status" aria-live="polite">{s.toast && <div key={s.toast.key} className={`toast${s.toast.bad ? ' bad' : ''}`}>{s.toast.text}</div>}</div>
@@ -110,6 +112,7 @@ function Palette() {
       ...PAGES.map(p => ({ name: `Statistics: ${p.name}`, hint: p.hint, run: () => { S().fill({ tab: p.id }); S().set({ workspace: 'stats' }) } })), ...TESTS.map(t => ({ name: `Test: ${t.name}`, hint: t.q, run: () => { S().fill({ tab: 'tests', test: t.id }); S().set({ workspace: 'stats' }) } })),
       ...Object.values(DISTS).map(d => ({ name: `Distribution: ${d.name}`, hint: d.use, run: () => { S().fill({ tab: 'dist', dist: d.id }); S().set({ workspace: 'stats' }) } })),
       ...BOXES.map(b => ({ name: `Math Box: ${b.name}`, hint: b.hint, run: () => { S().fill({ box: b.id }); S().set({ workspace: 'mathbox' }) } })),
+      ...AUTOMATA.map(a => ({ name: `Automata: ${a.name}`, hint: a.hint, run: () => { S().fill({ 'auto.tab': a.id }); S().set({ workspace: 'automata' }) } })),
       { name: 'Undo', key: 'Ctrl Z', run: () => S().undo() }, { name: 'Redo', key: 'Ctrl Y', run: () => S().redo() },
       { name: 'Copy last answer', run: () => copy(S().ans) }, { name: 'Clear history', run: () => { S().set({ history: [] }); S().say('History cleared') } },
       ...OPS.map(o => ({ name: `Matrix: ${o.label}`, hint: o.hint, run: () => { S().set({ workspace: 'matrix' }); if (o.needs !== 'Ak') void runMatrixOp(o.id) } })),

@@ -8,11 +8,12 @@ import type { Answer } from '../nl/run'
 import type { CasAnswer, SolverId } from '../engine/cas'
 import type { NumAnswer, TopicId } from '../engine/numerical/types'
 import type { Obj } from '../engine/geometry'
+import type { Machine } from '../engine/automata/machine'
 import { type Column, lists, SAMPLES } from './data'
 import { migrate } from './migrate'
 import { RAIL } from './pages'
 
-export type Workspace = 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'features'
+export type Workspace = 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'automata' | 'features'
 export interface Entry {
   id: number
   /** What was typed: LaTeX from the textbook editor, or text. */
@@ -39,7 +40,7 @@ export const OPTIONS3 = ['wire', 'contours', 'colorBy', 'opacity', 'intersect', 
 export type Mat = string[][]
 /** A saved program of the Programs page. */
 export interface Script { name: string; src: string; /** Written in the Python style. Programs saved before that have no mark. */ py?: boolean }
-interface Data { figure: Obj[]; programs: Script[]; vars: Record<string, string>; fns: Scope['fns']; mats: Record<string, Mat>; items: GraphItem[]; items3: GraphItem[]; sliders: Record<string, Slider>; data: Column[] }
+interface Data { figure: Obj[]; programs: Script[]; machines: Machine[]; vars: Record<string, string>; fns: Scope['fns']; mats: Record<string, Mat>; items: GraphItem[]; items3: GraphItem[]; sliders: Record<string, Slider>; data: Column[] }
 export interface State extends Data {
   workspace: Workspace; /** What the side bar shows. */ rail: Workspace[]; theme: 'dark' | 'light'; settings: Settings
   ans: string; preAns: string; history: Entry[]; nextId: number; decimalFirst: boolean
@@ -66,7 +67,7 @@ export interface State extends Data {
   define: (r: Result) => void
   say: (text: string, bad?: boolean) => void
 }
-const pick = (s: State): Data => ({ figure: s.figure, programs: s.programs, vars: s.vars, fns: s.fns, mats: s.mats, items: s.items, items3: s.items3, sliders: s.sliders, data: s.data })
+const pick = (s: State): Data => ({ figure: s.figure, programs: s.programs, machines: s.machines, vars: s.vars, fns: s.fns, mats: s.mats, items: s.items, items3: s.items3, sliders: s.sliders, data: s.data })
 export const matText = (m: Mat) => `[${m.map(r => r.map(c => c.trim() || '0').join(', ')).join('; ')}]`
 export const toMat = (text: string): Mat | null => { const e = parse(text); return e.k === 'mat' ? e.rows.map(r => r.map(toText)) : null }
 const without = <T,>(o: Record<string, T>, k: string) => Object.fromEntries(Object.entries(o).filter(([n]) => n !== k)) as Record<string, T>
@@ -75,7 +76,7 @@ let last: { tag?: string; at: number } = { at: 0 }
 
 export const useStore = create<State>()(persist((set, get) => ({
   workspace: 'home', rail: RAIL, theme: 'dark', settings: { ...DEFAULT_SETTINGS },
-  figure: [], programs: [], vars: {}, fns: {}, mats: { A: [['2', '1'], ['1', '3']], B: [['1'], ['2']] }, items: [], items3: [], sliders: {}, data: SAMPLES[0].columns,
+  figure: [], programs: [], machines: [], vars: {}, fns: {}, mats: { A: [['2', '1'], ['1', '3']], B: [['1'], ['2']] }, items: [], items3: [], sliders: {}, data: SAMPLES[0].columns,
   ans: '0', preAns: '0', history: [], nextId: 1, decimalFirst: false,
   opts: { ...DEFAULT_GRAPH }, view: [-10, 10, -7, 7], selected: null, selected3: null, shade: null,
   matrix: 'A', matrixB: 'B', op: null, cas: null, numerical: null, past: [], future: [],
@@ -117,8 +118,8 @@ export const useStore = create<State>()(persist((set, get) => ({
   // The app's first name. Changing this key would lose everyone's saved work.
   name: 'masapp', version: 1,
   // The address holds the workspace, so that two windows can show different ones.
-  partialize: ({ rail, figure, programs, theme, settings, vars, fns, mats, items, items3, data, form, sliders, ans, preAns, history, nextId, decimalFirst, opts, view, matrix, matrixB, tool, side, keyboard }) => ({
-    rail, figure, programs, theme, settings, vars, fns, mats, items, items3, data, form, sliders: Object.fromEntries(Object.entries(sliders).map(([k, v]) => [k, { ...v, play: false }])), ans, preAns, history: history.slice(-100), nextId, decimalFirst, opts, view, matrix, matrixB, tool, side, keyboard,
+  partialize: ({ rail, figure, programs, machines, theme, settings, vars, fns, mats, items, items3, data, form, sliders, ans, preAns, history, nextId, decimalFirst, opts, view, matrix, matrixB, tool, side, keyboard }) => ({
+    rail, figure, programs, machines, theme, settings, vars, fns, mats, items, items3, data, form, sliders: Object.fromEntries(Object.entries(sliders).map(([k, v]) => [k, { ...v, play: false }])), ans, preAns, history: history.slice(-100), nextId, decimalFirst, opts, view, matrix, matrixB, tool, side, keyboard,
   }),
   merge: (saved, now) => { const { workspace: _, ...p } = migrate((saved ?? {}) as Partial<State>); return { ...now, ...p, opts: { ...now.opts, ...p.opts }, settings: { ...now.settings, ...p.settings } } },
 }))

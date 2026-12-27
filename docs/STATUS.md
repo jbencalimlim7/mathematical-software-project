@@ -1,6 +1,6 @@
 # Status
 
-What exists after phase 1 (the base), phase 2 (3D graphing, statistics and probability), phase 3 (algebra, calculus, geometry and programs) and phase 4 (numerical methods), how it was checked, and what it does not do yet. See the [phase plan](PHASES.md) for what comes next.
+What exists after phase 1 (the base), phase 2 (3D graphing, statistics and probability), phase 3 (algebra, calculus, geometry and programs), phase 4 (numerical methods) and the first part of phase 5 (automata), how it was checked, and what it does not do yet. See the [phase plan](PHASES.md) for what comes next.
 
 ## What works
 
@@ -26,6 +26,8 @@ What exists after phase 1 (the base), phase 2 (3D graphing, statistics and proba
 
 **Programs.** An editor with colours, line numbers and automatic indents, and a language in the style of Python: input, conditions, loops, functions, lists, dictionaries, text with formats, and matrices. A language guide beside the editor has 18 short lessons with code to try. Fractions and roots are exact, and numbers with a point are decimals. Programs saved in the earlier style still run. Programs print, draw points, make graphs and store results in the calculator. Errors name the line and say what to write. Nine examples.
 
+**Automata.** Finite automata, pushdown automata and Turing machines, drawn with the mouse or by touch or typed as rules. Runs show every step and all branches, with the stack or the tape, and lists of words are checked at once. Finite automata can be made deterministic, smallest or complete, complemented, reversed, joined with another one and compared; conversions that keep the language are checked by an exact comparison. Regular expressions become automata and back. Context-free grammars give parse trees, derivations, their shortest words, Chomsky normal form and a pushdown automaton. JFLAP files can be opened and saved. Nine example machines. Export to PNG.
+
 **Math Box.** Up to ten dice or coins and 100 000 tries, compared with exact chances, repeatable with a class code. Number line for up to three conditions with their overlap and union. Unit circle and half circle with exact values, and a clock. Sequences by a formula or by recursion, also two that use each other, with up to 1000 terms, a cobweb with fixed points, and a graph of one against the other.
 
 **Matrix workbench.** Editor with exact, symbolic and complex entries, paste from a spreadsheet, CSV import and export, generators. Arithmetic, properties, eigenvalues, decompositions, matrix functions, direct and iterative solvers, vector spaces. Row-operation player, heat map, transformation, projection and basis pictures. Most operations check their own result, for example A·A⁻¹ = I, and show the check.
@@ -42,6 +44,7 @@ What exists after phase 1 (the base), phase 2 (3D graphing, statistics and proba
 - For phase 3 so far, in the development build: every example of every solver, the words bar, the Back button, two windows side by side, and all seven pages at 375 pixels without sideways scrolling.
 - For Geometry, Programs and the Math Box, in the development build: drawing and moving a figure with the mouse, a ready-made locus, programs that work and that fail, dice, number line, circle and clock, and all three pages at 375 pixels. Touch gestures with two fingers were not tried on a real device.
 - For phase 4: every method against known values or its known order of convergence, and the nonlinear fits against certified NIST values. In the production build: every example of every topic, sentences in the words bar, the way to the graphs and to UltraCalc, fits with a formula, both themes, and 375 pixels without sideways scrolling.
+- For Automata: 60 random automata through every conversion, compared word by word with JavaScript's own regular expressions, and grammars and machines against direct definitions of their languages. In the development build: drawing with the mouse, runs of all three kinds, both themes, and 375 pixels.
 
 Not checked: Firefox, Safari, a real phone, a screen reader, and the exported PDF in a range of viewers.
 
@@ -62,6 +65,7 @@ Not checked: Firefox, Safari, a real phone, a screen reader, and the exported PD
 | Some decompositions | QR solving, SVD, Schur, Hessenberg, polar, exponential and logarithm use double precision and are marked numerical. |
 | Geometry | Double precision, so measurements are decimals. Up to 300 objects. A locus has 360 steps, and a point cannot be placed on where a locus crosses another curve. |
 | Programs | A run ends after 10 seconds, 2000 printed lines, 5000 points or 30 graphs. Input is asked before the start, not during the run. Functions can call themselves 1000 levels deep. Classes, try, sets, files, generators and modules other than math, random and fractions are not included. |
+| Automata | One symbol on each rule and one tape. No Mealy or Moore machines, parsing tables (LL and SLR), L-systems, or conversion from a pushdown automaton to a grammar. Deterministic automata have up to 1000 states. A run stops after 10 000 branches or steps and then says that it is not decided. This happens with Turing machines that never stop, and with pushdown automata that can fill the stack without reading. Grammars are context-free, and words of up to 60 symbols are checked. |
 | Sequences | Terms are exact while they are short, then double precision. Patterns are read from the terms and are not proofs. No general formula is derived from a recursion. |
 | Loans and savings | Equal payments and one rate. No fees, changing rates, or cash flows of different sizes. Not financial advice. |
 | Logistic and sine fits | Coefficients come without standard errors. Sine finds up to 200 waves in the data, and needs at least a third of one. |
@@ -69,6 +73,6 @@ Not checked: Firefox, Safari, a real phone, a screen reader, and the exported PD
 | Statistics | Double precision. Up to 5000 rows and 30 columns of numbers; there are no text columns, so groups go in separate columns. No multiple comparisons after ANOVA and no tests based on ranks. |
 | Spreadsheet | Columns A to H, 20 rows. |
 | Two windows | The last change wins when both windows change the same thing. A change in one window clears undo in the other. |
-| Undo | Covers variables, graphs, matrices, data, figures and programs, not the calculation history. |
+| Undo | Covers variables, graphs, matrices, data, figures, programs and automata, not the calculation history. |
 | Storage | The session is saved in this browser only. |
 | Words | English, and the phrases the rules know. |

@@ -7,6 +7,7 @@ export const SPACES: { id: Workspace; name: string; title: string; key?: number;
   { id: 'cas', name: 'CAS', title: 'Computer Algebra System', key: 6, guide: 'Computer Algebra System', about: 'Solvers for equations, algebra, calculus and differential equations, with the working.' },
   { id: 'geometry', name: 'Geometry', title: 'Geometry', key: 7, guide: 'Geometry', about: 'Figures that stay true while you move them.' }, { id: 'programs', name: 'Programs', title: 'Programs', key: 8, guide: 'Programs', about: 'Write your own calculations in the style of Python.' }, { id: 'mathbox', name: 'Math Box', title: 'Math Box', key: 9, guide: 'Math Box', about: 'Experiments with chance, number lines, circles and sequences.' },
   { id: 'numerical', name: 'Numerical', title: 'Numerical Methods', guide: 'Numerical methods', about: 'Methods that work step by step, with their errors and convergence charts.' },
+  { id: 'automata', name: 'Automata', title: 'Automata', guide: 'Automata', about: 'Draw state machines, run words through them step by step, and convert between automata, regular expressions and grammars.' },
   { id: 'features', name: 'Features', title: 'All features', guide: 'Menu bar and side bar', about: 'Everything in the app, and what the side bar shows.' },
 ]
 export const spaceOf = (id: Workspace) => SPACES.find(s => s.id === id)!
@@ -19,6 +20,10 @@ export type Page = 'describe' | 'fit' | 'tests' | 'dist' | 'prob'
 export const PAGES: { id: Page; name: string; hint: string }[] = [
   { id: 'describe', name: 'Describe', hint: 'Mean, median, spread, histogram and box plot' }, { id: 'fit', name: 'Fit', hint: 'Regression: a line or curve through the data' }, { id: 'tests', name: 'Tests', hint: 'Is the difference real? Tests and confidence intervals' },
   { id: 'dist', name: 'Distributions', hint: 'Normal, binomial, Poisson, t, F and more, with a shaded graph' }, { id: 'prob', name: 'Probability', hint: "Counting, events, Bayes' theorem and expected value" },
+]
+/** The parts of the Automata page. */
+export const AUTOMATA: { id: string; name: string; hint: string }[] = [
+  { id: 'machine', name: 'Machines', hint: 'Finite automata, pushdown automata and Turing machines: draw, run and convert' }, { id: 'regex', name: 'Regular expressions', hint: 'Regex to NFA and DFA, check words, compare two expressions' }, { id: 'grammar', name: 'Grammars', hint: 'Context-free grammars: parse trees, derivations and Chomsky normal form' },
 ]
 /** The parts of the Math Box. */
 export type BoxId = 'dice' | 'coins' | 'line' | 'circle' | 'seq'

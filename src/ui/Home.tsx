@@ -27,6 +27,7 @@ const OTHERS: { id: Workspace; points: string[]; try?: string }[] = [
   { id: 'numerical', points: ['Roots, interpolation, derivatives, integrals and optimisation', 'Ordinary and partial differential equations on a grid', 'Errors and convergence charts that show how good a result is', 'All methods side by side on your own question'], try: "newton's method for x^3 - 2x - 5 starting at 2" },
   { id: 'geometry', points: ['Points, lines, circles, polygons and angles', 'Midpoints, perpendiculars, parallels, bisectors and tangents', 'Reflect, rotate, translate, enlarge, and draw a locus', 'Ready-made figures, from Pythagoras to an ellipse'] },
   { id: 'programs', points: ['Loops, conditions, lists and your own functions', 'A language guide beside the editor, with code to try', 'Exact numbers, and every function of the calculator', 'Print results, draw points and send graphs to 2D Graph'] },
+  { id: 'automata', points: ['Draw finite automata, pushdown automata and Turing machines', 'Run a word step by step, with every branch in view', 'Regular expressions and grammars, turned into machines', 'Smallest automata, parse trees, and files from JFLAP'], try: 'dfa for (a|b)*abb' },
   { id: 'mathbox', points: ['Roll dice and toss coins up to 100 000 times', 'Compare what happens with the exact chances', 'Show inequalities on a number line', 'Unit circle, half circle and clock', 'Sequences and recursion, with a cobweb'], try: 'roll 2 dice 500 times' },
 ]
 const LIVE = ['integral(x*e^x, x, 0, 1)', 'solve(x^2 = 5x - 6, x)', 'sqrt(8) + sqrt(18)', 'diff(x^2*sin(x), x)']
@@ -38,7 +39,7 @@ export function Home() {
   return <div className="home"><div className="home-in">
     <section className="hero" aria-labelledby="hero"><div className="stack">
       <h2 id="hero">One place for all your mathematics</h2>
-      <p>A scientific calculator, a computer algebra system, 2D and 3D graphs, a matrix workbench, statistics, geometry and programs. Type mathematics as in a textbook, or ask in words.</p>
+      <p>A scientific calculator, a computer algebra system, 2D and 3D graphs, a matrix workbench, statistics, geometry, programs and automata. Type mathematics as in a textbook, or ask in words.</p>
       <div className="row wrap"><Open id="calculator" main /><a className="btn" href="#features">See all features</a><button className="btn quiet" onClick={() => set({ guide: 'Start here' })}><Icon n="help" size={17} />Read the guide</button></div>
     </div><Live /></section>
 

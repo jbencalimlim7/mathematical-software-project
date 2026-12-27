@@ -3,7 +3,7 @@ import { type State, useStore, type Workspace } from './store'
 
 /** Each workspace has its own address, such as #cas, so it can be opened in its own window and the Back button works. */
 const here = (): Workspace => SPACES.find(s => s.id === location.hash.slice(1))?.id ?? 'home'
-const shared = (s: State) => JSON.stringify([s.vars, s.fns, s.mats, s.items, s.items3, s.sliders, s.data, s.figure, s.programs])
+const shared = (s: State) => JSON.stringify([s.vars, s.fns, s.mats, s.items, s.items3, s.sliders, s.data, s.figure, s.programs, s.machines])
 
 export function startRouting() {
   useStore.setState({ workspace: here() })

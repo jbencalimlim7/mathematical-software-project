@@ -98,6 +98,16 @@ The fields of the Statistics pages live in the store as one record of text (`for
 - [finance.ts](../src/engine/finance.ts): one equation for loans and savings, solved for any of its five quantities.
 - [curvefit.ts](../src/engine/curvefit.ts): logistic and sine fits. A grid of starting points with the linear part solved, then Levenberg-Marquardt. The logistic fit is tested against certified NIST values.
 
+## Automata
+
+[engine/automata/](../src/engine/automata) knows nothing of the drawing except the places of the states.
+
+- `machine.ts`: a machine is a list of states and a list of rules. Rules between the same two states share one arrow only on the drawing. The same file reads typed rules.
+- `run.ts`: returns every step with all branches, and each branch knows its parent, so the page can go back and forth and mark the way to acceptance. Repeated situations are dropped, which also finds Turing machines that go in circles. Branches of a pushdown automaton that need more input than is left are dropped.
+- `convert.ts`: works on a complete table of a deterministic automaton. Union, intersection, difference and comparison all use one product of two tables.
+- `regex.ts` and `grammar.ts`: readers, Thompson's construction, parse trees from a table of all parts of the word, and Chomsky normal form.
+- `layout.ts`: places states in columns and bends arrows round states. `jff.ts` reads and writes JFLAP files.
+
 ## Addresses and windows
 
 [state/pages.ts](../src/state/pages.ts) lists the workspaces. The menu bar, the All features page, the side bar and the command search are all built from it, and `RAIL` holds what the side bar shows by default. [state/route.ts](../src/state/route.ts) keeps the workspace in the address (`#cas`, `#graph`), so Back works and any workspace can have its own window. The workspace is not saved in the session. When one window saves, the others load the shared data through the browser's `storage` event.

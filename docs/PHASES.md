@@ -10,7 +10,7 @@ The long-term goal is one mathematical environment in which every tool shares th
 | **2. 3D graphing, statistics and probability** | A 3D Graph section and a Statistics section | Done |
 | **3. Algebra, calculus, geometry and programs** | Interactive geometry, programs and a Math Box, and a Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, vector calculus, differential equations | Done |
 | **4. Numerical methods** | Root finders, interpolation, differentiation, quadrature, optimisation, ODE and PDE solvers, nonlinear least squares | Done |
-| **5. Engineering, transforms and specialised mathematics** | Units in the engine, transforms, control, number theory, graph theory | Planned |
+| **5. Engineering, transforms and specialised mathematics** | Automata (done), units in the engine, transforms, control, number theory, graph theory | Started |
 | **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
 | **7. Workspace, export and public launch** | Sessions, panels, notebooks, reports, desktop packaging, search engine optimisation (SEO) | Planned |
 
@@ -42,8 +42,10 @@ Shared expression engine, scientific calculator, graphing calculator, matrix wor
 - **Nonlinear least squares** with any formula on the Fit page of Statistics.
 - The page opens from the Features menu. It is not in the side bar at first, so that the side bar stays short.
 
-### Phase 5: Engineering, transforms and specialised mathematics
-Quantities with units as engine values, so that dimension checks happen inside the engine. Circuits, beams, stoichiometry, control systems, Fourier, Laplace and Z transforms, number theory, graph theory.
+### Phase 5: Engineering, transforms and specialised mathematics (started)
+**Automata (done)**, a page that works like JFLAP: draw finite automata, pushdown automata and Turing machines, and run words step by step with all branches. Deterministic and smallest automata, complement, reversal, union, intersection, difference and comparison. Regular expressions, context-free grammars with parse trees and Chomsky normal form, and JFLAP files. Requested by the project owner, and built first in this phase because it needs nothing from the rest.
+
+Still to come: quantities with units as engine values, so that dimension checks happen inside the engine. Circuits, beams, stoichiometry, control systems, Fourier, Laplace and Z transforms, number theory, graph theory.
 
 ### Phase 6: Tutor and richer input
 An optional language model that emits `Intent` objects, hints, practice problems, answer checking, handwriting, image and voice input.
@@ -77,6 +79,7 @@ Several sessions and tabs, split and floating panels, notebooks, LaTeX and PDF r
 | Interactive geometry, programs and the Math Box joined phase 3. | Requested by the project owner, to match the leading graphing calculators. They need only the base. |
 | Numerical methods were split from statistics. | Statistics needed only a few numerical routines. Solvers and convergence charts are a subject of their own, and differential equations (phase 3) come first. |
 | Natural language is a **deterministic grammar** first. A language model comes later and is optional. | It works offline and is testable, and it cannot invent a number. |
+| Automata came first in phase 5. | Requested by the project owner. They are part of discrete mathematics and need no other part of that phase. |
 | SEO waits for the end of phase 7. | Requested by the project owner. The site is online, but should not appear in searches while features are still being added. |
 | Algebra and calculus come before the tutor. | A tutor can only explain steps that an engine can produce. |
 | The final audit is a gate at the end of **every** phase. | Errors in a shared engine spread to everything above it. |

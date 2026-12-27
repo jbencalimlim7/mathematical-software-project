@@ -13,6 +13,7 @@ import { statistics } from './statistics'
 import { ORDINAL, wordsToMath } from './words'
 import { labs } from './labs'
 import { numerical } from './numerical'
+import { automata } from './automata'
 import type { TopicId } from '../engine/numerical/types'
 
 /**
@@ -31,7 +32,7 @@ export type Intent =
   | { op: 'currency'; value: string; from: string; to: string; rate?: Exchange; say: string }
   | { op: 'base'; expr: string; base: number; say: string }
   | { op: 'setting'; key: 'angle' | 'theme' | 'digits'; value: string; say: string }
-  | { op: 'open'; workspace: 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'features'; set?: Record<string, string>; say: string }
+  | { op: 'open'; workspace: 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'automata' | 'features'; set?: Record<string, string>; say: string }
   /** Opens a solver of the Computer Algebra System, for a question that has no form in the calculator. */
   | { op: 'solver'; id: SolverId; fields: { f: string; g?: string; v?: string; a?: string; b?: string; n?: string; c?: string }; say: string }
   /** Fills in a topic of the Numerical page, and runs it when the question is complete. */
@@ -83,6 +84,8 @@ export function interpret(input: string, ctx: NlContext): Intent {
   }
   const method = numerical(s, read)
   if (method) return method
+  const machine = automata(s)
+  if (machine) return machine
   const ode = odeIntent(s)
   if (ode) return ode
   // Plain mathematics needs no interpretation.

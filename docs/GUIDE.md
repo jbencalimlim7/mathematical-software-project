@@ -16,6 +16,7 @@ What do you want to do? Select a line to jump to the steps.
 - [Solve something step by step with numbers, and see the error](#numerical-methods)
 - [Draw a triangle, a circle or another figure](#geometry)
 - [Write a program](#programs)
+- [Draw an automaton or a Turing machine, or test a regular expression](#automata)
 - [Work out a loan or a savings plan](#loans-and-savings)
 - [List and draw a sequence](#sequences)
 - [Roll dice, toss coins, use a number line or the unit circle](#math-box)
@@ -24,7 +25,7 @@ What do you want to do? Select a line to jump to the steps.
 
 ### The screen
 
-UltraMath opens on **Home**, which introduces the main parts. The side bar on the left (at the bottom on a phone) switches between them, and the Back button of the browser works too. Programs, Math Box and Numerical are not in the side bar at first: open them from the **Features** menu, or [add them to the side bar](#menu-bar-and-side-bar).
+UltraMath opens on **Home**, which introduces the main parts. The side bar on the left (at the bottom on a phone) switches between them, and the Back button of the browser works too. Programs, Math Box, Numerical and Automata are not in the side bar at first: open them from the **Features** menu, or [add them to the side bar](#menu-bar-and-side-bar).
 
 | Workspace | Use it for | Keys |
 |---|---|---|
@@ -39,12 +40,13 @@ UltraMath opens on **Home**, which introduces the main parts. The side bar on th
 | Programs | Your own programs, with loops and functions | Alt+8 |
 | Math Box | Dice, coins, number line, unit circle and clock | Alt+9 |
 | Numerical | Methods that work step by step, with their errors and convergence charts | Features menu |
+| Automata | State machines, regular expressions and grammars | Features menu |
 
 All of them share the same memory. A number, a function, a matrix or a column of data that you store in one works in the others.
 
 - **Words bar**, at the top: type a question in plain English and press Enter.
 - **RAD / DEG / GRAD**, at the top right: the angle unit. Check it before you use sin, cos or tan.
-- **Undo and redo** cover variables, graphs, matrices, data, figures and programs.
+- **Undo and redo** cover variables, graphs, matrices, data, figures, programs and automata.
 - The **sun or moon** button at the upper right, beside undo, switches between light and dark mode.
 
 Your work is saved in this browser, so it is still there next time.
@@ -790,6 +792,97 @@ Programs that you saved before, with `end` and `repeat`, still run and can be ch
 - **"The program was stopped after 10 seconds":** a loop probably never ends. What was printed before stays visible.
 - **"These fractions have become too long":** write `decimals()` on the first line.
 
+## Automata
+
+Draw a machine that reads words, run it step by step, and turn it into other forms. Open it from the **Features** menu, under **Automata**. The page has three parts at the top: **Machines**, **Regular expressions** and **Grammars**.
+
+### Draw your first automaton
+
+This one accepts the words that end in b.
+
+1. Open **New, examples and files** and select **New finite automaton**.
+2. Choose **State** and click the plane twice. The first state, q0, is the start and has an arrow in front of it.
+3. Turn on **Accepting** in the bar at the bottom. The selected state, q1, gets a double circle.
+4. Choose **Arrow** and drag from q0 to q1. Type `b` and press Enter.
+5. Click q0 twice for a loop. Type `a, b` and press Enter.
+6. Type `aab` under **Input word**. The page says **Accepted**.
+
+**Select** moves states and changes what you click. **Delete** removes it. Undo takes back every step. Machines are saved by name, and the list at the top right switches between them.
+
+### Run a word step by step
+
+- **Play** shows the whole run. The buttons beside it go one step on or back, and the slider jumps to any step.
+- Yellow states are where the machine is now. At the end, green means accepted and red means rejected.
+- A machine with choices follows all branches at the same time. The branch that leads to acceptance has a green frame.
+- **Many words** checks a whole list at once. Write one word on each line, and select a word to see its run.
+- An empty box is the empty word. In lists, write it as ε.
+
+### Three kinds of machine
+
+| Machine | What you fill in on an arrow | Good to know |
+|---|---|---|
+| Finite automaton | The symbols, such as a, b | An empty box is ε, a move that reads nothing |
+| Pushdown automaton | Read, pop and push | The stack starts with Z. In Push, the new top comes first. It accepts with an accepting state or with an empty stack. |
+| Turing machine | Read, write and move | An empty box is a blank, □. The machine stops as soon as it reaches an accepting state, and the page shows what is on the tape. |
+
+Nine examples are ready to run, among them palindromes, matching brackets, adding 1 in binary and a busy beaver.
+
+### Type rules instead of drawing
+
+Open **Facts** and type a rule in the box. New states are made as needed.
+
+| For this machine | Type a rule like this |
+|---|---|
+| Finite automaton | `q0, a -> q1` |
+| Pushdown automaton | `q0, a, Z -> q1, AZ` |
+| Turing machine | `q0, a -> q1, b, R` |
+
+**Facts** also shows the table of all moves, says whether the machine is deterministic and why, and lists the shortest accepted words of a finite automaton. The button with three boxes on the drawing arranges the states in columns.
+
+### Convert a finite automaton
+
+Open **Convert**. The result is a new machine, and the steps are shown below the buttons.
+
+| Button | What you get |
+|---|---|
+| Deterministic | A DFA, with the table of the subset construction |
+| Smallest | The DFA with the fewest states, with the groups of each round |
+| With trap state | An arrow for every symbol in every state |
+| Complement | A machine for all the words that this one rejects |
+| Reversed | A machine that reads the words backwards |
+| Regular expression | An expression for the same words, with the states removed one by one |
+| Grammar | A right-linear grammar |
+| Union, Intersection, Difference | One machine from two. Choose the other one in the list. |
+| Same language? | Whether two machines accept the same words, or the shortest word that tells them apart |
+
+### Regular expressions
+
+Type an expression to see its automaton: the NFA, the DFA or the smallest DFA. **Open in Machines** lets you run and change it. You can also check a word, or compare two expressions.
+
+For a or b, write `a|b`. `a+b` means the same.
+
+| Pattern | Meaning |
+|---|---|
+| `a*` | Any number of a, also none |
+| `(ab)+` | ab once or more. Here nothing follows the plus sign. |
+| `a?` | a or nothing |
+| `ε` | The empty word |
+| `\*` | The symbol * itself |
+
+- Try: `dfa for (a|b)*abb`
+- Try: `nfa for a(ba)*`
+- Try: `does (0|1)*01 accept 1101`
+
+### Grammars
+
+Write one variable on each line, for example `S -> aSb | ε`. Capital letters are variables, and the first one is the start. The page checks a word and shows its parse tree and its derivation, lists the shortest words, and writes the grammar in Chomsky normal form. **Make a pushdown automaton** gives a machine for the same words.
+
+- Try: `grammar S -> aSb | ab`
+
+### Files from JFLAP
+
+**Open a JFLAP file** reads finite automata, pushdown automata and Turing machines with one tape. **Save as a JFLAP file** writes a file that JFLAP 7 can open. Both are under **New, examples and files**.
+
 ## Math Box
 
 Five small experiments for class or for curiosity. Open it with **Math Box** in the Features menu or Alt+9.
@@ -837,7 +930,7 @@ Terms are exact while they are short, and decimals after that. A pattern that th
 | Alt+0 | Home |
 | Alt+1 to Alt+6 | UltraCalc, Graph, 3D Graph, Matrix, Statistics, CAS |
 | Alt+7 to Alt+9 | Geometry, Programs, Math Box |
-| Arrow keys, Delete, Esc | Move or delete the selected point, or put the tool away, when the geometry plane is selected |
+| Arrow keys, Delete, Esc | Move or delete the selected point, or put the tool away, when the geometry plane is selected. The same keys work on the drawing of an automaton. |
 | Ctrl+Enter | Run the program, in the editor |
 | Ctrl+K | Search all commands |
 | Arrow keys, Enter, Esc | Move through the menu bar, choose, or close a menu |
@@ -858,4 +951,5 @@ Terms are exact while they are short, and decimals after that. A pattern that th
 - **A row of data is not counted:** a cell in that row is empty or is not a number. Such cells are red.
 - **"There is no column called …":** use the exact name at the top of the column.
 - **A red message:** it says what the app could not read. Check for an empty box or a missing bracket.
+- **An automaton rejects everything:** check that one state is the start and one is accepting. Select a state to change this.
 - **The calculation takes long:** select **Stop** at the top. The app also stops by itself after a time limit.
