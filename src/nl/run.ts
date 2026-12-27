@@ -1,6 +1,7 @@
 import { MathError, trace } from '../engine/errors'
 import { evaluate, prepare, present, resolve, readInput, toStore, type Result, type Scope, type Shown } from '../engine/evaluate'
 import { diff, type Step } from '../engine/calculus'
+import { showRules } from '../engine/cas'
 import { simplifyFull } from '../engine/algebra'
 import { runOp, type OpResult } from '../engine/linalg/index'
 import { solveEquation } from '../engine/solve'
@@ -22,7 +23,6 @@ export interface Answer {
   /** Expressions to draw, when the request is a graph. */
   graph?: { items: string[]; range?: [number, number]; three: boolean; fill?: [string, string] }
 }
-export const nice = (rules: Step[]) => rules.map(r => ({ title: r.rule, latex: `\\left(${toLatex(r.from!)}\\right)'=${toLatex(simplifyFull(r.to))}` }))
 
 /** Routes an Intent to the engine that owns it. Every number in the answer comes from an engine. */
 export function run(intent: Intent, s: Scope): Answer {
@@ -70,7 +70,7 @@ function differentiate(i: Extract<Intent, { op: 'steps' }>, s: Scope): Answer {
   trace.reset()
   const f = simplify(prepare(i.expr, [i.variable], s)), rules: Step[] = [], d = simplifyFull(diff(f, i.variable, rules))
   const raw = readInput(i.expr, s), shown = { text: `diff(${toText(raw)}, ${i.variable})`, latex: `\\frac{d}{d${i.variable}}\\left(${toLatex(raw)}\\right)` }
-  return { intent: i, result: present(d, shown, s), steps: nice(rules) }
+  return { intent: i, result: present(d, shown, s), steps: showRules(rules) }
 }
 function area(i: Extract<Intent, { op: 'area' }>, s: Scope): Answer {
   trace.reset()
