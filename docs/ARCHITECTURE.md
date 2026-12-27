@@ -101,6 +101,12 @@ The fields of the Statistics pages live in the store as one record of text (`for
 - Searches in `hard.ts` share one budget of steps, so the page never hangs. An answer is called proved only when the search was complete.
 - [Networks.tsx](../src/ui/Networks.tsx) is the page and [NetDraw.tsx](../src/ui/NetDraw.tsx) the drawing. The words are in `numbers.ts`, `graphs.ts` and `discrete.ts` of [src/nl/](../src/nl).
 
+## Computational geometry and complex analysis
+
+- [engine/shapes/](../src/engine/shapes) has `points.ts` (methods on plain numbers), `exact.ts` (triangles, conics, planes, maps and curvature on expressions) and `figures.ts` (solids, sets of points, polygons).
+- [engine/complex/](../src/engine/complex) has `plane.ts`, which compiles an expression to a function on pairs of numbers, and `analysis.ts`. The main engine treats letters as real, so conj, re, im and abs are found before anything is simplified, and a simplified form is used only when it has the same values in the complex plane.
+- Answers add `drawings` (points, lines and areas, where `move` lets points be dragged) and `hues` (a function as colors). [Figures.tsx](../src/ui/Figures.tsx) draws them. The words are in `shapes.ts` and `complex.ts` of [src/nl/](../src/nl).
+
 ## Geometry, programs and the Math Box
 
 - [geometry.ts](../src/engine/geometry.ts): a figure is a list of objects, and each one names the earlier objects that it is built from. `shapes()` works all of them out in one pass, so moving a point is only a change to its coordinates. `Builder` adds objects, for the tools and for typed lines alike; the ready-made figures are typed lines.

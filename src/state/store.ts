@@ -14,7 +14,7 @@ import { migrate } from './migrate'
 import { RAIL } from './pages'
 
 import type { Net } from '../engine/graphs/graph'
-export type Workspace = 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'automata' | 'optimize' | 'numbers' | 'networks' | 'discrete' | 'features'
+export type Workspace = 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'automata' | 'optimize' | 'numbers' | 'networks' | 'discrete' | 'shapes' | 'complex' | 'features'
 export interface Entry {
   id: number
   /** What was typed: LaTeX from the textbook editor, or text. */

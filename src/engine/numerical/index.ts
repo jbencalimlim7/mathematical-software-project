@@ -9,13 +9,15 @@ import { solveAssign, solveTransport } from '../optimize/network'
 import { solveCongruence, solveDivisor, solveFactor, solveModular, solvePrime, solveSquares } from '../integers/basic'
 import { solveArith, solveCf, solveCipher, solveDioph, solveExplore, solveFamous } from '../integers/more'
 import { solveDiscrete } from '../discrete/topics'
+import { COMPLEX, solveComplex } from '../complex/topics'
+import { SHAPES, solveShape } from '../shapes/topics'
 import { Reader } from './read'
 import { filled, topicOf } from './topics'
-import type { NumAnswer, NumQuery } from './types'
+import type { ComplexId, NumAnswer, NumQuery, ShapeId } from './types'
 
-/** Answers one question of the Numerical, Optimization, Number Theory or Discrete Mathematics page. */
+/** Answers one question of the Numerical, Optimization, Number Theory, Discrete Mathematics, Computational Geometry or Complex Analysis page. */
 export function solveNumerical(q: NumQuery, scope: Scope): NumAnswer {
-  const r = new Reader(filled(topicOf(q.topic), q.fields), scope, q.topic === 'ode' || q.topic === 'pde')
+  const r = new Reader(filled(topicOf(q.topic), q.fields), scope, ['ode', 'pde', 'bend'].includes(q.topic) || COMPLEX.some(t => t.id === q.topic))
   switch (q.topic) {
     case 'roots': return solveRoots(r)
     case 'interpolate': return solveInterpolation(r)
@@ -43,6 +45,6 @@ export function solveNumerical(q: NumQuery, scope: Scope): NumAnswer {
     case 'arith': return solveArith(r)
     case 'famous': return solveFamous(r)
     case 'cipher': return solveCipher(r)
-    default: return solveDiscrete(q.topic, r)
+    default: return SHAPES.some(t => t.id === q.topic) ? solveShape(q.topic as ShapeId, r) : COMPLEX.some(t => t.id === q.topic) ? solveComplex(q.topic as ComplexId, r) : solveDiscrete(q.topic, r)
   }
 }

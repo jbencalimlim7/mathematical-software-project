@@ -21,6 +21,8 @@ What do you want to do? Select a line to jump to the steps.
 - [Work with primes, remainders or whole-number equations](#number-theory)
 - [Find the shortest path in a network, or draw a graph of nodes and edges](#graph-theory)
 - [Count arrangements, solve a recurrence, or make a truth table](#discrete-mathematics)
+- [Find a convex hull, a volume or the parts of a triangle](#computational-geometry)
+- [Find residues, or see a complex function as colors](#complex-analysis)
 - [Draw an automaton or a Turing machine, or test a regular expression](#automata)
 - [Work out a loan or a savings plan](#loans-and-savings)
 - [List and draw a sequence](#sequences)
@@ -49,6 +51,8 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Numbers | Number theory: primes, remainders, whole-number equations | Advanced menu |
 | Networks | Graph theory: draw nodes and edges, find paths, trees and flows | Advanced menu |
 | Discrete | Counting, recurrences, proofs, logic, sets and orders | Advanced menu |
+| Shapes | Computational geometry: triangles, conics, solids, sets of points, curvature | Advanced menu |
+| Complex | Complex analysis: pictures, residues, series, contour integrals | Advanced menu |
 | Automata | State machines, regular expressions and grammars | Advanced menu |
 
 All of them share the same memory. A number, a function, a matrix or a column of data that you store in one works in the others.
@@ -67,7 +71,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 | Menu | What is in it |
 |---|---|
 | Features | Every part of the app, and the page **All features** |
-| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, number theory, graph theory, discrete mathematics and automata |
+| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, number theory, graph theory, discrete mathematics, computational geometry, complex analysis and automata |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -1134,6 +1138,92 @@ Type `and`, `or`, `not`, `->` and `<->`, or use the keys with the signs below th
 - Try: `is p -> q equivalent to not q -> not p`
 - Try: `{1, 2, 3} union {3, 4}`
 - Try: `hasse diagram of the divisors of 60`
+
+## Computational geometry
+
+Exact answers about triangles, conics, solids, sets of points and curved surfaces, with a drawing. Open it from the **Advanced** menu. To draw a figure freely, use [Geometry](#geometry).
+
+### Find your first convex hull
+
+1. Open **Advanced**, then **Computational Geometry**, and choose **Sets of points**.
+2. Type your places, such as `(0,0), (4,1), (2,5), (1,2)`. One pair on each line works too, so you can paste a table.
+3. Choose **Convex hull** and select **Find it**.
+4. Drag a point in the drawing. The answer follows.
+
+- Try: `convex hull of (0,0), (4,1), (2,5), (1,2)`
+- Try: `voronoi diagram of (0,0), (4,1), (6,5), (3,7), (1,4), (3,3)`
+- Try: `is (3,1) inside the polygon (0,0), (6,0), (6,4), (3,2), (0,4)`
+
+### Which geometry topic?
+
+| You want to | Topic |
+|---|---|
+| Find the missing sides and angles of a triangle | Triangles |
+| Find a distance, a crossing or a mirror image in the plane | Lines in the plane |
+| Find the center, foci and axes of `x^2/9 + y^2/4 = 1`, also when it is turned | Conic sections |
+| Find distances, angles and common places in space | Lines, planes and spheres |
+| Find a volume or a surface | Solids |
+| Find a hull, the closest pair, triangles or cells for many places | Sets of points |
+| Measure a polygon, or find where two of them overlap | Polygons |
+| Turn, mirror, stretch or tilt a figure | Transformations |
+| Measure how a curve or surface bends | Curvature and geodesics |
+
+### Triangles, conics and solids
+
+Leave the boxes empty that you do not know. Three parts are enough for a triangle when at least one is a side. Angles are in degrees, or in gradians when that is the angle setting.
+
+- Try: `solve the triangle with sides 3, 4, 5`
+- Try: `classify the conic 5x^2 + 4x*y + 8y^2 = 36`
+- Try: `volume of a cone with radius 3 and height 4`
+- Try: `distance from (1,2,3) to the plane x + 2y + 2z = 3`
+
+### Curvature
+
+Type a curve as `x^2`, `(2cos(t), sin(t))` or `(cos(t), sin(t), t)`, and a surface as `x^2 - y^2` or with u and v. Angles are in radians here. A geodesic is the straightest path on a surface, such as a flight path on a globe.
+
+- Try: `curvature of x^2 at x = 0`
+- Try: `gaussian curvature of x^2 - y^2 at (0, 0)`
+
+## Complex analysis
+
+Functions of a complex number z, with pictures, residues and contour integrals. Open it from the **Advanced** menu. Angles are always in radians here.
+
+### See your first complex function
+
+1. Open **Advanced**, then **Complex Analysis**. The first topic is **Pictures of a function**.
+2. Type `(z^2 - 1)/(z^2 + 1)` and select **Draw**.
+3. Read the picture: the color is the angle of the value, dark places are zeros, and bright places are poles.
+4. Point at a place to see its value.
+
+- Try: `domain coloring of (z^2 - 1)/(z^2 + 1)`
+- Try: `conformal map of z^2`
+
+### Which complex topic?
+
+| You want to | Topic |
+|---|---|
+| See a function as colors, or a grid before and after | Pictures of a function |
+| Test if a function is analytic, or find a harmonic partner | Complex derivatives |
+| Find poles, other singular places and residues | Singularities and residues |
+| Write a function as a power series, also around a pole | Taylor and Laurent series |
+| Integrate around a circle or along a path | Contour integrals |
+| Work out a real integral with residues | Real integrals by residues |
+| Count the zeros inside a circle | Counting zeros |
+| Study (az + b)/(cz + d) | Möbius maps |
+
+### Residues and integrals
+
+- Try: `residues of e^z/(z^2 + 1)`
+- Try: `integrate 1/z around |z| = 1`
+- Try: `laurent series of 1/(z (z - 1)) around 0`
+- Try: `is conj(z) analytic`
+- Try: `how many zeros does z^5 + 3z + 1 have in |z| < 1`
+
+A Laurent series holds in a ring between singular places. **Ring** 1 is the one next to the center. The answer names the ring, and the place that stops the series.
+
+### Roots and logarithms
+
+`ln(z)`, roots and other powers have many values. The page uses the principal value, with the angle above −π and up to π, so the values jump along a cut. When a path or ring meets a cut, the answer says so, because the residue theorem does not apply there.
 
 ## Automata
 

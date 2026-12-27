@@ -45,6 +45,8 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
     { id: 'numbers', about: 'Primes, factors, modular equations, whole-number solutions, continued fractions and ciphers. It says what is proved and what is only observed.', try: 'is 2^61 - 1 prime' },
     { id: 'networks', about: 'Draw nodes and edges, and watch shortest paths, spanning trees, flows and searches work step by step.', try: 'graph with edges A-B: 4, B-C: 2, A-C: 9, C-D: 1' },
     { id: 'discrete', about: 'Counting, recurrences, generating functions, induction, truth tables, sets, relations and Hasse diagrams.', try: 'solve a(n) = a(n-1) + a(n-2) with a(0) = 0, a(1) = 1' },
+    { id: 'shapes', about: 'Triangles, conics, solids, convex hulls, Voronoi diagrams, polygons and curvature. Drag the points and the answer follows.', try: 'voronoi diagram of (0,0), (4,1), (6,5), (3,7), (1,4), (3,3)' },
+    { id: 'complex', about: 'Functions of a complex number as colors, with poles, residues, Laurent series, contour integrals and Möbius maps.', try: 'residues of e^z/(z^2 + 1)' },
     { id: 'automata', about: 'Finite automata, pushdown automata, Turing machines, regular expressions and grammars.', try: 'dfa for (a|b)*abb' },
     { id: 'programs', about: 'Your own steps with loops, conditions, lists and functions, and a guide beside the editor.' },
   ] },
@@ -54,7 +56,7 @@ const BOXES: { tone: string; list: [Workspace, string][] }[] = [
   { tone: 'var(--p0)', list: [['calculator', 'Calculator'], ['cas', 'Solver'], ['matrix', 'Linear algebra'], ['numerical', 'Step by step']] },
   { tone: 'var(--p2)', list: [['graph', 'Curves'], ['graph3d', 'Surfaces'], ['geometry', 'Figures']] },
   { tone: 'var(--p5)', list: [['stats', 'Data and tests'], ['mathbox', 'Experiments']] },
-  { tone: 'var(--p4)', list: [['optimize', 'Best values'], ['numbers', 'Primes and more'], ['networks', 'Graph theory'], ['discrete', 'Count and prove'], ['automata', 'Machines'], ['programs', 'Your own code']] },
+  { tone: 'var(--p4)', list: [['optimize', 'Best values'], ['numbers', 'Primes and more'], ['networks', 'Graph theory'], ['discrete', 'Count and prove'], ['shapes', 'Points and solids'], ['complex', 'Residues and more'], ['automata', 'Machines'], ['programs', 'Your own code']] },
 ]
 const LIVE = ['integral(x*e^x, x, 0, 1)', 'solve(x^2 = 5x - 6, x)', 'sqrt(8) + sqrt(18)', 'diff(x^2*sin(x), x)']
 const WORDS = ['what is 15% of 240', 'derivative of x^2 sin x', 'solve x + y = 3 and x - y = 1', 'area between x^2 and x + 2', 'convert 5 miles to km']
@@ -65,7 +67,7 @@ export function Home() {
   return <div className="home"><div className="home-in">
     <section className="hero" aria-labelledby="hero"><div className="stack">
       <h2 id="hero">One place for all your mathematics</h2>
-      <p>A scientific calculator, a computer algebra system, 2D and 3D graphs, a matrix workbench, statistics, optimization, number theory, graph theory, geometry, programs and more. Type mathematics as in a textbook, or ask in words.</p>
+      <p>A scientific calculator, a computer algebra system, 2D and 3D graphs, a matrix workbench, statistics, optimization, number theory, graph theory, geometry, complex analysis, programs and more. Type mathematics as in a textbook, or ask in words.</p>
       <div className="row wrap"><Open id="calculator" main /><a className="btn" href="#features">See all features</a><button className="btn quiet" onClick={() => set({ guide: 'Start here' })}><Icon n="help" size={17} />Read the guide</button></div>
     </div><Live /></section>
 

@@ -1,11 +1,15 @@
 /** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
-export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId
 /** The topics of the Optimization page. */
 export type OptId = 'linear' | 'integer' | 'nonlinear' | 'global' | 'goals' | 'transport' | 'assign'
 /** The topics of the Number Theory page. */
 export type NumberId = 'divisor' | 'factor' | 'prime' | 'explore' | 'modular' | 'congruence' | 'dioph' | 'residue' | 'cfrac' | 'arith' | 'famous' | 'cipher'
 /** The topics of the Discrete Mathematics page. */
 export type DiscreteId = 'counting' | 'triangle' | 'theorem' | 'overlap' | 'induct' | 'recurrence' | 'genfun' | 'divide' | 'logic' | 'predicate' | 'sets' | 'relation' | 'order'
+/** The topics of the Computational Geometry page. */
+export type ShapeId = 'triangle2' | 'lines2' | 'conic' | 'lines3' | 'solid' | 'cloud' | 'polygon' | 'mapping' | 'bend'
+/** The topics of the Complex Analysis page. */
+export type ComplexId = 'cderiv' | 'cpicture' | 'csingular' | 'cseries' | 'contour' | 'czeros' | 'mobius' | 'realint'
 export interface NumQuery { topic: TopicId; fields: Record<string, string> }
 /** `main` is the chosen method, `other` the one it is compared with, and `true` a reference. */
 export interface Series { name: string; points: [number, number][]; look: 'main' | 'other' | 'true' | 'third'; dots?: boolean; line?: boolean }
@@ -22,6 +26,11 @@ export interface Proof { level: 'proved' | 'local' | 'found'; text: string; /** 
 export interface Pattern { title: string; cells: number[][]; colors: number; names?: [string, string]; /** Puts a frame around the cells with this value. */ mark?: number; labels?: string[][]; legend?: string[]; note?: string }
 /** Circles joined by lines, such as a Hasse diagram or a recursion tree. Places are in steps of one circle, with y going down. */
 export interface Diagram { title: string; nodes: { name: string; x: number; y: number; look?: 'main' | 'dim' }[]; edges: { from: number; to: number; label?: string }[]; directed?: boolean; note?: string }
+export type Look = Series['look'] | 'dim'
+/** Points, lines and areas in the plane, with the same scale in both directions. `stretch` gives up that rule, and `bare` leaves out the axes. */
+export interface Drawing { title: string; shapes: ({ t: 'dot'; p: [number, number]; name?: string; look: Look } | { t: 'line'; p: [number, number][]; closed?: boolean; fill?: boolean; /** Only the area, without its border. */ soft?: boolean; look: Look; name?: string; arrow?: boolean })[]; /** What to show, as left, bottom, right, top. */ box?: [number, number, number, number]; stretch?: boolean; bare?: boolean; note?: string; /** The points that can be moved, and the box they were typed in. */ move?: { k: string; at: [number, number][]; names?: string[] } }
+/** A complex function as colors: the hue is the angle of the value, and rings mark its size. Row j is y[j], from below. */
+export interface Hues { title: string; box: [number, number, number, number]; n: number; arg: number[]; size: number[]; marks: { at: [number, number]; name: string; kind: 'zero' | 'pole' | 'other' }[]; note?: string }
 /** A solution that changes with time, one list of values for each time. */
 export interface Film { title: string; x: number[]; t: number[]; u: number[][]; xLabel: string; note?: string }
 export interface Fact { name: string; value: string | number; digits?: number; tip?: string; /** LaTeX to show in place of the value. */ tex?: string }
@@ -38,7 +47,7 @@ export interface NumAnswer {
   /** How far off the result is. `known` compares with an exact value, and `estimated` does not. */
   error: { value: number; relative: number | null; kind: 'known' | 'estimated' } | null
   facts: Fact[]; notes: string[]; warnings: string[]
-  plots: Plot[]; tables: Table[]; field?: Field; film?: Film; region?: Region; proof?: Proof; pattern?: Pattern; diagram?: Diagram
+  plots: Plot[]; tables: Table[]; field?: Field; film?: Film; region?: Region; proof?: Proof; pattern?: Pattern; diagram?: Diagram; drawings?: Drawing[]; hues?: Hues
   /** The tables of a method that works by hand, in their order. */
   steps?: Table[]
   /** Expressions for the 2D graph. */

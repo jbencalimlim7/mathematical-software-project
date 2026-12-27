@@ -11,6 +11,8 @@ export const SPACES: { id: Workspace; name: string; title: string; key?: number;
   { id: 'numbers', name: 'Numbers', title: 'Number Theory', guide: 'Number theory', about: 'Primes, factors, congruences, Diophantine equations, continued fractions, arithmetic functions and famous sequences.' },
   { id: 'networks', name: 'Networks', title: 'Graph Theory', guide: 'Graph theory', about: 'Draw nodes and edges, then ask for shortest paths, spanning trees, flows, colorings, matchings and more, with every step.' },
   { id: 'discrete', name: 'Discrete', title: 'Discrete Mathematics', guide: 'Discrete mathematics', about: 'Counting, recurrences, generating functions, induction, logic, sets, relations and orders.' },
+  { id: 'shapes', name: 'Shapes', title: 'Computational Geometry', guide: 'Computational geometry', about: 'Triangles, conics, planes, solids, sets of points, polygons, transformations and curvature, with exact answers and drawings.' },
+  { id: 'complex', name: 'Complex', title: 'Complex Analysis', guide: 'Complex analysis', about: 'Functions of a complex number: domain coloring, derivatives, residues, Laurent series, contour integrals and Möbius maps.' },
   { id: 'automata', name: 'Automata', title: 'Automata', guide: 'Automata', about: 'Draw state machines, run words through them step by step, and convert between automata, regular expressions and grammars.' },
   { id: 'features', name: 'Features', title: 'All features', guide: 'Menu bar and side bar', about: 'Everything in the app, and what the side bar shows.' },
 ]

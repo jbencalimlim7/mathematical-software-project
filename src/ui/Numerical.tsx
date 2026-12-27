@@ -6,7 +6,9 @@ import { homeOf, numericalFields, OPTIMA } from '../state/numerical'
 import { spaceOf } from '../state/pages'
 import { NUMBERS } from '../engine/integers/topics'
 import { DISCRETE } from '../engine/discrete/topics'
-import { DiagramChart, PatternChart } from './Figures'
+import { COMPLEX } from '../engine/complex/topics'
+import { SHAPES } from '../engine/shapes/topics'
+import { DiagramChart, DrawingChart, HuesChart, PatternChart } from './Figures'
 import { useStore } from '../state/store'
 import { GuideLink, Icon, IconBtn, MathField, type MathHandle, Tex } from './bits'
 import { Chart, fmt, type G } from './charts'
@@ -21,7 +23,10 @@ export const Numerical = () => <Topics list={TOPICS} k="num" />
 export const Optimize = () => <Topics list={OPTIMA} k="opt" />
 export const Numbers = () => <Topics list={NUMBERS} k="nums" />
 export const Discrete = () => <Topics list={DISCRETE} k="disc" />
-function Topics({ list, k }: { list: Topic[]; k: 'num' | 'opt' | 'nums' | 'disc' }) {
+export const Shapes = () => <Topics list={SHAPES} k="shap" />
+export const Complex = () => <Topics list={COMPLEX} k="comp" />
+const THEORY = ['numbers', 'discrete', 'shapes', 'complex']
+function Topics({ list, k }: { list: Topic[]; k: 'num' | 'opt' | 'nums' | 'disc' | 'shap' | 'comp' }) {
   const id = useStore(s => s.form[k]), fill = useStore(s => s.fill), topic = list.find(t => t.id === id) ?? list[0]
   return <div className="cas num-page">
     <nav className="card cas-nav" aria-label="Topics"><div>{list.map(t => <button key={t.id} aria-current={t === topic ? 'page' : undefined} title={t.hint} onClick={() => fill({ [k]: t.id })}>{t.name}</button>)}</div></nav>
@@ -38,7 +43,7 @@ function Page({ topic }: { topic: Topic }) {
   // Another method answers the same question at once, so that methods are easy to compare
   const change = (k: string, v: string) => { put(k, v); if (shown?.answer && !shown.busy && k !== 'kind') go() }
   const old = !!shown && !shown.busy && shown.asked !== JSON.stringify(q)
-  const boxes = topic.boxes.filter(b => !b.when || b.when(q)), home = homeOf(id).workspace, plan = home !== 'numerical', now = useStore(s => s.workspace), here = spaceOf(now === 'optimize' ? now : home), theory = home === 'numbers' || home === 'discrete', wide = (b: Box) => !!b.full || b.kind === 'lines' || b.kind === 'grid' || b.kind === 'area' || (b.kind === 'math' && (b.k === 'f' || b.k === 'g' || (theory && 'tFs'.includes(b.k)))), more = boxes.filter(b => b.more), maths = boxes.some(b => b.kind === 'math' || b.kind === 'lines')
+  const boxes = topic.boxes.filter(b => !b.when || b.when(q)), home = homeOf(id).workspace, plan = home !== 'numerical', now = useStore(s => s.workspace), here = spaceOf(now === 'optimize' ? now : home), theory = THEORY.includes(home), wide = (b: Box) => !!b.full || b.kind === 'lines' || b.kind === 'grid' || b.kind === 'area' || (b.kind === 'math' && (b.k === 'f' || b.k === 'g' || (theory && 'tFs'.includes(b.k)))), more = boxes.filter(b => b.more), maths = boxes.some(b => b.kind === 'math' || b.kind === 'lines')
   const draw = (b: Box) => {
     const v = q[b.k]
     if (b.kind === 'lines') return <Lines key={b.k} label={b.label} each={b.each ?? 'Equation'} most={b.most ?? 6} value={v} put={x => put(b.k, x)} go={go} active={h => { active.current = h }} first={first} />
@@ -68,7 +73,7 @@ function Page({ topic }: { topic: Topic }) {
       </form>
       <div className="row wrap cas-try"><span className="small dim">Examples</span>{topic.examples.map((x, i) => <button key={i} className="btn s" onClick={() => openNumerical(id, exampleOf(topic, i))}>{describe(topic, x)}</button>)}</div>
     </div>
-    <div aria-live="polite" className="cas-out" ref={out}>{shown && (shown.busy ? <p className="card panel-body dim" aria-busy>Working on it…</p> : shown.error ? <p className="card panel-body bad" role="alert">{shown.error}</p> : shown.answer && <Answer a={shown.answer} old={old} />)}</div>
+    <div aria-live="polite" className="cas-out" ref={out}>{shown && (shown.busy ? <p className="card panel-body dim" aria-busy>Working on it…</p> : shown.error ? <p className="card panel-body bad" role="alert">{shown.error}</p> : shown.answer && <Answer a={shown.answer} old={old} move={(k, v) => { put(k, v); go() }} />)}</div>
   </section>
 }
 /** The methods of a topic, under their headings where the topic has some. */
@@ -81,7 +86,7 @@ const COUNT: Record<string, string> = { trapezoid: 'Strips', midpoint: 'Strips',
 /** An example in a few words: its method and its question. */
 export function describe(t: Topic, x: Fields): string {
   const home = homeOf(t.id).workspace
-  if (home === 'numbers' || home === 'discrete') { const v = t.boxes.filter(b => x[b.k] && (!b.when || b.when(x)) && b.k !== 'first').slice(0, 3).map(b => b.options?.find(o => o[0] === x[b.k])?.[1] ?? x[b.k].split('\n').join('; ')).join('; '), m = t.methods(x), s = m.length > 1 ? `${m.find(q => q.id === x.method)!.name}: ${v}` : v; return s.length > 72 ? `${s.slice(0, 70)}…` : s }
+  if (THEORY.includes(home)) { const v = t.boxes.filter(b => x[b.k] && (!b.when || b.when(x)) && b.k !== 'first').slice(0, 3).map(b => b.options?.find(o => o[0] === x[b.k])?.[1] ?? x[b.k].split('\n').join('; ')).join('; '), m = t.methods(x), s = m.length > 1 ? `${m.find(q => q.id === x.method)!.name}: ${v}` : v; return s.length > 72 ? `${s.slice(0, 70)}…` : s }
   if (t.boxes.some(b => b.k === 'limits')) { const say = (g: string) => (g === 'max' ? 'highest' : 'lowest'); return t.id === 'goals' ? `${say(x.goal)[0].toUpperCase()}${say(x.goal).slice(1)} ${x.f}, ${say(x.goal2)} ${x.g}` : `${say(x.goal)[0].toUpperCase()}${say(x.goal).slice(1)} ${x.f}${x.limits ? `, ${x.limits.split('\n').slice(0, 2).join(', ')}${x.limits.split('\n').length > 2 ? ', …' : ''}` : ''}`.replace(/<=/g, '≤').replace(/>=/g, '≥') }
   if (x.cost) { const l = x.cost.split('\n'); return `${t.id === 'assign' ? (x.goal === 'max' ? 'Highest total' : 'Lowest total') : t.methods(x).find(q => q.id === x.method)!.name.replace(/, then.*/, '')}, ${l.length} × ${l[0].split(',').length}` }
   const m = t.methods({ ...x })?.find(q => q.id === x.method)?.name ?? '', what = x.f ? x.f.split('\n').join(', ') : x.x ? `points (${x.x.split(', ').map((v, i) => `${v}, ${x.y.split(', ')[i]}`).join('), (')})` : t.boxes[0].options?.find(o => o[0] === x.kind)?.[1] ?? ''
@@ -102,7 +107,7 @@ function Lines({ label, each, most, value, put, go, active, first }: { label: st
 
 export const SURE: Record<Proof['level'], [string, string]> = { proved: ['Proved', 'exact'], local: ['Best nearby', 'approximate'], found: ['Best found', 'approximate'] }
 const tiny = (v: number) => (v < 2e-16 ? 'less than 2e−16' : fmt(v, 2))
-function Answer({ a, old }: { a: NumAnswer; old: boolean }) {
+function Answer({ a, old, move }: { a: NumAnswer; old: boolean; move: (k: string, text: string) => void }) {
   const e = a.error, forms = a.facts.filter(f => f.tex).map(f => <div key={f.name}><span className="small dim">{f.name}</span><Tex s={f.tex!} block /></div>)
   return <article className={`card panel-body stack cas-answer${old ? ' old' : ''}`} aria-label="Answer">
     {old && <p className="small warn">The input has changed since this answer. Select the button again.</p>}
@@ -115,7 +120,7 @@ function Answer({ a, old }: { a: NumAnswer; old: boolean }) {
     {!!a.facts.length && <Facts wide rows={a.facts.filter(f => !f.tex).map(f => [f.name, typeof f.value === 'number' ? fmt(f.value, f.digits) : f.value, f.tip])} />}
     {!a.steps && forms}
     {a.diagram && <DiagramChart d={a.diagram} />}
-    <div className="charts">{a.pattern && <PatternChart p={a.pattern} />}{a.region && <RegionChart r={a.region} />}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
+    <div className="charts">{a.pattern && <PatternChart p={a.pattern} />}{a.drawings?.map(d => <DrawingChart key={d.title} d={d} onMove={move} />)}{a.hues && <HuesChart h={a.hues} />}{a.region && <RegionChart r={a.region} />}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
     {a.notes.map(n => <p key={n} className="small dim">{n}</p>)}
     {[...a.tables].reverse().map((t, i) => i ? <details key={t.title} className="num-more"><summary>{t.title}</summary><Rows t={t} /></details> : <section key={t.title} className="stack"><h3>{t.title}</h3><Rows t={t} /></section>)}
     {a.steps && forms.length > 0 && <details className="num-more"><summary>Other ways to write the problem</summary><div className="stack">{forms}</div></details>}

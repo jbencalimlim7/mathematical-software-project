@@ -10,7 +10,7 @@ The long-term goal is one mathematical environment in which every tool shares th
 | **2. 3D graphing, statistics and probability** | A 3D Graph section and a Statistics section | Done |
 | **3. Algebra, calculus, geometry and programs** | Interactive geometry, programs and a Math Box, and a Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, vector calculus, differential equations | Done |
 | **4. Numerical methods** | Root finders, interpolation, differentiation, quadrature, optimisation, ODE and PDE solvers, nonlinear least squares | Done |
-| **5. Engineering, transforms and specialised mathematics** | Subphases 5.1 to 5.21. Done: curve fitting, linear and nonlinear programming, the first part of advanced optimization, automata, number theory, graph theory, discrete mathematics | Started |
+| **5. Engineering, transforms and specialised mathematics** | Subphases 5.1 to 5.21. Done: curve fitting, linear and nonlinear programming, the first part of advanced optimization, automata, number theory, graph theory, discrete mathematics, computational geometry, complex analysis | Started |
 | **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
 | **7. Workspace, export and public launch** | Sessions, panels, notebooks, reports, desktop packaging, search engine optimisation (SEO) | Planned |
 
@@ -63,8 +63,8 @@ The project owner set out this phase as subphases 5.1 to 5.21. They are workbenc
 | **5.14** Number theory | **Done** | See below | Elliptic curves, algebraic number fields, larger factorizations (quadratic sieve) |
 | **5.15** Graph theory | **Done** | See below | Isomorphism of two graphs, cheapest flow, matching with weights, several edges between the same nodes in every question |
 | **5.16** Discrete mathematics and combinatorics | **Done** | See below, and Automata | Counting with symmetry (Burnside and Pólya), formal proofs step by step, block designs |
-| **5.17** Geometry and computational geometry | Partly there | Interactive geometry | Convex hull, Voronoi, triangulation, solid geometry |
-| **5.18** Complex analysis | Partly there | Complex arithmetic | Residues, contour integrals, conformal maps, domain colouring |
+| **5.17** Geometry and computational geometry | **Done** | See below, and Geometry | Constructions with ruler and compass as steps, solids that can be turned, curves on given surfaces in general, spheres and hulls for many points in space |
+| **5.18** Complex analysis | **Done** | See below | Analytic continuation along a path, Riemann surfaces, other branches than the principal one, Schwarz-Christoffel maps |
 | **5.19** Tensors and multivariable systems | Partly there | Gradient, divergence, curl, multiple integrals, systems of differential equations | Tensors, index notation, curvilinear coordinates |
 | **5.20** Advanced and specialised solvers | Partly there | Partial differential equations on a grid, loans and savings | Abstract algebra, topology, differential geometry, optimal control, information theory, financial mathematics |
 | **5.21** Integration, verification and final audit | Last | A gate after every phase | Workflows across all modules, export of every result, performance, audit report |
@@ -82,6 +82,10 @@ The project owner set out this phase as subphases 5.1 to 5.21. They are workbenc
 - **Discrete mathematics**, thirteen topics: counting with the list itself, number triangles, the binomial theorem, overlaps, recurrences, generating functions, induction, divide and conquer, logic, quantifiers, sets, relations and orders.
 - Answers say whether they are **proved**, **observed** or an open **conjecture**.
 - Sixteen functions for the calculator, such as `totient(36)` and `nextprime(1000)`.
+
+**What was built third** (5.17 and 5.18), two pages in the Advanced menu:
+- **Computational geometry**, nine topics: triangles, lines, conics, planes and spheres, solids, sets of points (convex hull, closest pair, smallest circle, Delaunay, Voronoi, smallest boxes, k-d tree), polygons with triangulation and overlap, affine and projective maps, and curvature with geodesics. Points can be dragged in the drawing.
+- **Complex analysis**, eight topics: domain coloring and grids, derivatives with the equations of Cauchy and Riemann, singularities and residues, Taylor and Laurent series, contour integrals, real integrals by residues, counting zeros, and Möbius maps. Every answer states the branch and where it holds.
 
 ### Phase 6: Tutor and richer input
 An optional language model that emits `Intent` objects, hints, practice problems, answer checking, handwriting, image and voice input.

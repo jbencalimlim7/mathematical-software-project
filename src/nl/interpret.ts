@@ -15,7 +15,9 @@ import { labs } from './labs'
 import { numerical } from './numerical'
 import { optimize } from './optimize'
 import { automata } from './automata'
+import { complex } from './complex'
 import { discrete } from './discrete'
+import { shapes } from './shapes'
 import { graphs } from './graphs'
 import { numbers } from './numbers'
 import type { TopicId } from '../engine/numerical/types'
@@ -36,7 +38,7 @@ export type Intent =
   | { op: 'currency'; value: string; from: string; to: string; rate?: Exchange; say: string }
   | { op: 'base'; expr: string; base: number; say: string }
   | { op: 'setting'; key: 'angle' | 'theme' | 'digits'; value: string; say: string }
-  | { op: 'open'; workspace: 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'automata' | 'optimize' | 'numbers' | 'networks' | 'discrete' | 'features'; set?: Record<string, string>; say: string }
+  | { op: 'open'; workspace: 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'automata' | 'optimize' | 'numbers' | 'networks' | 'discrete' | 'shapes' | 'complex' | 'features'; set?: Record<string, string>; say: string }
   /** Opens a solver of the Computer Algebra System, for a question that has no form in the calculator. */
   | { op: 'solver'; id: SolverId; fields: { f: string; g?: string; v?: string; a?: string; b?: string; n?: string; c?: string }; say: string }
   /** Fills in a topic of the Numerical page or the Optimization page, and runs it when the question is complete. */
@@ -90,7 +92,7 @@ export function interpret(input: string, ctx: NlContext): Intent {
   if (best) return best
   const method = numerical(s, read)
   if (method) return method
-  const machine = automata(s) ?? graphs(s) ?? numbers(s, read) ?? discrete(s, read)
+  const machine = automata(s) ?? graphs(s) ?? numbers(s, read) ?? discrete(s, read) ?? shapes(s, read) ?? complex(s, read)
   if (machine) return machine
   const ode = odeIntent(s)
   if (ode) return ode
