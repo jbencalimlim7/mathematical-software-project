@@ -125,6 +125,15 @@ The panel beside the keys holds the tools. On a phone it is below them.
 | Spreadsheet | Calculate in cells with formulas such as `=A1^2` |
 | Ratio | Find the missing value in a : b = c : d |
 
+### The small up and down arrows
+
+Boxes that usually take a whole number have two small arrows on the right.
+
+- Select an arrow to change the number by 1, or hold it down to keep counting.
+- The Up and Down keys do the same. In a matrix, the data table and the spreadsheet these keys move to another cell instead.
+- In the data table, the spreadsheet and narrow boxes, the arrows show when you select the box.
+- You can still type any value.
+
 ### Convert units and money
 
 Use the words bar, or the **Units** and **Currency** tools beside the keys.
@@ -246,6 +255,7 @@ Open the **Study** tab, then choose an expression or click a surface.
 
 Type in the cells of A and B. An entry can be a number, a fraction, a root, a letter or a complex number, such as `1/3`, `sqrt(2)` or `2+3i`.
 
+- The small arrows in a cell change its number by 1. Hold one down to keep counting. They work on whole numbers, decimals and fractions, and are hidden for letters, roots and complex numbers.
 - Change the size with the two boxes above the matrix, or with the row and column buttons.
 - **Fill with** makes an identity, random, diagonal or other common matrix.
 - Copy cells from a spreadsheet and paste them into the first cell, or use **Import CSV**.

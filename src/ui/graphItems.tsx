@@ -6,6 +6,7 @@ import type { Plot } from '../graph/model'
 import type { Theme } from '../graph/scene'
 import { Common, Keyboard } from './GraphKeyboard'
 import { Icon, IconBtn, MathField, type MathHandle, Tex } from './bits'
+import { Spin } from './Spin'
 
 /** What the 2D and the 3D graph share: the list of expressions, sliders, colours and export. */
 export interface Shown { item: GraphItem; plot: Plot | null; error: string }
@@ -97,7 +98,7 @@ export function Expressions({ shown, scope, colors, three, onClear }: { shown: S
   </>
 }
 function SliderRow({ k, v }: { k: string; v: Slider }) {
-  const set = (p: Partial<Slider>) => useStore.setState(s => ({ sliders: { ...s.sliders, [k]: { ...s.sliders[k], ...p } } })), num = (label: string, key: 'min' | 'max' | 'step' | 'speed') => <label className="lab">{label}<input className="field num" type="number" step="any" value={v[key]} onChange={e => { const n = +e.target.value; if (Number.isFinite(n) && (key === 'min' || key === 'max' || n > 0)) set({ [key]: n }) }} /></label>, [open, setOpen] = useState(false)
+  const set = (p: Partial<Slider>) => useStore.setState(s => ({ sliders: { ...s.sliders, [k]: { ...s.sliders[k], ...p } } })), num = (label: string, key: 'min' | 'max' | 'step' | 'speed') => <label className="lab">{label}<Spin value={key === 'min' || key === 'max' ? String(v[key]) : '-'} onChange={t => set({ [key]: +t })}><input className="field num" type="number" step="any" value={v[key]} onChange={e => { const n = +e.target.value; if (Number.isFinite(n) && (key === 'min' || key === 'max' || n > 0)) set({ [key]: n }) }} /></Spin></label>, [open, setOpen] = useState(false)
   return <div className="gitem"><div className="row"><IconBtn small n={v.play ? 'pause' : 'play'} label={v.play ? `Pause ${k}` : `Animate ${k}`} onClick={() => set({ play: !v.play })} /><div className="slider grow"><Tex s={k} /><input type="range" aria-label={k} min={v.min} max={v.max} step={v.step} value={v.value} onChange={e => set({ value: +e.target.value, play: false })} /><span className="num" style={{ minWidth: 42, textAlign: 'right' }}>{Number(v.value.toFixed(3))}</span></div><IconBtn small n="more" label={`Range of ${k}`} onClick={() => setOpen(!open)} aria-expanded={open} /><IconBtn small n="x" label={`Remove ${k}`} onClick={() => useStore.getState().edit(d => ({ sliders: Object.fromEntries(Object.entries(d.sliders).filter(([n]) => n !== k)) }))} /></div>
     {open && <div className="gopts">{num('From', 'min')}{num('To', 'max')}{num('Step', 'step')}{num('Speed', 'speed')}</div>}</div>
 }

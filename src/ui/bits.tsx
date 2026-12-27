@@ -3,6 +3,7 @@ import katex from 'katex'
 import { MathfieldElement } from 'mathlive'
 import { useStore } from '../state/store'
 import { TRANSPOSE } from './keys'
+import { Spin, stepKey } from './Spin'
 
 MathfieldElement.soundsDirectory = null
 MathfieldElement.fontsDirectory = null
@@ -32,9 +33,11 @@ export const GuideLink = ({ to }: { to: string }) => <IconBtn small n="help" lab
 export function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
   return <div className="seg" role="group" aria-label={label}>{options.map(([v, t]) => <button type="button" key={v} aria-pressed={v === value} onClick={() => onChange(v)}>{t}</button>)}</div>
 }
-export const Field = ({ label, value, onChange, onEnter, ...rest }: { label: string; value: string; onChange: (v: string) => void; onEnter?: () => void; placeholder?: string; inputMode?: 'decimal' | 'text' }) => (
-  <label className="lab">{label}<input className="field num" value={value} onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') onEnter?.() }} spellCheck={false} autoComplete="off" {...rest} /></label>
-)
+/** `steps` adds up and down buttons, with an optional smallest and largest value. */
+export const Field = ({ label, value, onChange, onEnter, steps, tight, ...rest }: { label: string; value: string; onChange: (v: string) => void; onEnter?: () => void; steps?: [min?: number, max?: number]; tight?: boolean; placeholder?: string; inputMode?: 'decimal' | 'text' }) => {
+  const input = <input className="field num" value={value} onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') onEnter?.(); else if (steps) stepKey(e, onChange, ...steps) }} spellCheck={false} autoComplete="off" {...rest} />
+  return <label className="lab">{label}{steps ? <Spin value={value} onChange={onChange} min={steps[0]} max={steps[1]} tight={tight}>{input}</Spin> : input}</label>
+}
 
 export interface MathHandle { insert: (tex: string) => void; command: (c: 'deleteBackward' | 'moveToPreviousChar' | 'moveToNextChar' | 'moveToPreviousPlaceholder' | 'moveToNextPlaceholder') => void; set: (tex: string) => void; get: () => string; focus: () => void }
 /** The textbook editor. Value goes in and out as LaTeX. */

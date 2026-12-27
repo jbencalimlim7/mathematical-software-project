@@ -7,6 +7,7 @@ import { type Column, numbers } from '../state/data'
 import { scopeOf, useStore } from '../state/store'
 import { numberOf } from './graphItems'
 import { Tex } from './bits'
+import { Spin, stepKey } from './Spin'
 
 /** Form values of the Statistics section. They are saved, and a sentence in the ask bar can fill them in. */
 export function useForm(key: string, or: ''): [string, (v: string) => void]
@@ -16,7 +17,8 @@ export function useScope(): Scope { const s = useStore(); return useMemo(() => s
 /** Reads a number or a formula such as 1/6. Gives an error that names the field. */
 export function need(text: string, what: string, scope: Scope): number { const v = text.trim() ? numberOf(text, scope, NaN) : NaN; if (!Number.isFinite(v)) throw new MathError(`Enter a number for ${what}`); return v }
 export function attempt<T>(f: () => T): { v?: T; error?: string } { try { return { v: f() } } catch (e) { if (e instanceof MathError) return { error: e.message }; throw e } }
-export const Num = ({ label, k, or, hint }: { label: string; k: string; or: string; hint?: string }) => { const raw = useStore(s => s.form[k]), fill = useStore(s => s.fill); return <label className="lab">{label}<input className="field num" inputMode="text" autoComplete="off" spellCheck={false} placeholder={hint} value={raw ?? or} onChange={e => fill({ [k]: e.target.value })} /></label> }
+/** A number field. It has up and down buttons when it starts with a whole number, or when `steps` gives the smallest and largest value. */
+export const Num = ({ label, k, or, hint, steps = /^-?\d+$/.test(or) ? [] : undefined }: { label: string; k: string; or: string; hint?: string; steps?: [min?: number, max?: number] }) => { const raw = useStore(s => s.form[k]), fill = useStore(s => s.fill), put = (v: string) => fill({ [k]: v }), input = <input className="field num" inputMode="text" autoComplete="off" spellCheck={false} placeholder={hint} value={raw ?? or} onChange={e => put(e.target.value)} onKeyDown={e => { if (steps) stepKey(e, put, ...steps) }} />; return <label className="lab">{label}{steps ? <Spin value={raw ?? or} onChange={put} min={steps[0]} max={steps[1]}>{input}</Spin> : input}</label> }
 /** The text of a number field, which may be empty. */
 export const useText = (k: string, or: string) => useStore(s => s.form[k]) ?? or
 export const usable = (d: Column[]) => d.filter(c => numbers(c).length)

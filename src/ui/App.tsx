@@ -7,6 +7,7 @@ import { PAGES, SPACES, TESTS } from '../state/pages'
 import { SOLVERS } from '../state/cas'
 import { OPS } from '../engine/linalg/index'
 import { Icon, IconBtn, Seg } from './bits'
+import { Spin } from './Spin'
 import { Calculator } from './Calculator'
 import { TOOLS } from './tools'
 const Graph = lazy(() => import('./Graph').then(m => ({ default: m.Graph })))
@@ -90,8 +91,8 @@ function Settings() {
     <IconBtn n="gear" label="Settings: number format and theme" onClick={() => setOpen(!open)} aria-expanded={open} />
     {open && <div className="pop stack" style={{ right: 0, top: 42, width: 300 }} role="dialog" aria-label="Settings">
       <div className="lab small dim">Decimal notation<Seg label="Decimal notation" value={v.notation} onChange={notation => setting({ notation })} options={[['norm', 'Norm'], ['fix', 'Fix'], ['sci', 'Sci'], ['eng', 'Eng']]} /></div>
-      {(v.notation === 'fix' || v.notation === 'sci') && <label className="lab">{v.notation === 'fix' ? 'Decimal places' : 'Significant digits'}<input className="field" type="number" min={v.notation === 'fix' ? 0 : 1} max={50} value={v.places} onChange={e => setting({ places: Math.max(0, Math.min(50, +e.target.value || 0)) })} /></label>}
-      <label className="lab">Digits shown (up to 200)<input className="field" type="number" min={3} max={200} value={v.digits} onChange={e => setting({ digits: Math.max(1, Math.min(200, Math.round(+e.target.value) || 12)) })} /></label>
+      {(v.notation === 'fix' || v.notation === 'sci') && <label className="lab">{v.notation === 'fix' ? 'Decimal places' : 'Significant digits'}<Spin value={String(v.places)} min={v.notation === 'fix' ? 0 : 1} max={50} onChange={t => setting({ places: +t })}><input className="field" type="number" min={v.notation === 'fix' ? 0 : 1} max={50} value={v.places} onChange={e => setting({ places: Math.max(0, Math.min(50, +e.target.value || 0)) })} /></Spin></label>}
+      <label className="lab">Digits shown (up to 200)<Spin value={String(v.digits)} min={3} max={200} onChange={t => setting({ digits: +t })}><input className="field" type="number" min={3} max={200} value={v.digits} onChange={e => setting({ digits: Math.max(1, Math.min(200, Math.round(+e.target.value) || 12)) })} /></Spin></label>
       <div className="lab small dim">Complex numbers<Seg label="Complex numbers" value={v.complexForm} onChange={complexForm => setting({ complexForm })} options={[['rect', 'a + bi'], ['polar', 'r∠θ']]} /></div>
       <div className="lab small dim">Theme<Seg label="Theme" value={theme} onChange={theme => set({ theme })} options={[['dark', 'Dark'], ['light', 'Light']]} /></div>
     </div>}

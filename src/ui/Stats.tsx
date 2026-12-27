@@ -48,7 +48,7 @@ function Describe() {
       <Facts rows={[['Standard deviation (sample)', f(d.s, 7), 'Divides by n − 1. Use it when the data are a sample.'], ['Standard deviation (population)', f(d.sigma, 7), 'Divides by n. Use it when the data are everything there is.'], ['Variance (sample)', f(d.s2, 7)], ['Variance (population)', f(d.sigma2, 7)], ['Range', f(d.range, 7)], ['Middle half (IQR)', f(d.iqr, 7), 'Q3 − Q1']]} />
       <h3>Position and shape</h3>
       <Facts rows={[['Smallest', f(d.min, 7)], ['Q1, a quarter is below', f(d.q1, 7)], ['Q3, a quarter is above', f(d.q3, 7)], ['Largest', f(d.max, 7)], ['Skewness', f(d.skew), 'Above 0: a longer tail of large values. Below 0: a longer tail of small values.'], ['Kurtosis (excess)', f(d.kurt), 'Above 0: more extreme values than a bell curve has.']]} />
-      <div className="controls"><Num label="Percentile (%)" k="pct" or="90" /><div className="out"><span className="small dim">Value with {pct}% at or below it</span><b className="num">{p?.v ?? p?.error}</b></div><Num label="Confidence level (%)" k="conf" or="95" /><div className="out"><span className="small dim">Interval for the true mean</span><b className="num">{ci?.v ? `${f(ci.v[0])} to ${f(ci.v[1])}` : ci?.error}</b></div></div>
+      <div className="controls"><Num label="Percentile (%)" k="pct" or="90" steps={[0, 100]} /><div className="out"><span className="small dim">Value with {pct}% at or below it</span><b className="num">{p?.v ?? p?.error}</b></div><Num label="Confidence level (%)" k="conf" or="95" steps={[1, 99]} /><div className="out"><span className="small dim">Interval for the true mean</span><b className="num">{ci?.v ? `${f(ci.v[0])} to ${f(ci.v[1])}` : ci?.error}</b></div></div>
       {d.outliers.length > 0 && <p>Possible outliers: <b className="num">{d.outliers.slice(0, 12).map(q => f(q)).join(', ')}{d.outliers.length > 12 && ' and more'}</b>. <span className="dim">They lie more than 1.5 times the IQR outside the middle half.</span></p>}
       <div className="charts">
         <div><Histogram bins={histogram(v.x, v.w, +bins || undefined)} name={col.name} curve={curve} />
@@ -99,7 +99,7 @@ function FitPage() {
   return <>
     <div className="controls"><Choose label="Predict (y)" value={y.name} set={setY} columns={data} />
       <label className="lab">Shape of the curve<select className="field" value={kind} disabled={many} onChange={e => setModel(e.target.value as Choice)}><option value="line">{many ? 'Linear, several inputs' : 'Straight line'}</option><option value="poly">Polynomial</option>{(['exp', 'abexp', 'power', 'log', 'inverse'] as const).map(m => <option key={m} value={m}>{MODELS[m].label}</option>)}</select></label>
-      {kind === 'poly' && <label className="lab">Degree<select className="field" value={degree} onChange={e => setDegree(e.target.value)}>{[2, 3, 4, 5, 6].map(k => <option key={k}>{k}</option>)}</select></label>}<Num label="Confidence level (%)" k="conf" or="95" /></div>
+      {kind === 'poly' && <label className="lab">Degree<select className="field" value={degree} onChange={e => setDegree(e.target.value)}>{[2, 3, 4, 5, 6].map(k => <option key={k}>{k}</option>)}</select></label>}<Num label="Confidence level (%)" k="conf" or="95" steps={[1, 99]} /></div>
     <Many label="From (x). Choose several for multiple regression." value={use.map(c => c.name)} set={setXs} columns={data.filter(c => c !== y)} />
     <Bad e={r.error} />
     {v && text && <>
@@ -108,7 +108,7 @@ function FitPage() {
       <p>{strength(r2, y.name, use.map(c => c.name).join(' and '))}{v.left > 0 && <span className="dim"> {v.left} incomplete {v.left === 1 ? 'row was' : 'rows were'} left out.</span>}</p>
       <Facts rows={[['R²', f(r2, 6), 'The share of the variation in y that the curve explains'], ...(fit && !many && kind === 'line' ? [['Correlation r', f(correlation(v.x[0], v.y), 6)] as [string, string]] : curve?.r != null ? [['r, after taking logarithms or 1/x', f(curve.r, 6)] as [string, string]] : []), ...(fit ? [['Adjusted R²', f(fit.adj, 6), 'R² with a penalty for each extra term'], ['Typical error s', f(fit.s), 'The usual distance between a point and the curve'], ['p-value of the fit', f(fit.p), 'Small: the inputs do help to predict y'], ['Rows used', String(fit.n)]] as [string, string, string?][] : [['Rows used', String(v.y.length)] as [string, string]])]} />
       <h3>Predict</h3>
-      <div className="controls">{use.map((c, i) => <Num key={c.name} label={c.name} k={`at.${i}`} or={input[i]} />)}<div className="out"><span className="small dim">Predicted {y.name}</span><b className="num">{guess?.v ? f(guess.v.y, 7) : guess?.error}</b></div></div>
+      <div className="controls">{use.map((c, i) => <Num key={c.name} label={c.name} k={`at.${i}`} or={input[i]} steps={[]} />)}<div className="out"><span className="small dim">Predicted {y.name}</span><b className="num">{guess?.v ? f(guess.v.y, 7) : guess?.error}</b></div></div>
       {guess?.v?.more && <p className="small dim num">With {conf}% confidence: the average {y.name} here is {f(guess.v.more.mean[0])} to {f(guess.v.more.mean[1])}, and one new value is {f(guess.v.more.single[0])} to {f(guess.v.more.single[1])}.</p>}
       {guess?.v?.out && <p className="small warn">This is outside the data, where the pattern may not continue.</p>}
       <div className="charts">

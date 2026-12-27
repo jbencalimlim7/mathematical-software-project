@@ -13,6 +13,7 @@ import { CanvasSurface, PdfSurface, SvgSurface } from '../graph/surface'
 import { save } from './download'
 import { Export, type Exporter, Expressions, numberOf, patch, short, type Shown, useAnimation, useThemeColors } from './graphItems'
 import { GuideLink, IconBtn, Seg, Split, Tex } from './bits'
+import { Spin, stepKey } from './Spin'
 
 const DASH: Record<LineStyle, number[]> = { solid: [], dashed: [10, 7], dotted: [1, 6] }
 export function Graph() {
@@ -196,14 +197,15 @@ function Analyse({ shown, an, pin, setPin, setMarks, scope }: { shown: Shown[]; 
       </dl>
       <p className="small dim">{r.notes.length ? `${r.notes.join('. ')}. ` : ''}Exact values are shown for x-intercepts that have them. The rest is numerical, for the visible part of the graph.</p>
       <div className="row wrap">{r.derivative && <button className="btn s" onClick={() => s.addItems([`y = ${r.derivative}`])}>Graph the derivative</button>}{pin?.id === s.selected && <button className="btn s" onClick={tangent}>Tangent at the traced point</button>}</div>
-      <div className="row" style={{ alignItems: 'end' }}><label className="lab">Area from<input className="field num" value={lim[0]} onChange={e => setLim([e.target.value, lim[1]])} /></label><label className="lab">to<input className="field num" value={lim[1]} onChange={e => setLim([lim[0], e.target.value])} /></label><button className="btn" onClick={integral}>Shade</button></div>{area && <p className="num">{area}</p>}
+      <div className="row" style={{ alignItems: 'end' }}><label className="lab">Area from<Spin value={lim[0]} onChange={t => setLim([t, lim[1]])}><input className="field num" value={lim[0]} onChange={e => setLim([e.target.value, lim[1]])} onKeyDown={e => stepKey(e, t => setLim([t, lim[1]]))} /></Spin></label><label className="lab">to<Spin value={lim[1]} onChange={t => setLim([lim[0], t])}><input className="field num" value={lim[1]} onChange={e => setLim([lim[0], e.target.value])} onKeyDown={e => stepKey(e, t => setLim([lim[0], t]))} /></Spin></label><button className="btn" onClick={integral}>Shade</button></div>{area && <p className="num">{area}</p>}
     </>}
     {sel && !!others.length && ['function', 'functionY', 'implicit'].includes(sel.plot!.kind) && <section className="stack"><h3>Intersections</h3><div className="row wrap">{others.map(o => <button key={o.item.id} className="btn s" onClick={() => compute({ t: 'cross', f: sel.item.src, g: o.item.src, scope, sliders: sliderValues(s.sliders), box: s.view }).then(c => { setCross({ text: '', pts: c.points, area: c.area }); setMarks(c.points) }, e => setCross({ text: e.message, pts: [], area: null }))}>With {list.indexOf(o) + 1}</button>)}</div>{cross && (cross.text ? <p className="bad">{cross.text}</p> : <div>{pts(cross.pts)}{cross.area && <p className="num">Area enclosed between the first and last crossing: {Number(cross.area.value.toPrecision(10))}</p>}</div>)}</section>}
   </>
 }
 function ViewOptions() {
   const { opts: o, option, view, set } = useStore(), box = (k: keyof typeof o, t: string) => <label className="check" key={k}><input type="checkbox" checked={o[k] as boolean} onChange={e => option({ [k]: e.target.checked })} />{t}</label>
-  const edge = (i: number, label: string) => <label className="lab">{label}<input className="field num" type="number" step="any" key={view[i]} defaultValue={Number(view[i].toPrecision(6))} onBlur={e => { const v = [...view] as typeof view; v[i] = +e.target.value; if (v[0] < v[1] && v[2] < v[3]) { set({ view: v }); if (i > 1) option({ square: false }) } }} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} /></label>
+  const put = (i: number, x: number) => { const v = [...view] as typeof view; v[i] = x; if (v[0] < v[1] && v[2] < v[3]) { set({ view: v }); if (i > 1) option({ square: false }) } }
+  const edge = (i: number, label: string) => <label className="lab">{label}<Spin value={String(Number(view[i].toPrecision(6)))} onChange={t => put(i, +t)}><input className="field num" type="number" step="any" key={view[i]} defaultValue={Number(view[i].toPrecision(6))} onBlur={e => put(i, +e.target.value)} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} /></Spin></label>
   return <div className="stack">{box('grid', 'Grid')}{box('minor', 'Minor grid lines')}{box('axes', 'Axes')}{box('numbers', 'Numbers')}{box('polar', 'Polar grid')}{box('pi', 'Label the x-axis in multiples of π')}{box('square', 'Same scale on both axes')}{box('logX', 'Logarithmic x-axis')}{box('logY', 'Logarithmic y-axis')}{box('points', 'Mark key points of the selected function')}{box('heat', 'Colour contour maps')}
     <div className="row"><label className="lab">x-axis label<input className="field" value={o.xLabel} onChange={e => option({ xLabel: e.target.value })} /></label><label className="lab">y-axis label<input className="field" value={o.yLabel} onChange={e => option({ yLabel: e.target.value })} /></label></div>
     <div className="gopts" style={{ border: 0, margin: 0, padding: 0 }}>{edge(0, 'x from')}{edge(1, 'x to')}{edge(2, 'y from')}{edge(3, 'y to')}</div>

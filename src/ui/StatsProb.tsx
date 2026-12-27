@@ -7,6 +7,7 @@ import { useStore } from '../state/store'
 import { Icon, IconBtn, Seg, Tex } from './bits'
 import { DistChart, fmt, shadeOf } from './charts'
 import { attempt, Bad, Facts, need, Num, useExact, useForm, useScope, useText, Value } from './form'
+import { Spin, stepKey } from './Spin'
 
 export function Distributions() {
   const form = useStore(s => s.form), scope = useScope(), [id, setId] = useForm<DistId>('dist', 'normal'), [ask, setAsk] = useForm<Area>('ask', 'left'), d = DISTS[id] ?? DISTS.normal
@@ -25,9 +26,9 @@ export function Distributions() {
   return <div className="pair"><div className="stack">
     <label className="lab">Distribution<select className="field" value={d.id} onChange={e => setId(e.target.value as DistId)}><optgroup label="Counts">{Object.values(DISTS).filter(q => q.discrete).map(q => <option key={q.id} value={q.id}>{q.name}</option>)}</optgroup><optgroup label="Measurements">{Object.values(DISTS).filter(q => !q.discrete).map(q => <option key={q.id} value={q.id}>{q.name}</option>)}</optgroup></select></label>
     <p className="small dim">{d.use} X is {d.counts}.</p>
-    <div className="controls">{d.params.map((p, i) => <Num key={d.id + i} label={p.label} k={`${d.id}.${i}`} or={String(p.value)} />)}</div>
+    <div className="controls">{d.params.map((p, i) => <Num key={d.id + i} label={p.label} k={`${d.id}.${i}`} or={String(p.value)} steps={Number.isInteger(p.value) ? [d.discrete || /freedom|Shape|Scale|Standard|deviation|α|β/.test(p.label) ? 0 : undefined] : undefined} />)}</div>
     <div className="lab small dim">Find the probability that X is<Seg label="Question" value={ask} onChange={setAsk} options={[['left', 'at most'], ['right', 'at least'], ['mid', 'between'], ['inv', 'find x']]} /></div>
-    <div className="controls">{ask === 'inv' ? <Num label="Probability at or below x" k="area" or="0.95" /> : <>{ask !== 'left' && <Num label={ask === 'mid' ? 'From' : 'At least'} k={`${d.id}.lo`} or={lo0} />}{ask !== 'right' && <Num label={ask === 'mid' ? 'To' : 'At most'} k={`${d.id}.hi`} or={hi0} />}</>}</div>
+    <div className="controls">{ask === 'inv' ? <Num label="Probability at or below x" k="area" or="0.95" /> : <>{ask !== 'left' && <Num label={ask === 'mid' ? 'From' : 'At least'} k={`${d.id}.lo`} or={lo0} steps={d.discrete ? [0] : []} />}{ask !== 'right' && <Num label={ask === 'mid' ? 'To' : 'At most'} k={`${d.id}.hi`} or={hi0} steps={d.discrete ? [0] : []} />}</>}</div>
     {ask === 'mid' && d.discrete && <p className="small dim">Both ends count. For exactly one value, type it in both fields.</p>}
     <Bad e={args.error ?? r?.error} />
     {v && <div className="verdict yes" aria-live="polite"><b className="num big">{says}</b><span className="dim num">{ask === 'inv' ? `The probability at or below this value is ${fmt(v.p, 6)}.` : `About ${fmt(v.p * 100, 4)}%${v.p > 0 && v.p < 1 ? `, or 1 time in ${fmt(1 / v.p, 3)}` : ''}`}</span></div>}
@@ -47,7 +48,7 @@ function Count() {
   return <div className="stack narrow">
     <label className="lab">What are you counting?<select className="field" value={k} onChange={e => setK(e.target.value as Counting)}>{Object.entries(COUNTING).map(([id, q]) => <option key={id} value={id}>{q.q}</option>)}</select></label>
     <p className="small dim">{c.name}. Example: {c.eg}.</p>
-    <div className="controls">{c.fields.map(([label, or], i) => <Num key={k + i} label={label} k={`count.${k}.${i}`} or={or} />)}</div>
+    <div className="controls">{c.fields.map(([label, or], i) => <Num key={k + i} label={label} k={`count.${k}.${i}`} or={or} steps={/^\d+$/.test(or) ? [0] : undefined} />)}</div>
     <Bad e={ok.error} />
     {ok.v && <><div className="result-box stack" style={{ gap: 6 }}><Tex s={c.tex} /><Value v={r?.[0]} /></div><Send expr={ok.v} /></>}
   </div>
@@ -69,8 +70,8 @@ const Venn = ({ a, b, both, none }: { a: number; b: number; both: number; none: 
 
 /** Rows of text fields, kept as one text with a line for each row. */
 function useRows(key: string, or: string): [string[][], (r: string[][]) => void] { const v = useText(key, or), fill = useStore(s => s.fill), w = or.split('\n')[0].split('\t').length; return [v.split('\n').map(l => { const c = l.split('\t'); return Array.from({ length: w }, (_, i) => c[i] ?? '') }), r => fill({ [key]: r.map(q => q.map(t => t.replace(/[\t\n]/g, ' ')).join('\t')).join('\n') })] }
-function Rows({ head, rows, set, least = 1, blank }: { head: string[]; rows: string[][]; set: (r: string[][]) => void; least?: number; blank: (n: number) => string[] }) {
-  return <><div className="scroll-x"><table className="data entry"><thead><tr>{head.map(h => <th key={h}>{h}</th>)}<th /></tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}><input className="field" aria-label={`${head[j]}, row ${i + 1}`} value={c} autoComplete="off" spellCheck={false} onChange={e => set(rows.map((q, k) => (k === i ? q.map((t, n) => (n === j ? e.target.value : t)) : q)))} /></td>)}<td>{rows.length > least && <IconBtn small n="x" label={`Remove row ${i + 1}`} onClick={() => set(rows.filter((_, k) => k !== i))} />}</td></tr>)}</tbody></table></div>{rows.length < 40 && <button className="btn s" style={{ justifySelf: 'start' }} onClick={() => set([...rows, blank(rows.length + 1)])}><Icon n="plus" size={14} />Add a row</button>}</>
+function Rows({ head, rows, set, least = 1, blank, whole }: { /** The column with up and down buttons. */ whole?: number; head: string[]; rows: string[][]; set: (r: string[][]) => void; least?: number; blank: (n: number) => string[] }) {
+  return <><div className="scroll-x"><table className="data entry"><thead><tr>{head.map(h => <th key={h}>{h}</th>)}<th /></tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => { const put = (v: string) => set(rows.map((q, k) => (k === i ? q.map((t, n) => (n === j ? v : t)) : q))), input = <input className="field" aria-label={`${head[j]}, row ${i + 1}`} value={c} autoComplete="off" spellCheck={false} onChange={e => put(e.target.value)} onKeyDown={e => { if (j === whole) stepKey(e, put) }} />; return <td key={j}>{j === whole ? <Spin value={c} onChange={put}>{input}</Spin> : input}</td> })}<td>{rows.length > least && <IconBtn small n="x" label={`Remove row ${i + 1}`} onClick={() => set(rows.filter((_, k) => k !== i))} />}</td></tr>)}</tbody></table></div>{rows.length < 40 && <button className="btn s" style={{ justifySelf: 'start' }} onClick={() => set([...rows, blank(rows.length + 1)])}><Icon n="plus" size={14} />Add a row</button>}</>
 }
 function Bayes() {
   const scope = useScope(), [rows, set] = useRows('causes', 'Ill\t1%\t95%\nHealthy\t99%\t8%'), what = useText('evidence', 'the test is positive')
@@ -87,7 +88,7 @@ function Expect() {
   const scope = useScope(), [rows, set] = useRows('outcomes', '1\t1/6\n2\t1/6\n3\t1/6\n4\t1/6\n5\t1/6\n6\t1/6')
   const ok = attempt(() => { const x = rows.map((r, i) => need(r[0], `the value in row ${i + 1}`, scope)), p = rows.map((r, i) => need(r[1], `the probability in row ${i + 1}`, scope)); checkTable(p); return { x, p, expr: expected(rows.map(r => r[0]), rows.map(r => r[1])) } }), v = ok.v, r = useExact(v?.expr ?? []), top = v ? Math.max(...v.p) : 1
   const formula = useMemo(() => 'E(X)=\\sum x\\,p,\\qquad \\operatorname{Var}(X)=\\sum x^2p-E(X)^2', [])
-  return <div className="pair"><div className="stack"><Rows head={['Value x', 'Probability']} rows={rows} set={set} blank={() => ['0', '0']} /><Bad e={ok.error} /></div>
+  return <div className="pair"><div className="stack"><Rows whole={0} head={['Value x', 'Probability']} rows={rows} set={set} blank={() => ['0', '0']} /><Bad e={ok.error} /></div>
     {v && <div className="stack"><Facts wide rows={[['Expected value', <Value key="m" v={r?.[0]} />], ['Variance', <Value key="v" v={r?.[1]} />], ['Standard deviation', <Value key="s" v={r?.[2]} />]]} /><Tex s={formula} /><p className="small dim">The expected value is the average result over very many tries.</p>
       <div className="stack" style={{ gap: 6 }}>{v.x.map((x, i) => <div key={i} className="hbar"><span className="num">{fmt(x)}</span><div className="bar"><i style={{ width: `${(v.p[i] / top) * 100}%` }} /></div><span className="num small dim">{fmt(v.p[i], 4)}</span></div>)}</div></div>}</div>
 }

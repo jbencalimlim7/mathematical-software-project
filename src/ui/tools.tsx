@@ -11,6 +11,7 @@ import { MODELS, type Model, type OneVar, type Regression, oneVar, regression } 
 import { Field, IconBtn, Seg, Tex } from './bits'
 import { insert } from './Calculator'
 import { Currency, Units } from './Convert'
+import { Arrows, Spin, stepKey } from './Spin'
 
 export const TOOLS: { id: string; name: string; hint: string; view: () => ReactNode }[] = [
   { id: 'variables', name: 'Variables', hint: 'Stored values, functions and matrices', view: () => <Variables /> },
@@ -93,7 +94,7 @@ function Calc() {
 }
 function Equation() {
   const [mode, setMode] = useState<'poly' | 'system' | 'ineq'>('poly'), [n, setN] = useState(2), [c, setC] = useState<Record<string, string>>({}), [op, setOp] = useState('>'), [v, run] = useEval()
-  const g = (k: string) => c[k]?.trim() || '0', cell = (k: string, label: string) => <input className="field num" aria-label={label} value={c[k] ?? ''} placeholder="0" onChange={e => setC({ ...c, [k]: e.target.value })} />, names = ['x', 'y', 'z', 't'].slice(0, n)
+  const g = (k: string) => c[k]?.trim() || '0', cell = (k: string, label: string) => { const put = (v: string) => setC({ ...c, [k]: v }); return <Spin value={c[k] ?? ''} onChange={put} tight={n > 2}><input className="field num" aria-label={label} value={c[k] ?? ''} placeholder="0" onChange={e => put(e.target.value)} onKeyDown={e => stepKey(e, put)} /></Spin> }, names = ['x', 'y', 'z', 't'].slice(0, n)
   const poly = Array.from({ length: n + 1 }, (_, i) => `(${g(`p${n - i}`)})*x^${n - i}`).join(' + ')
   const go = () => run(mode === 'system' ? `solve({${names.map((_, i) => `${names.map((x, j) => `(${g(`${i},${j}`)})*${x}`).join(' + ')} = ${g(`${i},b`)}`).join(', ')}}, {${names.join(', ')}})` : `solve(${poly} ${mode === 'poly' ? '=' : op} 0, x)`)
   return <><Seg label="Kind" value={mode} onChange={m => { setMode(m); setN(2) }} options={[['poly', 'Polynomial'], ['system', 'System'], ['ineq', 'Inequality']]} />
@@ -118,7 +119,7 @@ function Table() {
     } catch (e) { setErr((e as Error).message); setRows(null) }
   }
   return <><Field label="f(x)" value={f} onChange={setF} onEnter={go} /><Field label="g(x), optional" value={g} onChange={setG} onEnter={go} />
-    <div className="row"><Field label="Start" value={a} onChange={setA} onEnter={go} /><Field label="End" value={b} onChange={setB} onEnter={go} /><Field label="Step" value={h} onChange={setH} onEnter={go} /></div>
+    <div className="row"><Field label="Start" value={a} onChange={setA} onEnter={go} steps={[]} /><Field label="End" value={b} onChange={setB} onEnter={go} steps={[]} /><Field label="Step" value={h} onChange={setH} onEnter={go} steps={[]} /></div>
     <div className="row"><button className="btn main-btn" onClick={go}>Make table</button><button className="btn" onClick={() => showGraph({ items: [f, g].filter(t => t.trim()).map(t => `y = ${t}`), three: false })}>Graph</button>{rows && <button className="btn quiet" onClick={() => copy([['x', ...rows.names].join('\t'), ...rows.xs.map((_, i) => rows.cols.map(c => c[i].error ?? (c[i] as { approx: Shown }).approx.text).join('\t'))].join('\n'))}>Copy</button>}</div>
     {err && <p className="bad" role="alert">{err}</p>}
     {rows && <div className="scroll-x"><table className="data"><thead><tr><th>x</th>{rows.names.map((n, i) => <th key={i}>{'fg'[i]}(x)</th>)}</tr></thead><tbody>{rows.xs.map((_, i) => <tr key={i}>{rows.cols.map((c, j) => { const v = c[i]; return <td key={j}>{v.error !== undefined ? <span className="bad small" title={v.error}>undefined</span> : <Tex s={(exact ? v.main : v.approx).latex} />}</td> })}</tr>)}</tbody></table></div>}</>
@@ -141,7 +142,7 @@ function Statistics() {
     {mode === 'two' && <label className="lab">Model<select className="field" value={model} onChange={e => setModel(e.target.value as Model)}>{Object.entries(MODELS).map(([k, m]) => <option key={k} value={k}>{m.label}</option>)}</select></label>}
     {err && <p className="bad" role="alert">{err}</p>}
     {reg && <div className="result-box stack"><Tex s={MODELS[model].tex} />{cells([['a', g12(reg.a)], ['b', g12(reg.b)], ...(reg.c !== undefined ? [['c', g12(reg.c)] as [string, string]] : []), ...(reg.r !== null ? [['r', g12(reg.r)] as [string, string]] : []), ['R^2', g12(reg.r2)]])}
-      <div className="row"><div style={{ width: 100 }}><Field label="Predict at x" value={at} onChange={setAt} /></div><span style={{ alignSelf: 'end', paddingBottom: 6 }} className="num">ŷ = {at.trim() && Number.isFinite(+at) ? g12(reg.predict(+at)) : '—'}</span></div>
+      <div className="row"><div style={{ width: 100 }}><Field label="Predict at x" value={at} onChange={setAt} steps={[]} /></div><span style={{ alignSelf: 'end', paddingBottom: 6 }} className="num">ŷ = {at.trim() && Number.isFinite(+at) ? g12(reg.predict(+at)) : '—'}</span></div>
       <button className="btn" onClick={() => showGraph({ items: [`{${X.map((x, i) => `(${x}, ${Y[i]})`).join(', ')}}`, `y = ${reg!.text}`], three: false }, frame(X, Y))}>Graph data and curve</button></div>}
     {one && cells(show(one, 'x'))}{mode === 'two' && two && cells(show(two, 'y'))}
     <p className="small dim">Quartiles are medians of the two halves, as on the fx-991. Results are double precision.</p></>
@@ -156,14 +157,14 @@ function Distribution() {
   const [k, setK] = useState('ncd'), d = DISTS[k], [a, setA] = useState<Record<string, string>>({}), [v, run] = useEval(), vals = d.args.map(([n, z]) => a[k + n] ?? z), src = d.f(vals)
   const go = () => run(src)
   return <><label className="lab">Distribution<select className="field" value={k} onChange={e => setK(e.target.value)}>{Object.entries(DISTS).map(([i, x]) => <option key={i} value={i}>{x.name}</option>)}</select></label>
-    <div className="gopts" style={{ border: 0, margin: 0, padding: 0 }}>{d.args.map(([n], i) => <Field key={n} label={n} value={vals[i]} onChange={x => setA({ ...a, [k + n]: x })} onEnter={go} />)}</div>
+    <div className="gopts" style={{ border: 0, margin: 0, padding: 0 }}>{d.args.map(([n, z], i) => <Field key={n} label={n} steps={/^(k|Trials)/.test(n) ? [0] : /^-?\d+$/.test(z) ? [] : undefined} value={vals[i]} onChange={x => setA({ ...a, [k + n]: x })} onEnter={go} />)}</div>
     <div className="row"><button className="btn main-btn" onClick={go}>Calculate</button><Tex s={d.tex} /></div><Out v={v} src={src} decimal /></>
 }
 function Base() {
   const [n, setN] = useState(181), [b, setB] = useState('0x0F'), [op, setOp] = useState('and'), [v, run] = useEval(), u = n >>> 0
   const read = (t: string, base: number) => { const c = t.replace(/\s/g, '').toLowerCase(), neg = c[0] === '-'; if (!c || c === '-') return setN(0); let x = 0; for (const ch of neg ? c.slice(1) : c) { const d = parseInt(ch, 36); if (!(d < base)) return; x = x * base + d } if (x <= 0xffffffff) setN((neg ? -x : x) | 0) }
   return <><p className="small dim">32-bit two's complement, from −2147483648 to 2147483647.</p>
-    <Field label="Decimal" value={String(n)} onChange={t => read(t, 10)} /><Field label="Hexadecimal" value={u.toString(16).toUpperCase()} onChange={t => read(t, 16)} /><Field label="Octal" value={u.toString(8)} onChange={t => read(t, 8)} /><Field label="Binary" value={u.toString(2)} onChange={t => read(t, 2)} />
+    <Field label="Decimal" value={String(n)} onChange={t => read(t, 10)} steps={[-2147483648, 2147483647]} /><Field label="Hexadecimal" value={u.toString(16).toUpperCase()} onChange={t => read(t, 16)} /><Field label="Octal" value={u.toString(8)} onChange={t => read(t, 8)} /><Field label="Binary" value={u.toString(2)} onChange={t => read(t, 2)} />
     <div className="lab small dim">Bits, highest first<div className="bits">{Array.from({ length: 32 }, (_, i) => 31 - i).map(i => <button key={i} aria-label={`Bit ${i}`} aria-pressed={!!((u >>> i) & 1)} onClick={() => setN(n ^ (1 << i))}>{(u >>> i) & 1}</button>)}</div></div>
     <div className="row" style={{ alignItems: 'end' }}><label className="lab" style={{ width: 92 }}>Operation<select className="field" value={op} onChange={e => setOp(e.target.value)}>{['and', 'or', 'xor', 'xnor', '+', '-', '*'].map(o => <option key={o}>{o}</option>)}</select></label><div className="grow"><Field label="With (0x, 0o, 0b or decimal)" value={b} onChange={setB} /></div><button className="btn main-btn" onClick={() => run(`(${n}) ${op} (${b})`)}>=</button></div>
     <div className="row"><button className="btn s" onClick={() => setN(~n)}>NOT</button><button className="btn s" onClick={() => setN(-n | 0)}>NEG</button></div><Out v={v} />
@@ -187,13 +188,13 @@ function Sheet() {
   return <><p className="small dim">Formulas start with =, such as =A1^2 or =mean(A1:A5). Calculator variables and functions work too.</p>
     <div className="row"><b className="num" style={{ minWidth: 28 }}>{on || '–'}</b><input className="field num" aria-label="Contents of the selected cell" value={cells[on] ?? ''} disabled={!on} onChange={e => setCells({ ...cells, [on]: e.target.value })} /><button className="btn s" disabled={!on || !cells[on]} title="Copy this formula down beside the filled rows on its left" onClick={() => fill(on)}>Fill down</button></div>
     {vals[on]?.error && <p className="bad small" role="alert">{vals[on].error}</p>}
-    <div className="sheet"><table><thead><tr><th />{cols.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{Array.from({ length: 20 }, (_, r) => <tr key={r}><th scope="row">{r + 1}</th>{cols.map(c => { const id = c + (r + 1), v = vals[id]; return <td key={c}><input aria-label={id} id={`cell-${id}`} className={v?.error ? 'bad' : ''} value={on === id ? cells[id] ?? '' : v?.error ? 'Error' : v?.text ?? cells[id] ?? ''} onFocus={() => setOn(id)} onChange={e => setCells({ ...cells, [id]: e.target.value })} onKeyDown={e => { const d = e.key === 'Enter' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (d) { e.preventDefault(); document.getElementById(`cell-${c}${r + 1 + d}`)?.focus() } }} /></td> })}</tr>)}</tbody></table></div>
+    <div className="sheet"><table><thead><tr><th />{cols.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{Array.from({ length: 20 }, (_, r) => <tr key={r}><th scope="row">{r + 1}</th>{cols.map(c => { const id = c + (r + 1), v = vals[id]; return <td key={c} className="spin"><input aria-label={id} id={`cell-${id}`} className={v?.error ? 'bad' : ''} value={on === id ? cells[id] ?? '' : v?.error ? 'Error' : v?.text ?? cells[id] ?? ''} onFocus={() => setOn(id)} onChange={e => setCells({ ...cells, [id]: e.target.value })} onKeyDown={e => { const d = e.key === 'Enter' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (d) { e.preventDefault(); document.getElementById(`cell-${c}${r + 1 + d}`)?.focus() } }} />{on === id && <Arrows value={cells[id] ?? ''} onChange={t => setCells({ ...cells, [id]: t })} />}</td> })}</tr>)}</tbody></table></div>
     <button className="btn quiet s" style={{ justifySelf: 'start' }} onClick={() => setCells({})}>Clear sheet</button></>
 }
 function Ratio() {
   const [p, setP] = useState<Record<string, string>>({ a: '2', b: '3', c: '8', d: '' }), [v, run] = useEval(), empty = ['a', 'b', 'c', 'd'].filter(k => !p[k].trim()), k = empty[0]
   const f: Record<string, string> = { a: `(${p.b})*(${p.c})/(${p.d})`, b: `(${p.a})*(${p.d})/(${p.c})`, c: `(${p.a})*(${p.d})/(${p.b})`, d: `(${p.b})*(${p.c})/(${p.a})` }
-  const box = (n: string) => <Field label={n} value={p[n]} onChange={x => setP({ ...p, [n]: x })} placeholder="?" />
+  const box = (n: string) => <Field label={n} value={p[n]} onChange={x => setP({ ...p, [n]: x })} placeholder="?" steps={[]} tight />
   return <><p className="small dim">Fill in three values of a : b = c : d and leave the unknown one empty.</p><div className="row" style={{ alignItems: 'end' }}>{box('a')}<b style={{ paddingBottom: 6 }}>:</b>{box('b')}<b style={{ paddingBottom: 6 }}>=</b>{box('c')}<b style={{ paddingBottom: 6 }}>:</b>{box('d')}</div>
     <button className="btn main-btn" style={{ justifySelf: 'start' }} disabled={empty.length !== 1} onClick={() => run(f[k])}>{empty.length === 1 ? `Find ${k}` : 'Leave one value empty'}</button><Out v={v} /></>
 }

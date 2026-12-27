@@ -12,6 +12,7 @@ import type { Space as Study } from '../workers/engine'
 import { Export, type Exporter, Expressions, numberOf, type Shown, useAnimation, useThemeColors } from './graphItems'
 import { boxOf, gradient, Graph3D, type Pick } from './Graph3D'
 import { GuideLink, IconBtn, Seg, Split, Tex } from './bits'
+import { Spin, stepKey } from './Spin'
 
 const n5 = (v: number) => { const r = Number(v.toPrecision(6)); return Object.is(r, -0) ? '0' : String(r).replace('-', '−') }
 const plain = (v: number) => Number(v.toPrecision(10)).toString()
@@ -71,7 +72,7 @@ function StudyPanel({ shown, scope, sliders, pick, setPick }: { shown: Shown[]; 
     {sel && kind !== 'implicit3' && !now && <p className="dim" aria-busy>Working…</p>}
     {q?.kind === 'surface' && <>
       <h3>At one point</h3>
-      <div className="row"><label className="lab">x<input className="field num" value={xy[0]} onChange={e => setXy([e.target.value, xy[1]])} /></label><label className="lab">y<input className="field num" value={xy[1]} onChange={e => setXy([xy[0], e.target.value])} /></label><button className="btn" style={{ alignSelf: 'end' }} onClick={() => { const z = sel!.plot!.f[0](...at); if (Number.isFinite(z)) setPick({ id: sel!.item.id, p: [...at, z] }) }}>Show</button></div>
+      <div className="row"><label className="lab">x<Spin value={xy[0]} onChange={t => setXy([t, xy[1]])}><input className="field num" value={xy[0]} onChange={e => setXy([e.target.value, xy[1]])} onKeyDown={e => stepKey(e, t => setXy([t, xy[1]]))} /></Spin></label><label className="lab">y<Spin value={xy[1]} onChange={t => setXy([xy[0], t])}><input className="field num" value={xy[1]} onChange={e => setXy([xy[0], e.target.value])} onKeyDown={e => stepKey(e, t => setXy([xy[0], t]))} /></Spin></label><button className="btn" style={{ alignSelf: 'end' }} onClick={() => { const z = sel!.plot!.f[0](...at); if (Number.isFinite(z)) setPick({ id: sel!.item.id, p: [...at, z] }) }}>Show</button></div>
       {q.r.point ? <><dl className="facts">
         <Row t="Height z">{n5(q.r.point.z)}</Row><Row t="Slope along x">{n5(q.r.point.fx)}</Row><Row t="Slope along y">{n5(q.r.point.fy)}</Row>
         <Row t="Gradient">({n5(q.r.point.fx)}, {n5(q.r.point.fy)}){q.r.point.heading !== null ? `. Steepest way up: ${n5(q.r.point.heading)}° from the x-axis, with slope ${n5(q.r.point.steepest)}` : '. The surface is level here'}</Row>
@@ -91,7 +92,7 @@ function StudyPanel({ shown, scope, sliders, pick, setPick }: { shown: Shown[]; 
       <p className="small dim">{q.r.notes.length ? `${q.r.notes.join('. ')}. ` : ''}The derivatives are exact. Points, volume and area are numerical.</p>
     </>}
     {q?.kind === 'curve' && <>
-      <label className="lab">At t =<input className="field num" value={t} onChange={e => setT(e.target.value)} /></label>
+      <label className="lab">At t =<Spin value={t} onChange={setT}><input className="field num" value={t} onChange={e => setT(e.target.value)} onKeyDown={e => stepKey(e, setT)} /></Spin></label>
       <dl className="facts">
         <Row t="Position">({q.r.position.map(n5).join(', ')})</Row><Row t="Velocity">({q.r.v.map(n5).join(', ')})</Row><Row t="Speed">{n5(q.r.speed)}</Row><Row t="Acceleration">({q.r.a.map(n5).join(', ')})</Row><Row t="Curvature">{q.r.curvature === null ? 'not defined here' : `${n5(q.r.curvature)}${q.r.curvature > 1e-12 ? `, like a circle of radius ${n5(1 / q.r.curvature)}` : ''}`}</Row>
         <Row t="Length of the curve">{q.r.length === null ? 'not available' : `${n5(q.r.length)}, for t from ${n5(u[0])} to ${n5(u[1])}`}</Row>
@@ -115,7 +116,8 @@ function Cut({ sel, box }: { sel?: Shown; box: number[] }) {
 }
 function View({ box: shown }: { box: number[] }) {
   const { opts: o, option } = useStore(), box = (k: keyof typeof o, t: string) => <label className="check" key={k}><input type="checkbox" checked={o[k] as boolean} onChange={e => option({ [k]: e.target.checked })} />{t}</label>
-  const edge = (i: number, label: string) => <label className="lab">{label}<input className="field num" type="number" step="any" key={`${o.range3[i]}`} disabled={i > 3 && o.autoZ} defaultValue={i > 3 && o.autoZ ? Number(shown[i].toPrecision(4)) : o.range3[i]} onBlur={e => { const v = [...o.range3] as typeof o.range3, x = +e.target.value; if (e.target.value === '' || !Number.isFinite(x) || x === v[i]) return; v[i] = x; if (v[i - (i % 2)] < v[i - (i % 2) + 1]) option({ range3: v }); else { e.target.value = String(o.range3[i]); useStore.getState().say('The first limit must be smaller than the second', true) } }} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} /></label>
+  const put = (i: number, el: HTMLInputElement) => { const v = [...o.range3] as typeof o.range3, x = +el.value; if (el.value === '' || !Number.isFinite(x) || x === v[i]) return; v[i] = x; if (v[i - (i % 2)] < v[i - (i % 2) + 1]) option({ range3: v }); else { el.value = String(o.range3[i]); useStore.getState().say('The first limit must be smaller than the second', true) } }
+  const edge = (i: number, label: string) => <label className="lab">{label}<Spin value={i > 3 && o.autoZ ? '-' : String(o.range3[i])} onChange={(t, el) => { el.value = t; put(i, el) }}><input className="field num" type="number" step="any" key={`${o.range3[i]}`} disabled={i > 3 && o.autoZ} defaultValue={i > 3 && o.autoZ ? Number(shown[i].toPrecision(4)) : o.range3[i]} onBlur={e => put(i, e.target)} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} /></Spin></label>
   const size = Math.max(...[0, 2].map(i => (o.range3[i + 1] - o.range3[i]) / 2))
   return <div className="stack">
     <label className="lab">Size of the box: ±{Number(size.toPrecision(3))}<input type="range" min={1} max={20} step={0.5} value={Math.min(20, size)} onChange={e => { const b = +e.target.value; option({ range3: [-b, b, -b, b, -b, b] }) }} /></label>

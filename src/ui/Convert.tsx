@@ -36,7 +36,7 @@ export function Units() {
   const [cat, setCat] = useState('Length'), [x, setX] = useState('1'), [from, setFrom] = useState('in'), [to, setTo] = useState('cm')
   const v = useConversion(x.trim() ? { op: 'convert', value: x, from, to, say: '' } : null)
   return <><label className="lab">Quantity<select className="field" value={cat} onChange={e => { const c = e.target.value, k = Object.keys(UNITS[c]); setCat(c); setFrom(k[0]); setTo(k[1]) }}>{Object.keys(UNITS).map(c => <option key={c}>{c}</option>)}</select></label>
-    <Field label="Value" value={x} onChange={setX} />
+    <Field label="Value" value={x} onChange={setX} steps={[]} />
     <Pair from={from} to={to} setFrom={setFrom} setTo={setTo} what="units" options={Object.entries(UNITS[cat]).map(([k, o]) => [k, `${o.label} (${k})`])} /><Answer v={v} /></>
 }
 export function Currency() {
@@ -46,7 +46,7 @@ export function Currency() {
   useEffect(() => load(false), [])
   const ok = table && from in table.rates && to in table.rates, v = useConversion(ok && x.trim() ? { op: 'currency', value: x, from, to, rate: pair(table.rates, from, to), say: '' } : null)
   if (!table) return bad ? <><p className="bad" role="alert">{bad}</p><button className="btn" style={{ justifySelf: 'start' }} onClick={() => load(true)}>Try again</button></> : <p className="dim" aria-busy>Loading the exchange rates…</p>
-  return <><Field label="Amount" value={x} onChange={setX} />
+  return <><Field label="Amount" value={x} onChange={setX} steps={[0]} />
     <Pair from={from} to={to} setFrom={setFrom} setTo={setTo} what="currencies" options={Object.keys(table.rates).sort().map(c => [c, `${c} – ${currencyName(c)}`])} /><Answer v={v} />
     {table.old && <p className="bad small" role="status">New rates could not be loaded. These are the last saved ones.</p>}
     <p className="small dim">Reference rates, from <a href={SOURCE.url} target="_blank" rel="noreferrer">{SOURCE.name}</a>. Loaded {new Date(table.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}. A bank or a money changer gives a different rate. The amount stays on this device.</p>
