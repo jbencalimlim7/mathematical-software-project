@@ -5,7 +5,7 @@ import { type Workspace, useStore } from '../state/store'
 import { DISTS } from '../engine/distributions'
 import { AUTOMATA, BOXES, PAGES, SPACES, spaceOf, TESTS } from '../state/pages'
 import { SOLVERS } from '../state/cas'
-import { TOPICS } from '../engine/numerical/topics'
+import { topicOf, TOPICS } from '../engine/numerical/topics'
 import { PLANS } from '../engine/optimize/topics'
 import { OPS } from '../engine/linalg/index'
 import { Icon, IconBtn } from './bits'
@@ -108,6 +108,7 @@ function Palette() {
       ...SOLVERS.map(q => ({ name: `Solver: ${q.name}`, hint: q.hint, run: () => openSolver(q.id) })),
       ...PLANS.map(t => ({ name: `Optimization: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
       ...TOPICS.map(t => ({ name: `Numerical: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
+      ...['roots', 'interpolate', 'optimum'].map(topicOf).flatMap(t => t.methods({}).map(m => ({ name: `${m.name} (${t.name.toLowerCase()})`, hint: m.about, run: () => { useStore.getState().fill({ [`num.${t.id}.method`]: m.id }); openNumerical(t.id) } }))),
       ...TOOLS.map(t => ({ name: `Tool: ${t.name}`, hint: t.hint, run: go({ workspace: 'calculator', tool: t.id }) })),
       { name: 'Open the guide', hint: 'How to use the app', key: '?', run: go({ guide: '' }) }, { name: 'Graph keyboard on or off', run: () => S().set({ workspace: S().workspace === 'graph3d' ? 'graph3d' : 'graph', keyboard: !S().keyboard }) },
       { name: 'Ask in words', key: '/', run: () => setTimeout(() => document.getElementById('ask')?.focus()) },

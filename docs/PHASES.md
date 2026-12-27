@@ -36,7 +36,7 @@ Shared expression engine, scientific calculator, graphing calculator, matrix wor
 - **Menu bar and All features page**, with a side bar that people can change.
 
 ### Phase 4: Numerical methods (done)
-- **Numerical**, a page with seven topics and 49 methods: roots, interpolation, derivatives, integrals, minimum and maximum, ordinary differential equations, and partial differential equations with boundary value problems (finite differences and finite elements).
+- **Numerical**, a page with seven topics and 61 methods: roots, interpolation, derivatives, integrals, minimum and maximum, ordinary differential equations, and partial differential equations with boundary value problems (finite differences and finite elements).
 - Results come with a known or estimated error, a convergence chart, a table of the steps, and a second method on the same question. Interpolation through points of your own has no convergence chart, because no more points are known. Warnings cover instability, stiffness, rounding, saddles, multiple roots and the Runge phenomenon.
 - Step limits, tolerances and grids can be set.
 - **Nonlinear least squares** with any formula on the Fit page of Statistics.
@@ -49,7 +49,7 @@ The project owner set out this phase as subphases 5.1 to 5.21. They are workbenc
 | --- | --- | --- | --- |
 | **5.1** Engineering units and dimensional analysis | Partly there | Unit conversion with SI and other units, temperature, currency, CODATA constants | Units as values in the engine, so that dimensions are checked in algebra and calculus; all prefixes; units of your own; tables |
 | **5.2** Curve fitting and regression | **Done** | See below | Fits with several inputs and a formula of your own, Bayesian regression |
-| **5.3** Interpolation and approximation | Partly there | Lagrange and Newton polynomials, linear, natural, not-a-knot and shape-preserving splines on the Numerical page | Clamped splines, Hermite, rational, trigonometric and scattered data; Chebyshev, Legendre, Fourier and minimax approximation |
+| **5.3** Interpolation and approximation | Partly there | Lagrange, divided difference and Neville tables, linear and quadratic interpolation, natural, not-a-knot and shape-preserving splines on the Numerical page | Clamped splines, Hermite, rational, trigonometric and scattered data; Chebyshev, Legendre, Fourier and minimax approximation |
 | **5.4** Linear programming | **Done** | See below | Revised simplex, presolve and scaling for large problems, cutting planes |
 | **5.5** Nonlinear programming | **Done** | See below | Whole numbers in nonlinear problems, trust regions |
 | **5.6** Advanced optimization and operations research | Started | Global search, two goals, transport, assignment | Goal programming, stochastic, robust and Bayesian optimization, certified global search, network flow, scheduling, routing, inventory, facility location, portfolios |

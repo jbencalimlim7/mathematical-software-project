@@ -4,16 +4,16 @@ import { definite, diff } from '../calculus'
 import { MathError, trace } from '../errors'
 import { approx } from '../evalnum'
 import { decToQ, D } from '../numeric'
-import { fromPoly } from '../algebra'
+import { fromPoly, numericRoots, qPoly, squareFree, toPoly } from '../algebra'
 
 import { toLatex, toText } from '../print'
 import { Q } from '../rational'
 import { simplify, sub_ } from '../simplify'
 import { resolve } from '../evaluate'
 import { AREAS, area, type AreaMethod, type AreaRun } from './quadrature'
-import { CURVES, curve, type CurveMethod, exactPoly, nodes } from './interpolate'
+import { CURVES, curve, type CurveMethod, differences, exactPoly, isPoly, nearest, nevilleTable, nodes, weights } from './interpolate'
 import { blank, bothSides, curveOf, type F1, logPoints, quiet, type Reader, relative, sharpRoot, store, tex, text, valueAt } from './read'
-import { findRoot, ROOTS, type RootMethod, type RootRun, signChanges } from './roots'
+import { bairstow, findRoot, ROOTS, type RootMethod, type RootRun, signChanges } from './roots'
 import { deriv, type DerivMethod } from './topics'
 import { EPS, finite, type NumAnswer, orderOf, powerOf, type Series, type Table } from './types'
 
@@ -21,6 +21,7 @@ const name = (list: readonly { id: string; name: string }[], id: string) => list
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 
 export function solveRoots(r: Reader): NumAnswer {
+  if (r.q.method === 'bairstow') return solvePolynomial(r)
   const id = r.q.method as RootMethod, raw0 = r.text('f') ? r.expr('f', 'an equation') : null, gText = id === 'fixed' ? r.text('g') : ''
   if (!raw0 && !gText) r.expr('f', 'an equation, or a function whose root you want')
   const gRaw = gText ? r.expr('g', 'g(x)') : null, gSide = gRaw?.k === 'rel' ? (isSym(gRaw.l) ? gRaw.r : isSym(gRaw.r) ? gRaw.l : bothSides(gRaw)) : gRaw
@@ -29,14 +30,14 @@ export function solveRoots(r: Reader): NumAnswer {
   const own = raw.k === 'rel' ? (isSym(raw.l, v) && !has(raw.r, v) ? raw.r : isSym(raw.l, v) ? raw.r : isSym(raw.r, v) ? raw.l : null) : null, gE = gSide ?? own
   if (id === 'fixed' && !gE) throw new MathError(`Write the equation as ${v} = g(${v}), and enter g(${v}). For ${v}^2 - ${v} - 1 = 0 it can be sqrt(1 + ${v}).`)
   const g = gE ? r.fun(gE, [v], 'g') : null, dE = simplify(diff(fun.e, v)), df = r.fun(dE, [v]).f as F1, d2 = quiet(() => simplify(diff(dE, v)))
-  const [a, b] = r.range(), start = r.text('start') && (id === 'newton' || id === 'fixed') ? r.value('start', 'the start') : (a + b) / 2, tol = r.tol(), max = r.whole('max', 'the number of steps', 1, 1000)
-  const run = (m: RootMethod) => findRoot(m, { f, df, g: g ? (g.f as F1) : null, a, b, start, tol, max }), main = run(id), able = ROOTS.filter(m => m.id !== 'fixed' || g), runs = new Map(able.map(m => [m.id, m.id === id ? main : run(m.id)]))
+  const [a, b] = r.range(), start = r.text('start') && (id === 'newton' || id === 'fixed') ? r.value('start', 'the start') : (a + b) / 2, tol = r.tol(), max = r.whole('max', 'the number of steps', 1, 1000), parts = id === 'incremental' ? r.whole('parts', 'the pieces of the interval', 2, 1000) : 10
+  const run = (m: RootMethod) => findRoot(m, { f, df, g: g ? (g.f as F1) : null, a, b, start, tol, max, parts }), main = run(id), able = ROOTS.filter(m => m.id !== 'bairstow' && (m.id !== 'fixed' || g)), lead = ROOTS.find(m => m.id === id)!.lead, runs = new Map(able.map(m => [m.id, m.id === id ? main : run(m.id)]))
   const out = blank(toLatex(raw.k === 'rel' ? raw : { k: 'rel', op: '=', l: raw, r: num(0) })), sharp = (x: number) => (Number.isFinite(x) ? sharpRoot(fun.e, dE, v, x) : null), truth = main.ok ? sharp(main.x) : null
   const err = (q: RootRun, x: number) => { const t = q === main ? truth : sharp(q.x); return t === null ? null : Math.abs(x - t) }
   out.ok = main.ok; out.notes = r.notes
   out.answer = main.ok ? `${v}\\approx ${tex(main.x)}` : '\\text{No root found}'
   if (main.ok) out.store = store(main.x)
-  const last = main.steps[main.steps.length - 1], count = plural(Math.max(0, main.steps.length - (ROOTS.find(m => m.id === id)!.bracket ? 0 : id === 'secant' ? 2 : 1)), 'step')
+  const last = main.steps[main.steps.length - 1], count = plural(Math.max(0, main.steps.length - lead), 'step')
   out.say = main.ok ? `${name(ROOTS, id)} reached the tolerance in ${count}, with ${plural(main.evals, 'evaluation')} of the function.` : `${main.why}.`.replace('..', '.')
   if (main.ok) { const e = truth === null ? last.gap : Math.abs(main.x - truth); out.error = { value: e, relative: relative(e, truth ?? main.x), kind: truth === null ? 'estimated' : 'known' } }
   if (id === 'fixed' && main.ok && Math.abs(f(main.x)) > 1e-6 * Math.max(1, Math.abs(df(main.x)))) { out.warnings.push(`This is where ${v} = g(${v}), but it is not a root of the equation, because f = ${text(f(main.x))} there. Check that both forms say the same.`); out.error = { value: last.gap, relative: relative(last.gap, main.x), kind: 'estimated' } }
@@ -44,7 +45,7 @@ export function solveRoots(r: Reader): NumAnswer {
   if (!main.ok && ends > 0 && ROOTS.find(m => m.id === id)!.bracket) out.warnings.push(seen.length ? `The sign does change between ${text(seen[0][0], 4)} and ${text(seen[0][1], 4)}. Use these as the ends.` : 'No sign change was seen in this interval. Look at the chart for a better one, or use Newton-Raphson, which needs no sign change.')
   if (main.ok && seen.length > 1) out.warnings.push(`The sign changes ${seen.length} times in this interval, so there are more roots: near ${seen.slice(0, 6).map(s => text((s[0] + s[1]) / 2, 3)).join(', ')}${seen.length > 6 ? ', …' : ''}. Choose a smaller interval for each one.`)
   if (main.ok && id !== 'fixed' && (main.x < a - 1e-9 || main.x > b + 1e-9)) out.warnings.push('This root lies outside the interval.')
-  const best = truth ?? main.x, slope = df(best), errors = main.steps.map(s => (truth === null ? s.gap : Math.abs(s.x - truth))), p = ['newton', 'secant', 'fixed'].includes(id) ? orderOf(errors) : null, bend = d2 ? valueAt(d2, v, best) : null
+  const best = truth ?? main.x, slope = df(best), errors = main.steps.map(s => (truth === null ? s.gap : Math.abs(s.x - truth))), p = ['newton', 'secant', 'fixed', 'muller'].includes(id) ? orderOf(errors) : null, bend = d2 ? valueAt(d2, v, best) : null
   if (main.ok) {
     const double = Math.abs(slope) < 1e-6 * Math.max(1, Math.abs(bend ?? 1))
     out.facts = [{ name: `f(${v}) at the root`, value: last.fx, digits: 3 }, { name: 'Slope at the root', value: slope, digits: 6 }, { name: 'Condition number', value: slope ? 1 / Math.abs(slope) : Infinity, digits: 4, tip: 'How far the root moves when the function changes by 1. A large number means that small errors in the function matter.' }]
@@ -63,8 +64,44 @@ export function solveRoots(r: Reader): NumAnswer {
   } else out.plots.unshift({ title: `The function f(${v})`, xLabel: v, series: [{ name: `f(${v})`, look: 'main', points: curveOf(f, lo, hi) }, { name: 'Steps', look: 'other', points: pts.map(s => [s.x, s.fx]), dots: true, line: false }, ...(main.ok ? [{ name: 'Root', look: 'true' as const, points: [[main.x, 0]] as [number, number][], dots: true, line: false }] : [])] })
   const inside = ROOTS.find(m => m.id === id)!.bracket
   out.tables.push({ title: 'Steps', head: ['Step', ...(inside ? ['From', 'To'] : []), v, `f(${v})`, truth === null ? 'Estimated error' : 'Error'], digits: [0, ...(inside ? [8, 8] : []), 15, 3, 3], rows: main.steps.map((s, i) => [i, ...(inside ? [s.a!, s.b!] : []), s.x, s.fx, errors[i]]) })
-  out.tables.push({ title: 'All methods on this question', head: ['Method', 'Steps', 'Evaluations', v, 'Error', 'Outcome'], digits: [0, 0, 0, 12, 3, 0], chosen: able.findIndex(m => m.id === id), rows: able.map(m => { const q = runs.get(m.id)!, e = q.ok ? err(q, q.x) ?? q.steps[q.steps.length - 1].gap : NaN; return [m.name, Math.max(0, q.steps.length - (m.bracket ? 0 : m.id === 'secant' ? 2 : 1)), q.evals, q.ok ? q.x : '–', q.ok ? e : '–', q.ok ? 'Reached' : q.why] }) })
+  if (id === 'incremental') { const w = (b - a) / parts, X = Array.from({ length: parts + 1 }, (_, i) => a + i * w), rows = X.slice(1).flatMap((x, i) => (f(X[i]) * f(x) < 0 ? [[X[i], x, f(X[i]), f(x)]] : [])); if (rows.length) out.tables.push({ title: 'Where the sign changes', head: ['From', 'To', 'f there', 'f there'], digits: [8, 8, 5, 5], rows, note: 'Found with the steps of the first walk. Two roots inside the same step leave the sign as it was, so use more pieces to be sure.' }) }
+  out.tables.push({ title: 'All methods on this question', head: ['Method', 'Steps', 'Evaluations', v, 'Error', 'Outcome'], digits: [0, 0, 0, 12, 3, 0], chosen: able.findIndex(m => m.id === id), rows: able.map(m => { const q = runs.get(m.id)!, e = q.ok ? err(q, q.x) ?? q.steps[q.steps.length - 1].gap : NaN; return [m.name, Math.max(0, q.steps.length - m.lead), q.evals, q.ok ? q.x : '–', q.ok ? e : '–', q.ok ? 'Reached' : q.why] }) })
   out.graph = [`y = ${toText(fun.e).replace(new RegExp(`(?<![a-zA-Z_])${v}(?![a-zA-Z_(])`, 'g'), 'x')}`]
+  return out
+}
+/** All roots of a polynomial by Bairstow's method. */
+function solvePolynomial(r: Reader): NumAnswer {
+  const raw = r.expr('f', 'a polynomial, such as x^3 - 2x - 5'), v = r.letter(raw), F = r.fun(bothSides(raw), [v]), c = quiet(() => toPoly(F.e, v, 60)), p = c && quiet(() => c.map(q => r.constant(q, 'a coefficient')))
+  if (!p) throw new MathError("Bairstow's method works with polynomials only, such as x^3 - 2x - 5. For other functions, use Muller's method.")
+  while (p.length > 1 && p[p.length - 1] === 0) p.pop()
+  if (p.length < 2) throw new MathError(`There is no ${v} in this equation`)
+  if (p.length > 31) throw new MathError('Use a polynomial of degree 30 or less')
+  const given = r.text('rs') ? r.numbers('rs', 'r or s') : null
+  if (given && given.length !== 2) throw new MathError('Give two numbers for the start, r and s, such as -1, -1')
+  const q = bairstow(p, given as [number, number] | null, r.tol(), r.whole('max', 'the number of steps', 1, 1000)), out = blank(toLatex(raw.k === 'rel' ? raw : { k: 'rel', op: '=', l: raw, r: num(0) })), n = p.length - 1, f = F.f as F1, last = q.steps[q.steps.length - 1]
+  // Accurate roots for the comparison. A very small imaginary part belongs to a real root.
+  const exact = quiet(() => { const whole = qPoly(c); return (whole ? squareFree(whole).flatMap(s => numericRoots(s.f, 30).flatMap(z => Array(s.k).fill(z) as (typeof z)[])) : numericRoots(p.map(x => ({ re: new D(x), im: new D(0) })), 30)).map(z => [z.re.toNumber(), z.im.toNumber()]) }) ?? [], near = (z: number[]) => exact.reduce((m, w) => Math.min(m, Math.hypot(w[0] - z[0], w[1] - z[1])), Infinity)
+  const same = q.roots.map(z => Math.hypot(...z)), size = Math.max(1e-300, ...same), order = [...q.roots].sort((a, b) => a[0] - b[0] || a[1] - b[1]), real = order.filter(z => z[1] === 0).map(z => z[0]), show = (z: number[]) => (z[1] === 0 ? tex(z[0], 10) : `${tex(z[0], 8)}${z[1] < 0 ? '-' : '+'}${tex(Math.abs(z[1]), 8)}i`)
+  out.ok = q.ok; out.notes = r.notes
+  out.answer = q.ok ? `${v}\\approx ${order.map(show).join(',\\;')}` : '\\text{Not all roots were found}'
+  if (q.ok && real.length) out.store = real.length === 1 ? store(real[0]) : `{${real.map(store).join(', ')}}`
+  out.say = q.ok ? `Bairstow split the polynomial of degree ${n} into ${plural(q.factors.length, 'factor')} in ${plural(q.steps.length, 'step')}: ${plural(real.length, 'real root')} and ${n - real.length} complex.` : 'The factors did not settle. Use more steps, or another start for r and s.'
+  if (q.ok) {
+    const off = exact.length === n ? Math.max(...order.map(near)) : NaN
+    out.error = Number.isFinite(off) ? { value: off, relative: relative(off, size), kind: 'known' } : { value: last?.gap ?? 0, relative: null, kind: 'estimated' }
+    const quad = (k: number[]) => toLatex(simplify(fromPoly(k.map(x => num(fraction(+x.toPrecision(8)))), sym(v)))), top = +p[n].toPrecision(8)
+    out.facts.push({ name: 'The factors', value: '', tex: `${top === 1 ? '' : top === -1 ? '-' : tex(top, 8)}${q.factors.map(k => `\\left(${quad(k)}\\right)`).join('')}` }, { name: 'Sum of the roots', value: order.reduce((s, z) => s + z[0], 0), digits: 10, tip: `It must be -a/b, where a and b are the numbers in front of ${v}^${n - 1} and ${v}^${n}. Here that is ${text(-p[n - 1] / p[n], 10)}.` })
+    if (order.some((z, i) => order.some((w, j) => j > i && Math.hypot(z[0] - w[0], z[1] - w[1]) < 1e-3 * Math.max(1, size)))) out.warnings.push('Some roots are equal or very close together (a multiple root). They are less accurate than the others.')
+    if (q.retries) out.notes.push(`The first start did not settle, so ${plural(q.retries, 'other start')} ${q.retries === 1 ? 'was' : 'were'} tried.`)
+  }
+  const w = real.length ? [Math.min(...real), Math.max(...real)] : [-1, 1], room = Math.max(0.5, (w[1] - w[0]) * 0.25)
+  out.plots.push({ title: `The function f(${v})`, xLabel: v, series: [{ name: `f(${v})`, look: 'main', points: curveOf(f, w[0] - room, w[1] + room) }, ...(real.length ? [{ name: 'Real roots', look: 'true' as const, dots: true, line: false, points: real.map(x => [x, 0] as [number, number]) }] : [])] })
+  const rounds = [...new Set(q.steps.map(s => s.factor))]
+  if (q.steps.length > 1) out.plots.push({ title: 'Convergence', xLabel: 'Step', yLabel: 'Change of r and s', logY: true, whole: true, series: rounds.slice(0, 3).map((k, i) => ({ name: `Factor ${k}`, look: (['main', 'other', 'third'] as const)[i], dots: true, line: true, points: logPoints(q.steps.filter(s => s.factor === k).map((s, j) => [j + 1, s.gap])) })), note: rounds.length > 3 ? 'The first three factors are shown.' : undefined })
+  if (order.some(z => z[1] !== 0)) out.plots.push({ title: 'The roots in the complex plane', xLabel: 'Real part', yLabel: 'Imaginary part', series: [{ name: 'Roots', look: 'main', dots: true, line: false, points: order.map(z => [z[0], z[1]]) }] })
+  if (q.steps.length) out.tables.push({ title: 'Steps', head: ['Factor', 'Step', 'r', 's', 'Change'], digits: [0, 0, 10, 10, 3], rows: q.steps.map((s, i) => [s.factor, i - q.steps.findIndex(z => z.factor === s.factor) + 1, s.r, s.s, s.gap]), note: `Each factor is ${v}² − r ${v} − s. The remainder of the division becomes zero as r and s settle.` })
+  out.tables.push({ title: 'The roots', head: ['Root', 'Real part', 'Imaginary part', ...(exact.length === n ? ['Error'] : [])], digits: [0, 13, 13, 3], rows: order.map((z, i) => [i + 1, z[0], z[1], ...(exact.length === n ? [near(z)] : [])]) })
+  out.graph = [`y = ${toText(F.e).replace(new RegExp(`(?<![a-zA-Z_])${v}(?![a-zA-Z_(])`, 'g'), 'x')}`]
   return out
 }
 /** The method for comparison: the one that was asked for, or the first of the usual ones that works. */
@@ -90,7 +127,7 @@ export function solveInterpolation(r: Reader): NumAnswer {
   const n = x.length, c = curve(id, x, y), at = r.value('at', 'the place where you want the value'), value = c.at(at), out = blank(made ? `${fun!.latex},\\quad ${plural(n, 'point').replace(' ', '\\text{ ')}}` : `(${x.slice(0, 6).map((v, i) => `${tex(v, 5)},\\,${tex(y[i], 5)}`).join('),\\;(')})${n > 6 ? ',\\;\\dots' : ''}`)
   out.notes = r.notes
   out.answer = `y(${tex(at, 8)})\\approx ${tex(value)}`; out.store = store(value)
-  const far = at < x[0] || at > x[n - 1], P = exact && id === 'poly' ? exactPoly(exact.x, exact.y) : null
+  const far = at < x[0] || at > x[n - 1], P = exact && isPoly(id) ? exactPoly(exact.x, exact.y) : null
   if (P) {
     const shown = fromPoly(P.map(q => num(q)), sym('x')), exactAt = pAt(P, fraction(at))
     out.answer = `y(${tex(at, 8)})${exactAt.d === 1n ? '=' : exactAt.d < 100000n ? `=${toLatex(num(exactAt))}${fraction(+value.toPrecision(12)).eq(exactAt) ? '=' : '\\approx'}` : '\\approx'}${exactAt.d === 1n ? toLatex(num(exactAt)) : ` ${tex(value)}`}`; if (exactAt.d < 100000n) out.store = toText(num(exactAt))
@@ -101,23 +138,40 @@ export function solveInterpolation(r: Reader): NumAnswer {
   // Without the function, the error is judged by leaving the nearest point out, or the farthest one for a polynomial
   if (made) { const t = fun!.f(at); if (Number.isFinite(t)) out.error = { value: Math.abs(value - t), relative: relative(value - t, t), kind: 'known' }; out.facts.push({ name: 'The function there', value: t, digits: 12 }) }
   else if (n > CURVES.find(q => q.id === id)!.least && n > 2) {
-    const near = x.map((_, i) => i).sort((p, q) => Math.abs(x[q] - at) - Math.abs(x[p] - at)), drop = id === 'poly' ? near[0] : near.filter(i => i > 0 && i < n - 1).pop() ?? near[0], keep = x.map((_, i) => i).filter(i => i !== drop), other = curve(id, keep.map(i => x[i]), keep.map(i => y[i])).at(at)
+    const near = x.map((_, i) => i).sort((p, q) => Math.abs(x[q] - at) - Math.abs(x[p] - at)), drop = isPoly(id) || id === 'quadratic' ? near[0] : near.filter(i => i > 0 && i < n - 1).pop() ?? near[0], keep = x.map((_, i) => i).filter(i => i !== drop), other = curve(id, keep.map(i => x[i]), keep.map(i => y[i])).at(at)
     out.error = { value: Math.abs(other - value), relative: relative(other - value, value), kind: 'estimated' }; out.notes.push(`The error is estimated by leaving the point at x = ${text(x[drop])} out, which gives ${text(other, 8)}.`)
   }
-  const lo = Math.min(x[0], at), hi = Math.max(x[n - 1], at), other = pickOther(r, CURVES.map(m => m.id), id, id === 'poly' ? ['notaknot', 'natural', 'linear'] : ['poly'], m => n >= CURVES.find(q => q.id === m)!.least) as CurveMethod | null, rival = other && n >= CURVES.find(q => q.id === other)!.least ? curve(other, x, y) : null
+  const lo = Math.min(x[0], at), hi = Math.max(x[n - 1], at), other = pickOther(r, CURVES.map(m => m.id), id, isPoly(id) ? ['notaknot', 'natural', 'linear'] : ['poly'], m => n >= CURVES.find(q => q.id === m)!.least) as CurveMethod | null, rival = other && n >= CURVES.find(q => q.id === other)!.least ? curve(other, x, y) : null
   out.plots.push({ title: 'The curve through the points', xLabel: 'x', series: [{ name: name(CURVES, id), look: 'main', points: curveOf(c.at, lo, hi, 500) }, ...(rival ? [{ name: name(CURVES, other!), look: 'other' as const, points: curveOf(rival.at, lo, hi, 500) }] : []), ...(made ? [{ name: 'The function', look: 'true' as const, points: curveOf(fun!.f, lo, hi, 500) }] : []), { name: 'Points', look: 'third', dots: true, line: false, points: x.map((v, i) => [v, y[i]]) }, { name: `x = ${text(at, 5)}`, look: 'main', dots: true, line: false, points: [[at, value]] }] })
   if (made) {
     const worst = (q: F1) => { let m = 0; for (let i = 0; i <= 1000; i++) { const t = a + ((b - a) * i) / 1000, e = Math.abs(q(t) - fun!.f(t)); if (e > m) m = e } return m }
     out.facts.push({ name: 'Largest error in the interval', value: worst(c.at), digits: 3 })
-    const sizes = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 21, 25, 31, 41, 51, 60].filter(m => m <= Math.max(21, 2 * n)), line = (m: CurveMethod, look: Series['look'], ch: boolean, title = name(CURVES, m)): Series => ({ name: title, look, dots: true, line: true, points: logPoints(sizes.filter(s => s >= CURVES.find(q => q.id === m)!.least).map(s => { const X = nodes(a, b, s, ch), Y = X.map(v => fun!.f(v)); return [s, finite(...Y) ? worst(curve(m, X, Y).at) : NaN] })) })
-    out.plots.push({ title: 'Convergence', xLabel: 'Number of points', yLabel: 'Largest error in the interval', logY: true, whole: true, series: [line(id, 'main', cheb), ...(id === 'poly' ? [line('poly', 'third', !cheb, cheb ? 'Even spacing' : 'Chebyshev points')] : []), ...(other ? [line(other, 'other', cheb)] : [])] })
-    if (id === 'poly' && !cheb && n > 6) { const [e1, e2] = [n - 2, n].map(s => { const X = nodes(a, b, s, false); return worst(curve('poly', X, X.map(v => fun!.f(v))).at) }); if (e2 > e1 && e2 > 1e-9) out.warnings.push('More points make this worse: the polynomial swings near the ends (the Runge phenomenon). Use Chebyshev points or a spline.') }
+    const sizes = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 21, 25, 31, 41, 51, 60].filter(m => m <= Math.max(21, 2 * n)), line = (m: CurveMethod, look: Series['look'], ch: boolean, title = name(CURVES, m)): Series => ({ name: title, look, dots: true, line: true, points: logPoints(sizes.filter(s => s >= CURVES.find(q => q.id === m)!.least).map(s => { const X = nodes(a, b, s, ch), Y = X.map(v => fun!.f(v)); return [s, finite(...Y) ? worst(curve(isPoly(m) ? 'poly' : m, X, Y).at) : NaN] })) })
+    out.plots.push({ title: 'Convergence', xLabel: 'Number of points', yLabel: 'Largest error in the interval', logY: true, whole: true, series: [line(id, 'main', cheb), ...(isPoly(id) ? [line('poly', 'third', !cheb, cheb ? 'Even spacing' : 'Chebyshev points')] : []), ...(other ? [line(other, 'other', cheb)] : [])] })
+    if (isPoly(id) && !cheb && n > 6) { const [e1, e2] = [n - 2, n].map(s => { const X = nodes(a, b, s, false); return worst(curve('poly', X, X.map(v => fun!.f(v))).at) }); if (e2 > e1 && e2 > 1e-9) out.warnings.push('More points make this worse: the polynomial swings near the ends (the Runge phenomenon). Use Chebyshev points or a spline.') }
   }
   if (c.pieces) out.tables.push({ title: 'The pieces', head: ['From', 'To', 'a', 'b', 'c', 'd'], digits: [6, 6, 8, 8, 8, 8], rows: c.pieces.map((p, i) => [x[i], x[i + 1], ...p]), note: 'Each piece is a + b t + c t² + d t³, where t is the distance from the start of the piece.' })
+  byHand(out, id, x, y, at, value)
   const all = CURVES.filter(m => n >= m.least)
   out.tables.push({ title: 'All methods on this question', head: ['Method', `y(${text(at, 5)})`, ...(made ? ['Error'] : [])], digits: [0, 12, 3], chosen: all.findIndex(m => m.id === id), rows: all.map(m => { const q = curve(m.id, x, y).at(at); return [m.name, q, ...(made ? [Math.abs(q - fun!.f(at))] : [])] }) })
   if (made) out.graph.push(`y = ${toText(fun!.e)}`)
   return out
+}
+/** The working of the methods that can be done on paper. */
+function byHand(out: NumAnswer, id: CurveMethod, x: number[], y: number[], at: number, value: number) {
+  const n = x.length, few = Math.min(n, 12), only = n > few ? ` The first ${few} points are shown.` : '', ord = (k: number) => `${k}${['th', 'st', 'nd', 'rd'][k % 10 > 3 || (k > 10 && k < 14) ? 0 : k % 10]}`, place = (q: number) => (q === 0 ? 'x' : `(x${q > 0 ? '-' : '+'}${tex(Math.abs(q), 6)})`), term = (c: number, k: string, first: boolean) => `${c < 0 ? '-' : first ? '' : '+'}${tex(Math.abs(c), 6)}${k}`
+  const triangle = (T: number[][], head: string[], title: string, note: string): Table => ({ title, head: ['x', ...head.slice(0, few)], digits: [6, ...Array(few).fill(8)], rows: T.slice(0, few).map((r, i) => [x[i], ...r, ...Array(few - r.length).fill('')]), note: note + only })
+  if (id === 'lagrange') { const L = weights(x, at); out.tables.push({ title: 'The weights', head: ['Point', 'x', 'y', 'Weight L', 'L · y'], digits: [0, 6, 8, 8, 8], rows: x.map((v, i) => [i + 1, v, y[i], L[i], L[i] * y[i]]), note: `The last column adds up to ${text(value, 10)}. The weights always add up to 1.` }) }
+  if (id === 'divided') { const T = differences(x, y), c = T.map(r => r[r.length - 1]); out.tables.push(triangle(T, ['y', ...Array.from({ length: n - 1 }, (_, k) => `${ord(k + 1)} difference`)], 'Divided differences', 'Each entry is the entry to its left minus the one above that, divided by the distance between the x values. The last number in each row is used in the formula.')); if (n <= 6) out.facts.push({ name: "Newton's form", value: '', tex: `y=${c.map((q, i) => term(q, x.slice(0, i).map(place).join(''), !i)).join('')}` }) }
+  if (id === 'neville') out.tables.push(triangle(nevilleTable(x, y, at), ['y', ...Array.from({ length: n - 1 }, (_, k) => `${k + 2} points`)], "Neville's table", `Each entry is the value at x = ${text(at, 6)} of the polynomial through the points up to that row. The last entry is the result.`))
+  if (id === 'linear' || id === 'quadratic') {
+    const k = id === 'linear' ? 2 : 3
+    let i = id === 'linear' ? 0 : nearest(x, at, 3)
+    if (id === 'linear') while (i < n - 2 && at >= x[i + 1]) i++
+    const X = x.slice(i, i + k), T = differences(X, y.slice(i, i + k)), c = T.map(r => r[r.length - 1])
+    out.facts.push({ name: id === 'linear' ? 'The line used here' : 'The parabola used here', value: '', tex: `y=${c.map((q, j) => term(q, X.slice(0, j).map(place).join(''), !j)).join('')}` })
+    out.tables.push({ title: 'The points used here', head: ['x', 'y', 'Slope', ...(k > 2 ? ['Bend'] : [])], digits: [6, 8, 8, 8], rows: T.map((r, j) => [X[j], ...r, ...Array(k - r.length).fill('')]), note: 'These are divided differences. The last number in each row is used in the formula.' })
+  }
 }
 const fraction = (v: number): Q => decToQ(new D(v))
 const pAt = (p: Q[], x: Q) => p.reduceRight((s, c) => s.mul(x).add(c), Q.of(0))

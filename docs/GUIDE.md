@@ -61,7 +61,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 | Menu | What is in it |
 |---|---|
 | Features | Every part of the app, and the page **All features** |
-| Advanced | Curve fitting and every topic of the Optimization page |
+| Advanced | Curve fitting, interpolation, roots of equations and every topic of the Optimization page |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -609,15 +609,62 @@ Most equations and integrals have no exact answer. A numerical method gets close
 - Try: `interpolate (1, 2), (2, 3), (4, 1) at 3`
 - Try: `open numerical methods`
 
+### Find a method by its name
+
+Type a name from this table in the words bar, or press Ctrl+K and type a part of it. The **Advanced** menu opens the same topics.
+
+| Subject | Method | Where it is |
+|---|---|---|
+| Optimization with limits | Linear programming, simplex method | Optimization, **Linear programming** |
+| Optimization of one letter, without limits | Golden section, quadratic interpolation, Newton's method | **Minimum and maximum**, under "One letter, in an interval" |
+| Optimization of several letters, direct methods | Nelder-Mead, Powell, univariate search, random search | **Minimum and maximum**, under "Direct methods" |
+| Optimization of several letters, gradient methods | Gradient descent, conjugate gradient, Newton, BFGS | **Minimum and maximum**, under "Gradient methods" |
+| Regression | Linear, polynomial and multiple linear regression | Statistics, **Fit**. For multiple regression, choose several columns for x. |
+| Interpolating polynomials | Lagrange, Newton's divided differences, Neville | **Interpolation**, under "One polynomial through all points" |
+| Interpolation from the nearest points | Linear and quadratic interpolation | **Interpolation**, under "From the nearest points" |
+| Splines | Natural, not-a-knot and shape-preserving cubic splines | **Interpolation**, under "Splines" |
+| Roots, bracketing methods | Incremental search, bisection, false position, Brent | **Roots of equations**, under "Bracketing methods" |
+| Roots, open methods | Fixed-point iteration, Newton-Raphson, secant | **Roots of equations**, under "Open methods" |
+| Multiple roots | Muller, Bairstow | **Roots of equations**, under "Multiple roots" |
+
+- Try: `bracketing methods`
+- Try: `direct methods`
+- Try: `multiple linear regression`
+
+### Find every root
+
+- **Incremental search** walks through the interval in equal steps. It finds the first root, and lists every step where the sign changes. Then use each of these as the interval for another method. Raise **Pieces of the interval** when roots are close together.
+- **Bairstow** finds all roots of a polynomial at once, also the complex ones. It needs no interval.
+- **Muller** works for any function and needs no derivative. This version looks for real roots.
+
+- Try: `incremental search for sin(10x) + cos(3x) from 3 to 6`
+- Try: `bairstow's method for x^3 - 6x^2 + 11x - 6`
+- Try: `muller's method for x^3 - 13x - 12 from 4.5 to 5.5`
+
+### See the working of an interpolation
+
+Lagrange, divided differences and Neville give the same polynomial, so their results agree. They differ in the table that they show: the weights of the points, the table of differences, or the values that settle row by row. Linear and quadratic interpolation show the points and the formula that were used.
+
+- Try: `lagrange interpolation (1, 1), (3, 27), (4, 64), (6, 216) at 2`
+- Try: `divided differences for (1, 1), (3, 27), (4, 64), (6, 216) at 2`
+- Try: `neville's method (1, 1), (3, 27), (4, 64), (6, 216) at 2`
+- Try: `quadratic interpolation (1, 1), (2, 4), (4, 16) at 3`
+
+### Search for a lowest point without slopes
+
+- Try: `quadratic interpolation to maximize 2sin(x) - x^2/10 from 0 to 4`
+- Try: `newton's method to minimize x^2 - 2x + 3 starting at 4`
+- Try: `powell's method for (x - 3)^2 + (y + 1)^2 starting at 0, 0`
+
 ### Which numerical method?
 
 | You want to | Topic | Start with | Other methods |
 |---|---|---|---|
-| Find where a function is 0 | Roots of equations | Brent, when you know an interval where the sign changes | Bisection, false position, Newton-Raphson, secant, fixed point |
-| Read a value between known points | Interpolation | Shape-preserving cubic for data, natural cubic spline for a smooth curve | One polynomial, straight lines, not-a-knot spline |
+| Find where a function is 0 | Roots of equations | Brent, when you know an interval where the sign changes | Incremental search, bisection, false position, Newton-Raphson, secant, fixed-point iteration, Muller, and Bairstow for polynomials |
+| Read a value between known points | Interpolation | Shape-preserving cubic for data, natural cubic spline for a smooth curve | Lagrange, divided differences, Neville, linear, quadratic, not-a-knot spline |
 | Find a slope from values only | Derivative | Richardson extrapolation | Forward, backward and central difference, five-point formula |
 | Find the area under a curve | Integral | Adaptive (Gauss-Kronrod) | Trapezoid, midpoint and Simpson's rule, Romberg, Gauss-Legendre, double exponential, Monte Carlo |
-| Find the lowest or highest point | Minimum and maximum | BFGS, or Brent for one letter | Golden section, gradient descent, conjugate gradient, Newton, Nelder-Mead |
+| Find the lowest or highest point | Minimum and maximum | BFGS, or Brent for one letter | Golden section, quadratic interpolation, gradient descent, conjugate gradient, Newton, Nelder-Mead, Powell, univariate and random search |
 | Follow a differential equation from a start | Differential equation | Runge-Kutta 4, or the adaptive method | Euler, midpoint, Heun, Adams-Bashforth-Moulton, backward Euler, trapezoid |
 | Follow heat or a wave, or find a steady state | Partial differential equation | The first method in the list | Explicit and implicit methods, Jacobi, Gauss-Seidel, over-relaxation |
 | Solve an equation with a value at both ends | Partial differential equation, with the problem **Boundary value problem** | Finite differences | Finite elements |

@@ -37,7 +37,7 @@ export function optimize(s0: string, read: (t: string) => string, scope: Scope):
   if (by) { const m = METHODS.find(q => q[0].test(by[1].toLowerCase())); if (m) { [, topic, method] = m; rest = rest.slice(0, by.index) } }
   if (/\s+globally$/i.test(rest)) { wide = true; rest = rest.replace(/\s+globally$/i, '') }
   // Other methods for one letter or without limits belong to the Numerical page
-  if (!topic && /\b(?:golden|bfgs|newton|nelder|conjugate|descent|ascent|brent)\b/i.test(rest)) return null
+  if (!topic && /\b(?:golden|bfgs|newton(?:'?s)?|nelder|conjugate|descent|ascent|brent|powell(?:'?s)?|univariate|random\s+search|(?:quadratic|parabolic)\s+interpolation)\b/i.test(rest)) return null
   let box: [string, string] | null = null
   const range = /\s+(?:for\s+[a-z]\s+)?(?:from|between|on|in)\s+\[?\s*(-?[\w.*/^]+)\s*(?:to|and|,)\s*(-?[\w.*/^]+)\s*\]?$/i.exec(rest)
   if (range) { box = [read(range[1]), read(range[2])]; rest = rest.slice(0, range.index) }

@@ -11,6 +11,8 @@ function typeset(b: Box, t: string, topic: TopicId, s: Scope): string {
   if (!t || (b.kind !== 'math' && b.kind !== 'lines')) return t
   return t.split('\n').map(l => { try { return topic === 'ode' && b.k === 'f' || /'/.test(l) ? odeTypeset(l, names(s)) : toLatex(parse(l, names(s))) } catch { return l } }).join('\n')
 }
+/** The topics of the Optimization page. The one without limits is part of the numerical methods, and stands on both lists. */
+export const OPTIMA = [...PLANS, topicOf('optimum')]
 const PLAN = new Set<string>(PLANS.map(t => t.id))
 /** The page of a topic, and the form entry that remembers which topic is open there. */
 export const homeOf = (id: TopicId): { workspace: 'numerical' | 'optimize'; k: 'num' | 'opt' } => (PLAN.has(id) ? { workspace: 'optimize', k: 'opt' } : { workspace: 'numerical', k: 'num' })

@@ -25,7 +25,7 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
   { name: 'Calculate and solve', about: 'Exact answers, most with their working.', list: [
     { id: 'cas', about: `${SOLVERS.length} solvers for equations, algebra, calculus and differential equations.`, try: 'factor x^4 - 1' },
     { id: 'matrix', about: 'Inverse, determinant, eigenvalues and decompositions, up to 50 × 50, with every row operation.', try: 'eigenvalues of A' },
-    { id: 'numerical', about: 'Roots, integrals and differential equations by the classic methods, with the error of every step.', try: "newton's method for x^3 - 2x - 5 starting at 2" },
+    { id: 'numerical', about: 'Roots, interpolation, integrals, minima and differential equations by the classic methods, with the error of every step.', try: "newton's method for x^3 - 2x - 5 starting at 2" },
   ] },
   { name: 'Draw', about: 'Graphs and figures that you can move, measure and export.', list: [
     { id: 'graph', about: 'Functions, inequalities, polar and parametric curves, with sliders, tracing and areas.', try: 'plot sin x and cos x from -pi to pi' },

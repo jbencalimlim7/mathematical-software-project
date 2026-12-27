@@ -1,22 +1,24 @@
 import { type ReactNode, useState } from 'react'
 import { openNumerical, openSolver } from '../state/actions'
 import { SOLVERS } from '../state/cas'
-import { TOPICS } from '../engine/numerical/topics'
-import { PLANS } from '../engine/optimize/topics'
+import { type Topic, TOPICS } from '../engine/numerical/topics'
+import { OPTIMA } from '../state/numerical'
 import { AUTOMATA, BOXES, inRail, PAGES, RAIL, SPACES, spaceOf } from '../state/pages'
 import { useStore, type Workspace } from '../state/store'
 import { Icon } from './bits'
 import { TOOLS } from './tools'
 
 const GROUPS: [string, Workspace[]][] = [['Calculate and solve', ['calculator', 'cas', 'matrix', 'numerical']], ['Draw', ['graph', 'graph3d', 'geometry']], ['Data and chance', ['stats', 'mathbox']], ['Advanced mathematics', ['optimize', 'automata']], ['Build your own', ['programs']]]
-interface Part { name: string; hint: string; run: () => void }
+interface Part { name: string; hint: string; /** Other words that find it. */ also?: string; run: () => void }
 const S = useStore.getState
+/** The names of the methods of a topic, so that a search finds them. */
+const called = (t: Topic) => t.methods({}).map(m => `${m.name} ${m.group ?? ''}`).join(' ')
 /** The tools and pages inside a feature, each of which opens directly. */
 const PARTS: Partial<Record<Workspace, { title: string; list: Part[] }>> = {
   calculator: { title: 'Tools', list: TOOLS.map(t => ({ name: t.name, hint: t.hint, run: () => S().set({ workspace: 'calculator', tool: t.id }) })) },
   cas: { title: 'Solvers', list: SOLVERS.map(q => ({ name: q.name, hint: q.hint, run: () => openSolver(q.id) })) },
-  numerical: { title: 'Topics', list: TOPICS.map(t => ({ name: t.name, hint: t.hint, run: () => openNumerical(t.id) })) },
-  optimize: { title: 'Topics', list: PLANS.map(t => ({ name: t.name, hint: t.hint, run: () => openNumerical(t.id) })) },
+  numerical: { title: 'Topics', list: TOPICS.map(t => ({ name: t.name, hint: t.hint, also: called(t), run: () => openNumerical(t.id) })) },
+  optimize: { title: 'Topics', list: OPTIMA.map(t => ({ name: t.name, hint: t.hint, also: called(t), run: () => { S().fill({ opt: t.id }); S().set({ workspace: 'optimize' }) } })) },
   stats: { title: 'Pages', list: PAGES.map(p => ({ name: p.name, hint: p.hint, run: () => { S().fill({ tab: p.id }); S().set({ workspace: 'stats' }) } })) },
   automata: { title: 'Parts', list: AUTOMATA.map(a => ({ name: a.name, hint: a.hint, run: () => { S().fill({ 'auto.tab': a.id }); S().set({ workspace: 'automata' }) } })) },
   mathbox: { title: 'Pages', list: BOXES.map(b => ({ name: b.name, hint: b.hint, run: () => { S().fill({ box: b.id }); S().set({ workspace: 'mathbox' }) } })) },
@@ -27,7 +29,7 @@ export function Features() {
   const [q, setQ] = useState(''), rail = useStore(s => s.rail), set = useStore(s => s.set)
   const words = q.toLowerCase().split(/\s+/).filter(Boolean), has = (t: string) => words.every(w => t.toLowerCase().includes(w))
   const found = GROUPS.map(([name, ids]) => ({ name, rows: ids.flatMap(id => {
-    const s = spaceOf(id), whole = has(`${s.name} ${s.title} ${s.about}`), parts = (PARTS[id]?.list ?? []).filter(p => whole || has(`${p.name} ${p.hint}`))
+    const s = spaceOf(id), whole = has(`${s.name} ${s.title} ${s.about}`), parts = (PARTS[id]?.list ?? []).filter(p => whole || has(`${p.name} ${p.hint} ${p.also ?? ''}`))
     return whole || parts.length ? [{ s, whole, parts }] : []
   }) })).filter(g => g.rows.length)
   const first = () => { const r = found[0]?.rows[0]; if (!r || !words.length) return; if (r.whole) set({ workspace: r.s.id }); else r.parts[0].run() }

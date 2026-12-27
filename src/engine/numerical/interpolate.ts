@@ -2,14 +2,29 @@ import { MathError } from '../errors'
 import { Q } from '../rational'
 import { linear, tridiagonal } from './types'
 
-export type CurveMethod = 'poly' | 'linear' | 'natural' | 'notaknot' | 'pchip'
-export const CURVES: { id: CurveMethod; name: string; about: string; least: number }[] = [
-  { id: 'poly', name: 'One polynomial', least: 1, about: 'One curve through all points. With many evenly spaced points it can swing wildly near the ends.' },
-  { id: 'linear', name: 'Straight lines', least: 2, about: 'Joins neighbouring points. It never overshoots, but it has corners.' },
-  { id: 'natural', name: 'Natural cubic spline', least: 2, about: 'Smooth cubic pieces that end without bending.' },
-  { id: 'notaknot', name: 'Cubic spline (not-a-knot)', least: 4, about: 'Smooth cubic pieces. Usually the most accurate spline when nothing is known about the ends.' },
-  { id: 'pchip', name: 'Shape-preserving cubic', least: 2, about: 'Smooth pieces that rise only where the points rise (PCHIP).' },
+export type CurveMethod = 'poly' | 'lagrange' | 'divided' | 'neville' | 'linear' | 'quadratic' | 'natural' | 'notaknot' | 'pchip'
+const ONE = 'One polynomial through all points', NEAR = 'From the nearest points', SPLINE = 'Splines'
+export const CURVES: { id: CurveMethod; name: string; group: string; about: string; least: number }[] = [
+  { id: 'poly', name: 'One polynomial', group: ONE, least: 1, about: 'One curve through all points. With many evenly spaced points it can swing wildly near the ends.' },
+  { id: 'lagrange', name: 'Lagrange polynomial', group: ONE, least: 1, about: 'The same polynomial, as a sum with one weight for each point. The table shows every weight.' },
+  { id: 'divided', name: "Newton's divided differences", group: ONE, least: 1, about: 'The same polynomial, built from a table of slopes. A new point only adds one more line to the table.' },
+  { id: 'neville', name: "Neville's method", group: ONE, least: 1, about: 'The same polynomial, worked out at one place by combining shorter ones. The table shows how the value settles.' },
+  { id: 'linear', name: 'Linear interpolation', group: NEAR, least: 2, about: 'Joins neighbouring points with straight lines. It never overshoots, but it has corners.' },
+  { id: 'quadratic', name: 'Quadratic interpolation', group: NEAR, least: 3, about: 'A parabola through the three nearest points. The curve can jump a little where the nearest points change.' },
+  { id: 'natural', name: 'Natural cubic spline', group: SPLINE, least: 2, about: 'Smooth cubic pieces that end without bending.' },
+  { id: 'notaknot', name: 'Cubic spline (not-a-knot)', group: SPLINE, least: 4, about: 'Smooth cubic pieces. Usually the most accurate spline when nothing is known about the ends.' },
+  { id: 'pchip', name: 'Shape-preserving cubic', group: SPLINE, least: 2, about: 'Smooth pieces that rise only where the points rise (PCHIP).' },
 ]
+/** The methods that give the one polynomial through all points. */
+export const isPoly = (id: CurveMethod) => id === 'poly' || id === 'lagrange' || id === 'divided' || id === 'neville'
+/** The weight of each point in Lagrange's sum, at the place t. */
+export const weights = (x: number[], t: number) => x.map((p, i) => x.reduce((s, q, j) => (i === j ? s : (s * (t - q)) / (p - q)), 1))
+/** Newton's table: row i holds y[i] and the differences that end at x[i]. The last entries of the rows are the coefficients. */
+export const differences = (x: number[], y: number[]) => y.reduce<number[][]>((T, v, i) => { const r = [v]; for (let k = 1; k <= i; k++) r.push((r[k - 1] - T[i - 1][k - 1]) / (x[i] - x[i - k])); return [...T, r] }, [])
+/** Neville's table at t: entry k of row i is the value of the polynomial through the points i - k to i. */
+export const nevilleTable = (x: number[], y: number[], t: number) => y.reduce<number[][]>((T, v, i) => { const r = [v]; for (let k = 1; k <= i; k++) r.push(((t - x[i - k]) * r[k - 1] - (t - x[i]) * T[i - 1][k - 1]) / (x[i] - x[i - k])); return [...T, r] }, [])
+/** The first of the k neighbouring points that are nearest to t. */
+export const nearest = (x: number[], t: number, k: number) => { let i = 0; while (i + k < x.length && Math.abs(x[i + k] - t) < Math.abs(x[i] - t)) i++; return i }
 /** A piece from x[i] to x[i+1]: a + b t + c t² + d t³ with t = x − x[i]. */
 export type Piece = [number, number, number, number]
 export interface Curve { at: (x: number) => number; pieces: Piece[] | null }
@@ -18,6 +33,10 @@ export interface Curve { at: (x: number) => number; pieces: Piece[] | null }
 export function curve(id: CurveMethod, x: number[], y: number[]): Curve {
   const n = x.length, need = CURVES.find(c => c.id === id)!
   if (n < need.least) throw new MathError(`${need.name} needs at least ${need.least} points`)
+  if (id === 'lagrange') return { pieces: null, at: t => weights(x, t).reduce((s, w, i) => s + w * y[i], 0) }
+  if (id === 'divided') { const c = differences(x, y).map(r => r[r.length - 1]); return { pieces: null, at: t => c.reduceRight((s, v, i) => s * (t - x[i]) + v, 0) } }
+  if (id === 'neville') return { pieces: null, at: t => nevilleTable(x, y, t)[n - 1][n - 1] }
+  if (id === 'quadratic') return { pieces: null, at: t => { const i = nearest(x, t, 3), [a, b, c] = differences(x.slice(i, i + 3), y.slice(i, i + 3)).map(r => r[r.length - 1]); return a + (t - x[i]) * (b + (t - x[i + 1]) * c) } }
   if (id === 'poly') {
     // The barycentric form stays accurate where the expanded polynomial would lose its digits
     const size = (x[n - 1] - x[0]) / 4 || 1, w = x.map((p, i) => 1 / x.reduce((s, q, j) => (i === j ? s : (s * (p - q)) / size), 1))

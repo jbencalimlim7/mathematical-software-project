@@ -21,7 +21,7 @@ export interface Box {
   /** For `lines`: what one line is called, and how many there can be. */
   each?: string; most?: number
 }
-export interface Choice { id: string; name: string; about: string }
+export interface Choice { id: string; name: string; about: string; /** The heading in the list of methods. */ group?: string }
 export interface Topic { id: TopicId; name: string; hint: string; button: string; methods: (f: Fields) => Choice[]; boxes: Box[]; examples: Fields[] }
 
 const TOL: Box = { k: 'tol', label: 'Tolerance', kind: 'number', or: '1e-10', more: true }
@@ -38,14 +38,16 @@ export const deriv = [
 export type DerivMethod = (typeof deriv)[number]['id']
 
 export const TOPICS: Topic[] = [
-  { id: 'roots', name: 'Roots of equations', hint: 'Where a function is zero, step by step', button: 'Find the root', methods: () => ROOTS,
+  { id: 'roots', name: 'Roots of equations', hint: 'Where a function is zero: bracketing methods, open methods, and methods for multiple roots', button: 'Find the root', methods: () => ROOTS,
     boxes: [
       { k: 'f', label: 'Equation or function', kind: 'math', or: 'x^3 - 2x - 5' },
       { k: 'g', label: 'x = g(x)', kind: 'math', or: '', when: is('method', 'fixed') },
-      { k: 'a', label: 'From', kind: 'math', or: '2' }, { k: 'b', label: 'To', kind: 'math', or: '3' },
+      { k: 'a', label: 'From', kind: 'math', or: '2', when: f => f.method !== 'bairstow' }, { k: 'b', label: 'To', kind: 'math', or: '3', when: f => f.method !== 'bairstow' },
+      { k: 'parts', label: 'Pieces of the interval', kind: 'whole', or: '10', min: 2, max: 1000, when: is('method', 'incremental') },
+      { k: 'rs', label: 'Start r, s', kind: 'text', or: '', hint: 'automatic', more: true, when: is('method', 'bairstow') },
       { k: 'start', label: 'Start at', kind: 'text', or: '', hint: 'the middle', when: is('method', 'newton', 'fixed') }, TOL, steps()],
-    examples: [{ method: 'newton', f: 'x^3 - 2x - 5', a: '2', b: '3' }, { method: 'bisection', f: 'cos(x) = x', a: '0', b: '1' }, { method: 'fixed', f: 'x^2 - x - 1', g: 'sqrt(1 + x)', a: '1', b: '2' }, { method: 'secant', f: 'x e^x = 5', a: '1', b: '2' }, { method: 'newton', f: '(x - 1)^2', a: '0', b: '3', start: '2' }] },
-  { id: 'interpolate', name: 'Interpolation', hint: 'A curve through points, and its value between them', button: 'Interpolate', methods: () => CURVES,
+    examples: [{ method: 'newton', f: 'x^3 - 2x - 5', a: '2', b: '3' }, { method: 'bisection', f: 'cos(x) = x', a: '0', b: '1' }, { method: 'fixed', f: 'x^2 - x - 1', g: 'sqrt(1 + x)', a: '1', b: '2' }, { method: 'secant', f: 'x e^x = 5', a: '1', b: '2' }, { method: 'newton', f: '(x - 1)^2', a: '0', b: '3', start: '2' }, { method: 'incremental', f: 'sin(10x) + cos(3x)', a: '3', b: '6', parts: '30' }, { method: 'muller', f: 'x^3 - 13x - 12', a: '4.5', b: '5.5' }, { method: 'bairstow', f: 'x^5 - 3.5x^4 + 2.75x^3 + 2.125x^2 - 3.875x + 1.25', rs: '-1, -1' }] },
+  { id: 'interpolate', name: 'Interpolation', hint: 'A curve through points, and its value between them: Lagrange, divided differences, Neville, linear, quadratic and splines', button: 'Interpolate', methods: () => CURVES,
     boxes: [
       { k: 'source', label: 'Points', kind: 'choice', or: 'points', options: [['points', 'from two lists'], ['function', 'from a function']] },
       { k: 'x', label: 'x values', kind: 'text', or: '1, 2, 4, 5', when: is('source', 'points') }, { k: 'y', label: 'y values', kind: 'text', or: '1, 3, 2, 4', when: is('source', 'points') },
@@ -54,7 +56,7 @@ export const TOPICS: Topic[] = [
       { k: 'n', label: 'Number of points', kind: 'whole', or: '11', min: 1, max: 60, when: is('source', 'function') },
       { k: 'spread', label: 'Spread of the points', kind: 'choice', or: 'even', options: [['even', 'evenly spaced'], ['chebyshev', 'Chebyshev, closer near the ends']], when: is('source', 'function') },
       { k: 'at', label: 'Value at x =', kind: 'math', or: '3' }],
-    examples: [{ method: 'poly', source: 'points', x: '1, 2, 4, 5', y: '1, 3, 2, 4', at: '3' }, { method: 'natural', source: 'points', x: '0, 1, 2, 3', y: '0, 1, 0, 1', at: '1.5' }, { method: 'poly', source: 'function', f: '1/(1 + 25x^2)', a: '-1', b: '1', n: '11', at: '0.95', spread: 'even' }, { method: 'notaknot', source: 'function', f: 'sin(x)', a: '0', b: '3', n: '7', at: '1.2', spread: 'even' }] },
+    examples: [{ method: 'poly', source: 'points', x: '1, 2, 4, 5', y: '1, 3, 2, 4', at: '3' }, { method: 'lagrange', source: 'points', x: '1, 4, 6', y: '0, 1.386294, 1.791759', at: '2' }, { method: 'divided', source: 'points', x: '1, 4, 5, 6', y: '0, 1.386294, 1.609438, 1.791759', at: '2' }, { method: 'neville', source: 'points', x: '1, 3, 4, 6', y: '1, 27, 64, 216', at: '2' }, { method: 'quadratic', source: 'points', x: '1, 2, 4, 5', y: '1, 3, 2, 4', at: '3' }, { method: 'natural', source: 'points', x: '0, 1, 2, 3', y: '0, 1, 0, 1', at: '1.5' }, { method: 'poly', source: 'function', f: '1/(1 + 25x^2)', a: '-1', b: '1', n: '11', at: '0.95', spread: 'even' }, { method: 'notaknot', source: 'function', f: 'sin(x)', a: '0', b: '3', n: '7', at: '1.2', spread: 'even' }] },
   { id: 'derivative', name: 'Derivative', hint: 'The slope from function values alone, and the best step size', button: 'Differentiate', methods: () => [...deriv],
     boxes: [{ k: 'f', label: 'Function', kind: 'math', or: 'e^x sin(x)' }, { k: 'at', label: 'At x =', kind: 'math', or: '1' }, { k: 'order', label: 'Derivative', kind: 'choice', or: '1', options: [['1', 'first'], ['2', 'second']] }, { k: 'h', label: 'Step h', kind: 'number', or: '0.1' }],
     examples: [{ method: 'central', f: 'e^x sin(x)', at: '1', h: '0.1' }, { method: 'forward', f: 'ln(x)', at: '2', h: '0.01' }, { method: 'richardson', f: 'sin(x)', at: '1', h: '0.5' }, { method: 'five', f: 'e^x', at: '0', order: '2', h: '0.1' }] },
@@ -63,13 +65,13 @@ export const TOPICS: Topic[] = [
       { k: 'f', label: 'Function', kind: 'math', or: 'e^(-x^2)' }, { k: 'a', label: 'From', kind: 'math', or: '0' }, { k: 'b', label: 'To', kind: 'math', or: '1' },
       { k: 'n', label: 'n', kind: 'whole', or: '8', min: 1, max: 1000000, when: f => !!AREAS.find(m => m.id === f.method)?.n }, { ...TOL, when: is('method', 'adaptive', 'tanhsinh') }],
     examples: [{ method: 'simpson', f: 'e^(-x^2)', a: '0', b: '1', n: '8' }, { method: 'trapezoid', f: 'sin(x)', a: '0', b: 'pi', n: '10' }, { method: 'gauss', f: '1/(1 + x^2)', a: '-1', b: '1', n: '5' }, { method: 'tanhsinh', f: '1/sqrt(x)', a: '0', b: '1' }, { method: 'monte', f: 'sqrt(1 - x^2)', a: '0', b: '1', n: '10000' }, { method: 'adaptive', f: 'e^(-x^2)', a: '-inf', b: 'inf' }] },
-  { id: 'optimum', name: 'Minimum and maximum', hint: 'The lowest or highest point of a function of one or more letters', button: 'Find it', methods: () => LOWS,
+  { id: 'optimum', name: 'Minimum and maximum', hint: 'The lowest or highest point without limits: one-letter searches, direct methods and gradient methods', button: 'Find it', methods: () => LOWS,
     boxes: [
       { k: 'f', label: 'Function', kind: 'math', or: '(1 - x)^2 + 100(y - x^2)^2' }, { k: 'goal', label: 'Find the', kind: 'choice', or: 'min', options: [['min', 'lowest point'], ['max', 'highest point']] },
       { k: 'a', label: 'From', kind: 'math', or: '0', when: f => !several(f) }, { k: 'b', label: 'To', kind: 'math', or: '3', when: f => !several(f) },
       { k: 'start', label: 'Start at', kind: 'text', or: '-1, 1', hint: '-1, 2', when: several },
       { k: 'rate', label: 'Step size', kind: 'text', or: '', hint: 'automatic', more: true, when: is('method', 'descent') }, { ...TOL, or: '1e-8' }, steps('500', 20000)],
-    examples: [{ method: 'bfgs', f: '(1 - x)^2 + 100(y - x^2)^2', start: '-1, 1' }, { method: 'golden', f: 'x^4 - 3x^3 + 2', a: '0', b: '3' }, { method: 'descent', f: 'x^2 + 4y^2 + x y', start: '3, 2' }, { method: 'newtonmin', f: 'e^x + e^(-x) + y^2', start: '1, 1' }, { method: 'brentmin', goal: 'max', f: 'x e^(-x)', a: '0', b: '5' }, { method: 'simplex', f: 'abs(x - 1) + abs(y + 2)', start: '0, 0' }] },
+    examples: [{ method: 'bfgs', f: '(1 - x)^2 + 100(y - x^2)^2', start: '-1, 1' }, { method: 'golden', f: 'x^4 - 3x^3 + 2', a: '0', b: '3' }, { method: 'descent', f: 'x^2 + 4y^2 + x y', start: '3, 2' }, { method: 'newtonmin', f: 'e^x + e^(-x) + y^2', start: '1, 1' }, { method: 'brentmin', goal: 'max', f: 'x e^(-x)', a: '0', b: '5' }, { method: 'simplex', f: 'abs(x - 1) + abs(y + 2)', start: '0, 0' }, { method: 'parabola', goal: 'max', f: '2sin(x) - x^2/10', a: '0', b: '4' }, { method: 'newton1', goal: 'max', f: '2sin(x) - x^2/10', a: '1', b: '4' }, { method: 'powell', f: 'x^2 + 4y^2 + x y', start: '3, 2' }, { method: 'univariate', goal: 'max', f: 'y - x - 2x^2 - 2x y - y^2', start: '0, 0' }, { method: 'random', f: '(x - 1)^2 + (y + 2)^2', start: '0, 0' }] },
   { id: 'ode', name: 'Differential equation', hint: "Follows y' = f(x, y) from a starting value, also for higher orders and systems", button: 'Follow', methods: () => STEPPERS,
     boxes: [
       { k: 'f', label: 'Equation', kind: 'lines', or: "y' = x + y" }, { k: 'start', label: 'Starting values', kind: 'text', or: 'y(0) = 1', hint: 'y(0) = 1' }, { k: 'b', label: 'Follow until', kind: 'math', or: '2' },

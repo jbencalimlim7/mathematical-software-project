@@ -1,7 +1,7 @@
 import { type KeyboardEvent as Key, type ReactNode, useEffect, useRef, useState } from 'react'
 import { topicOf } from '../engine/numerical/topics'
-import { PLANS } from '../engine/optimize/topics'
 import { copy, openNumerical } from '../state/actions'
+import { OPTIMA } from '../state/numerical'
 import { SPACES, spaceOf } from '../state/pages'
 import { useStore } from '../state/store'
 import { Icon, Seg } from './bits'
@@ -31,8 +31,9 @@ export function MenuBar() {
       ...SPACES.filter(p => p.id !== 'features').map(p => ({ name: p.title, icon: p.id, key: p.key === undefined ? undefined : `Alt ${p.key}`, on: p.id === s.workspace || undefined, run: () => s.set({ workspace: p.id }) })),
     ] },
     { name: 'Advanced', items: [
-      { name: 'Curve fitting', icon: 'stats', run: () => { s.fill({ tab: 'fit' }); s.set({ workspace: 'stats' }) } }, null,
-      ...PLANS.map(t => ({ name: t.name, icon: 'optimize', on: (s.workspace === 'optimize' && topicOf(s.form.opt ?? PLANS[0].id) === t) || undefined, run: () => openNumerical(t.id) })),
+      { name: 'Curve fitting', icon: 'stats', run: () => { s.fill({ tab: 'fit' }); s.set({ workspace: 'stats' }) } },
+      ...['interpolate', 'roots'].map(topicOf).map(t => ({ name: t.name, icon: 'numerical', on: (s.workspace === 'numerical' && topicOf(s.form.num) === t) || undefined, run: () => openNumerical(t.id) })), null,
+      ...OPTIMA.map(t => ({ name: t.name, icon: 'optimize', on: (s.workspace === 'optimize' && topicOf(s.form.opt ?? OPTIMA[0].id) === t) || undefined, run: () => { s.fill({ opt: t.id }); s.set({ workspace: 'optimize' }) } })),
     ] },
     { name: 'Edit', items: [
       { name: 'Undo', key: 'Ctrl Z', off: !s.past.length, run: s.undo }, { name: 'Redo', key: 'Ctrl Y', off: !s.future.length, run: s.redo }, null,

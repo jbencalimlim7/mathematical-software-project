@@ -19,7 +19,7 @@ export function solveOptimum(r: Reader): NumAnswer {
   const v = r.letters(raw), n = v.length
   if (!n) throw new MathError('The function has no letter that can change')
   if (n > 6) throw new MathError('Use at most 6 letters')
-  if (M.one && n > 1) throw new MathError(`${M.name} works with one letter, and this function has ${v.join(', ')}. Use BFGS, Newton or Nelder-Mead.`)
+  if (M.one && n > 1) throw new MathError(`${M.name} works with one letter, and this function has ${v.join(', ')}. Use a gradient method or a direct method, such as BFGS or Nelder-Mead.`)
   const F = r.fun(raw, v), f = (x: number[]) => sign * F.f(...x), one = n === 1, d1 = quiet(() => v.map(q => simplify(diff(F.e, q)))), d2 = d1 && quiet(() => d1.map(e => v.map(q => simplify(diff(e, q)))))
   const c1 = d1 && quiet(() => d1.map(e => compileReal(e, v))), c2 = d2 && quiet(() => d2.map(row => row.map(e => compileReal(e, v)))), grad = c1 ? (x: number[]) => c1.map(g => sign * g(...x)) : measuredGrad(f), hess = c2 ? (x: number[]) => c2.map(row => row.map(g => sign * g(...x))) : measuredHess(f)
   if (!c1 && M.slope) r.notes.push('The derivative has no formula here, so slopes are measured from nearby values.')
@@ -46,7 +46,7 @@ export function solveOptimum(r: Reader): NumAnswer {
   out.answer = main.ok ? `${point(x)},\\quad f\\approx ${tex(sign * last.f)}` : '\\text{No result}'
   if (main.ok) out.store = one ? store(x[0]) : `{${x.map(store).join(', ')}}`
   out.say = main.ok ? `${M.name} stopped after ${count(main)} ${count(main) === 1 ? 'step' : 'steps'}, with ${main.evals} evaluations${M.slope ? ' of the function and its slopes' : ''}.` : `${main.why}${/\.$/.test(main.why) ? '' : '.'}`
-  if (wrong) { out.ok = false; out.answer = `${point(x)}\\;\\text{ is not a ${word} point}` ; out.store = ''; out.warnings.push(`${kind === 'saddle' ? 'This is a saddle: the function rises in one direction and falls in another.' : `This is a ${top ? 'lowest' : 'highest'} point.`} ${id === 'newtonmin' ? "Newton's method goes to any level place. Start closer, or use BFGS." : 'Start somewhere else.'}`) }
+  if (wrong) { out.ok = false; out.answer = `${point(x)}\\;\\text{ is not a ${word} point}` ; out.store = ''; out.warnings.push(`${kind === 'saddle' ? 'This is a saddle: the function rises in one direction and falls in another.' : `This is a ${top ? 'lowest' : 'highest'} point.`} ${id === 'newtonmin' || id === 'newton1' ? "Newton's method goes to any level place. Start closer, or use BFGS." : 'Start somewhere else.'}`) }
   if (main.ok && !wrong) { const e = best ? away(x) : last.gap; out.error = { value: e, relative: relative(e, Math.hypot(...(best ?? x))), kind: best ? 'known' : 'estimated' } }
   if (main.ok) {
     out.facts.push({ name: 'Value of the function', value: sign * last.f, digits: 14 })
@@ -55,9 +55,10 @@ export function solveOptimum(r: Reader): NumAnswer {
     if (kind === 'flat') out.warnings.push(`The function is almost flat here in some direction, so the place is less certain than the value.`)
     if (!level && c1 && finite(...g) && !M.one) out.warnings.push('The slope is not zero here. The function has a corner at this place, or the search stopped too early.')
   }
-  const e = main.steps.map(s => away(s.x)), p = best && ['newtonmin', 'golden'].includes(id) ? orderOf(e) : null
+  const e = main.steps.map(s => away(s.x)), p = best && ['newtonmin', 'newton1', 'golden'].includes(id) ? orderOf(e) : null
   if (p) out.facts.push({ name: 'Order of convergence', value: p, digits: 3, tip: 'Measured from the last steps. 1 means that the error shrinks by the same factor each time, and 2 that the number of correct digits doubles.' })
   if (M.one) {
+    if (main.ok && (x[0] < a || x[0] > b)) out.warnings.push('This place lies outside the interval.')
     const at = Array.from({ length: 801 }, (_, i) => a + ((b - a) * i) / 800), low = at.reduce((s, t) => (f([t]) < f([s]) ? t : s), at[0])
     if (main.ok && f([low]) < last.f - 1e-9 * Math.max(1, Math.abs(last.f))) out.warnings.push(`There is a ${top ? 'higher' : 'lower'} place in this interval, near ${v[0]} = ${text(low, 4)}. These methods expect a single ${top ? 'hill' : 'valley'}, so choose a smaller interval.`)
     if (main.ok && kind === 'unknown' && Math.min(x[0] - a, b - x[0]) < 1e-5 * (b - a)) out.notes.push('The result is at an end of the interval. The function keeps going in the same direction beyond it.')

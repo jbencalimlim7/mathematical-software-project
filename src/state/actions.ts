@@ -100,7 +100,9 @@ export async function runNumerical(topic: TopicId) {
 /** Opens a topic of either page, and fills it in and runs it when fields (calculator text) are given. */
 export function openNumerical(topic: TopicId, fields?: Fields) {
   S().fill(fields ? numericalForm(topic, fields, scopeOf()) : { [homeOf(topic).k]: topic })
-  S().set({ workspace: homeOf(topic).workspace })
+  // This topic stands on two pages, and an example stays on the page where it was chosen
+  if (topic === 'optimum' && S().workspace === 'optimize') S().fill({ opt: topic })
+  else S().set({ workspace: homeOf(topic).workspace })
   if (fields) void runNumerical(topic)
 }
 export async function runMatrixOp(id: string, k?: string) {

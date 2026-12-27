@@ -41,6 +41,8 @@ function fitting(low: string, col: (t: string) => string | undefined, must: (t: 
   if (/^(?:compare\s+(?:(?:all|the|different|linear and nonlinear|nonlinear and linear)\s+)*(?:models?|shapes?|fits?|curves?|regressions?)|(?:which|what)\s+(?:model|shape|curve)\s+(?:fits|suits|is)\s+.*(?:best|better|data)|best\s+(?:model|shape|curve)(?:\s+for\s+(?:the|this|my)\s+data)?|model\s+(?:selection|comparison)|(?:model|shape|curve)\s+(?:that\s+)?fits\s+best)$/.test(t)) return { set: { tab: 'fit', compare: '1' }, say: 'Compare all shapes' }
   if (/^(?:(?:plot|draw)\s+(?:the\s+)?)?residuals?(?:\s+plots?)?$/.test(t)) return { set: { tab: 'fit' }, say: 'Residuals of the fit' }
   if (/^(?:open\s+)?(?:curve[\s-]?fitting|regression|(?:non-?linear|weighted)\s+(?:regression|least squares))$/.test(t)) return { set: { tab: 'fit' }, say: 'Fit a curve' }
+  const kind = /^(?:simple\s+)?(linear|polynomial|multiple(?:\s+linear)?)\s+regression$/.exec(t)?.[1]
+  if (kind) return { set: { tab: 'fit', way: 'ls', model: kind === 'polynomial' ? 'poly' : 'line' }, say: kind.startsWith('multiple') ? 'Multiple linear regression: choose several columns for x' : `${kind[0].toUpperCase()}${kind.slice(1)} regression` }
   const own = /^fit\s+(?:the\s+(?:formula|curve|model)\s+)?y\s*=\s*(.+?)(?:\s+to\s+(?:the\s+|my\s+)?(?:data|table))?$/.exec(low.replace(/[?.]+$/, ''))
   if (own && /[a-wz]/.test(own[1])) return { set: { tab: 'fit', model: 'own', own: own[1], ownstart: '', ownbox: '' }, say: `Fit y = ${own[1]}` }
   const way = WAY.find(([re]) => re.test(t))?.[1], shape = new RegExp(`\\b(${SHAPE})\\b`).exec(t)?.[1], degree = /\b(?:degree|order)\s*(\d)\b|\b(\d)(?:nd|rd|th)[\s-](?:degree|order)\b/.exec(t), n = degree?.[1] ?? degree?.[2]

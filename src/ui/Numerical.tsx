@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { type Box, exampleOf, type Fields, type Topic, TOPICS } from '../engine/numerical/topics'
+import { type Box, type Choice, exampleOf, type Fields, type Topic, TOPICS } from '../engine/numerical/topics'
 import type { Field, Film, NumAnswer, Proof, Region, Table } from '../engine/numerical/types'
-import { PLANS } from '../engine/optimize/topics'
 import { calculate, copy, openNumerical, runNumerical, showGraph } from '../state/actions'
-import { homeOf, numericalFields } from '../state/numerical'
+import { homeOf, numericalFields, OPTIMA } from '../state/numerical'
 import { useStore } from '../state/store'
 import { GuideLink, Icon, IconBtn, MathField, type MathHandle, Tex } from './bits'
 import { Chart, fmt, type G } from './charts'
@@ -15,7 +14,7 @@ import { Spin, stepKey } from './Spin'
 /** Numerical methods: one page for every topic, with the error and the convergence of each method. */
 export const Numerical = () => <Topics list={TOPICS} k="num" />
 /** The best value under limits. It has the same page, with other topics. */
-export const Optimize = () => <Topics list={PLANS} k="opt" />
+export const Optimize = () => <Topics list={OPTIMA} k="opt" />
 function Topics({ list, k }: { list: Topic[]; k: 'num' | 'opt' }) {
   const id = useStore(s => s.form[k]), fill = useStore(s => s.fill), topic = list.find(t => t.id === id) ?? list[0]
   return <div className="cas num-page">
@@ -32,7 +31,7 @@ function Page({ topic }: { topic: Topic }) {
   // Another method answers the same question at once, so that methods are easy to compare
   const change = (k: string, v: string) => { put(k, v); if (shown?.answer && !shown.busy && k !== 'kind') go() }
   const old = !!shown && !shown.busy && shown.asked !== JSON.stringify(q)
-  const boxes = topic.boxes.filter(b => !b.when || b.when(q)), plan = homeOf(id).workspace === 'optimize', wide = (b: Box) => b.kind === 'lines' || b.kind === 'grid' || (b.kind === 'math' && (b.k === 'f' || b.k === 'g')), more = boxes.filter(b => b.more)
+  const boxes = topic.boxes.filter(b => !b.when || b.when(q)), plan = homeOf(id).workspace === 'optimize', here = useStore(s => s.workspace) === 'optimize' || plan, wide = (b: Box) => b.kind === 'lines' || b.kind === 'grid' || (b.kind === 'math' && (b.k === 'f' || b.k === 'g')), more = boxes.filter(b => b.more)
   const draw = (b: Box) => {
     const v = q[b.k]
     if (b.kind === 'lines') return <Lines key={b.k} label={b.label} each={b.each ?? 'Equation'} most={b.most ?? 6} value={v} put={x => put(b.k, x)} go={go} active={h => { active.current = h }} first={first} />
@@ -43,16 +42,16 @@ function Page({ topic }: { topic: Topic }) {
     return <label className={b.kind === 'text' && (b.k === 'x' || b.k === 'y' || b.k === 'supply' || b.k === 'demand' || (id === 'ode' && b.k === 'start')) ? 'lab full' : 'lab'} key={b.k}>{b.k === 'n' && id === 'integral' ? COUNT[q.method] ?? b.label : b.label}{b.kind === 'whole' ? <Spin value={v} onChange={x => put(b.k, x)} min={b.min} max={b.max}>{input}</Spin> : input}</label>
   }
   // On the Optimization page the boxes keep their order, with small ones side by side
-  const rows = boxes.filter(b => !b.more).reduce<Box[][]>((l, b) => { const last = l[l.length - 1]; if (!wide(b) && last && !wide(last[0])) last.push(b); else l.push([b]); return l }, []), name = plan ? 'Optimization' : 'Numerical Methods', rivals = id === 'nonlinear' || id === 'global' || (!plan && methods.length > 1 && !(id === 'pde' && q.kind === 'bvp'))
+  const rows = boxes.filter(b => !b.more).reduce<Box[][]>((l, b) => { const last = l[l.length - 1]; if (!wide(b) && last && !wide(last[0])) last.push(b); else l.push([b]); return l }, []), name = here ? 'Optimization' : 'Numerical Methods', rivals = id === 'nonlinear' || id === 'global' || (!plan && methods.length > 1 && !(id === 'pde' && q.kind === 'bvp'))
   return <section className="cas-page" aria-label={name}>
     <div className="card panel-body stack">
       <header className="row wrap"><div className="grow"><h2 className="cas-title">{topic.name}</h2><p className="dim">{topic.hint}</p></div>
-        <a className="btn quiet s wide-only" href={`#${plan ? 'optimize' : 'numerical'}`} target="_blank" rel="noopener" title={`Open ${name} in its own window or tab`}><Icon n="window" size={15} />New window</a>{plan ? <GuideLink to="Optimization" /> : <GuideLink to="Numerical methods" />}</header>
+        <a className="btn quiet s wide-only" href={`#${here ? 'optimize' : 'numerical'}`} target="_blank" rel="noopener" title={`Open ${name} in its own window or tab`}><Icon n="window" size={15} />New window</a>{here ? <GuideLink to="Optimization" /> : <GuideLink to="Numerical methods" />}</header>
       <form className="stack" onSubmit={e => { e.preventDefault(); go() }}>
-        <div className="num-method">{id === 'pde' && draw(topic.boxes[0])}<label className="lab">Method<select className="field" value={q.method} onChange={e => change('method', e.target.value)}>{methods.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label><p className="small dim">{method.about}</p></div>
+        <div className="num-method">{id === 'pde' && draw(topic.boxes[0])}<label className="lab">Method<select className="field" value={q.method} onChange={e => change('method', e.target.value)}><Methods list={methods} /></select></label><p className="small dim">{method.about}</p></div>
         {plan ? rows.map(l => (wide(l[0]) ? draw(l[0]) : <div className="cas-small" key={l[0].k}>{l.map(draw)}</div>)) : <>{boxes.filter(b => wide(b) && !b.more).map(draw)}
         <div className="cas-small">{boxes.filter(b => !wide(b) && !b.more && b.k !== 'kind').map(draw)}</div></>}
-        {(!plan || more.length > 0 || rivals) && <details className="num-more"><summary>More settings</summary><div className="cas-small">{more.map(draw)}{rivals && <label className="lab">Compare with<select className="field" value={q.versus} onChange={e => change('versus', e.target.value)}><option value="">automatic</option>{methods.filter(m => m.id !== q.method).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}</div></details>}
+        {(!plan || more.length > 0 || rivals) && <details className="num-more"><summary>More settings</summary><div className="cas-small">{more.map(draw)}{rivals && <label className="lab">Compare with<select className="field" value={q.versus} onChange={e => change('versus', e.target.value)}><option value="">automatic</option><Methods list={methods.filter(m => m.id !== q.method)} /></select></label>}</div></details>}
         {keyboard && <Keyboard three={false} enter={topic.button} press={f => { const h = active.current ?? first.current; if (h) f(h) }} onEnter={go} />}
         <div className="row wrap"><button className="btn main-btn" disabled={!!busy}>{topic.button}</button><button type="button" className="btn" aria-pressed={keyboard} onClick={() => set({ keyboard: !keyboard })}><Icon n="keyboard" size={17} />Keyboard</button></div>
       </form>
@@ -60,6 +59,11 @@ function Page({ topic }: { topic: Topic }) {
     </div>
     <div aria-live="polite" className="cas-out" ref={out}>{shown && (shown.busy ? <p className="card panel-body dim" aria-busy>Working on it…</p> : shown.error ? <p className="card panel-body bad" role="alert">{shown.error}</p> : shown.answer && <Answer a={shown.answer} old={old} />)}</div>
   </section>
+}
+/** The methods of a topic, under their headings where the topic has some. */
+function Methods({ list }: { list: Choice[] }) {
+  const one = (m: Choice) => <option key={m.id} value={m.id}>{m.name}</option>, groups = [...new Set(list.map(m => m.group))]
+  return groups.length < 2 ? <>{list.map(one)}</> : <>{groups.map(g => <optgroup key={g ?? ''} label={g ?? 'Other'}>{list.filter(m => m.group === g).map(one)}</optgroup>)}</>
 }
 const COUNT: Record<string, string> = { trapezoid: 'Strips', midpoint: 'Strips', simpson: 'Strips (even)', romberg: 'Strips (power of 2)', gauss: 'Points', monte: 'Random points' }
 /** An example in a few words: its method and its question. */
