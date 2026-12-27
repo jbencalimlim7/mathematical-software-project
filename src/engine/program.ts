@@ -11,7 +11,7 @@ import { decide, simplify } from './simplify'
 import { BINDERS, contains, dec, type Expr, freeSyms, has, isConst, isFn, list, mapChildren, mat, num, subst, sym } from './ast'
 
 /**
- * A small language for programs. Every expression goes to the same engine as the calculator, so
+ * The first language for programs, which saved programs may still use. New ones are read by pyread.ts. Every expression goes to the same engine as the calculator, so
  * numbers stay exact and all its functions work. Whole numbers and fractions take a short cut that
  * skips the engine, because loops need it.
  */
@@ -40,7 +40,7 @@ export class ProgramError extends MathError { constructor(message: string, reado
 const NAME = /^[A-Za-z]+(?:_?[A-Za-z0-9]+)?$/, HELPERS: Record<string, [number, number]> = { elem: [2, 3], len: [1, 1], append: [2, 2], sort: [1, 1] }
 export const KEYWORDS = ['input', 'if', 'then', 'else', 'elseif', 'for', 'from', 'to', 'step', 'in', 'while', 'repeat', 'times', 'end', 'break', 'continue', 'function', 'return', 'stop', 'print', 'plot', 'point', 'save', 'as', 'decimals', 'and', 'or', 'not', 'mod', 'true', 'false']
 const TAKEN = new Set([...KEYWORDS, 'pi', 'inf', 'Ans', 'PreAns', 'xor', 'xnor', ...Object.keys(HELPERS)])
-const MAX_LINES = 2000, LONG = 10n ** 1500n
+export const MAX_LINES = 2000, LONG = 10n ** 1500n
 
 // ------------------------------------------------------------------ reading
 
@@ -284,9 +284,9 @@ const compare = (op: string, a: Q | number, b: Q | number): boolean => {
   const c = a instanceof Q && b instanceof Q ? a.cmp(b) : near(asNumber(a), asNumber(b)) ? 0 : asNumber(a) < asNumber(b) ? -1 : 1
   return op === '=' ? c === 0 : op === '!=' ? c !== 0 : op === '<' ? c < 0 : op === '>' ? c > 0 : op === '<=' ? c <= 0 : c >= 0
 }
-const whole = (v: Q | number): number | null => (typeof v === 'number' ? (Number.isInteger(v) ? v : null) : v.isInt() && v.n < 9007199254740991n && v.n > -9007199254740991n ? Number(v.n) : null)
+export const whole = (v: Q | number): number | null => (typeof v === 'number' ? (Number.isInteger(v) ? v : null) : v.isInt() && v.n < 9007199254740991n && v.n > -9007199254740991n ? Number(v.n) : null)
 type Num = Q | number
-const FAST: Record<string, (a: Num[]) => Num | undefined> = {
+export const FAST: Record<string, (a: Num[]) => Num | undefined> = {
   mod: ([a, b]) => { if (a instanceof Q && b instanceof Q) { if (b.isZero()) throw new MathError('Modulo by zero'); return a.isInt() && b.isInt() ? new Q(((a.n % b.n) + b.n) % b.n) : a.sub(b.mul(new Q(a.div(b).floor()))) } const y = asNumber(b), x = asNumber(a); if (!y) throw new MathError('Modulo by zero'); return x - y * Math.floor(x / y) },
   floor: ([a]) => (a instanceof Q ? new Q(a.floor()) : Math.floor(a)), ceil: ([a]) => (a instanceof Q ? new Q(-a.neg().floor()) : Math.ceil(a)), abs: ([a]) => (a instanceof Q ? a.abs() : Math.abs(a)),
   min: a => a.reduce((x, y) => (compare('<', y, x) ? y : x)), max: a => a.reduce((x, y) => (compare('>', y, x) ? y : x)),
@@ -331,7 +331,14 @@ function quick(e: Expr, decimals: boolean): (g: Get) => Fast {
 
 // ------------------------------------------------------------------ running
 
-class Halt extends Error { constructor(readonly why: string) { super(why) } }
+/** A value as the output shows it. Very long exact values become decimals. */
+export function shown(e: Expr, whole: boolean, set: Scope['settings']): Shown & { about?: boolean } {
+  const exact: Shown = !contains(e, x => x.k === 'dec') ? { text: toText(e), latex: toLatex(e) } : formatApprox(e, set) ?? { text: toText(e), latex: toLatex(e) }
+  if (exact.latex.length <= 90 || (whole && exact.text.length <= 1000)) return exact
+  const a = isConst(e) && hasNumericForm(e) ? formatNumber(e, set) : null
+  return a ? { ...a, about: true } : exact
+}
+export class Halt extends Error { constructor(readonly why: string) { super(why) } }
 type Flow = 'break' | 'next' | { v: Val | undefined } | undefined
 
 /** Runs a program. It ends by itself after `limit` milliseconds and keeps what it has printed so far. */
@@ -410,12 +417,7 @@ export function runProgram(src: string, inputs: Record<string, string>, s: Scope
       const [i, j] = at(old, k)
       box.set(t.name, mat((old as Extract<Expr, { k: 'mat' }>).rows.map((r, a) => (a === i - 1 ? r.map((x, b) => (b === j! - 1 ? toExpr(v) : x)) : r))))
     }
-    const show = (v: Val): Part => {
-      const e = toExpr(v), exact: Shown = v instanceof Q || !contains(e, x => x.k === 'dec') ? { text: toText(e), latex: toLatex(e) } : formatApprox(e, s.settings) ?? { text: toText(e), latex: toLatex(e) }
-      if (exact.latex.length <= 90 || v instanceof Q && v.isInt() && exact.text.length <= 1000) return exact
-      const a = isConst(e) && hasNumericForm(e) ? formatNumber(e, s.settings) : null
-      return a ? { ...a, about: true } : exact
-    }
+    const show = (v: Val): Part => shown(toExpr(v), v instanceof Q && v.isInt(), s.settings)
     const print = (parts: Part[]) => { if (run.out.length >= MAX_LINES) throw new Halt(`The program printed ${MAX_LINES} lines, which is the limit`); run.out.push({ line, parts }) }
     const real = (v: Val, what: string): number => { const n = v instanceof Q || typeof v === 'number' ? asNumber(v) : (() => { const e = toExpr(v); return isConst(e) && hasNumericForm(e) ? realValue(e, 17)?.toNumber() : undefined })(); if (n === undefined || !Number.isFinite(n)) throw new MathError(`${what} must be a real number`); return n }
     const simpleNum = (v: Val, what: string): Num => (v instanceof Q || typeof v === 'number' ? v : real(v, what))

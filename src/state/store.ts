@@ -36,7 +36,7 @@ export const DEFAULT_GRAPH: GraphOptions = { grid: true, minor: true, axes: true
 export const OPTIONS3 = ['wire', 'contours', 'colorBy', 'opacity', 'intersect', 'range3', 'autoZ', 'equal3', 'slice', 'sliceAt'] as const
 export type Mat = string[][]
 /** A saved program of the Programs page. */
-export interface Script { name: string; src: string }
+export interface Script { name: string; src: string; /** Written in the Python style. Programs saved before that have no mark. */ py?: boolean }
 interface Data { figure: Obj[]; programs: Script[]; vars: Record<string, string>; fns: Scope['fns']; mats: Record<string, Mat>; items: GraphItem[]; items3: GraphItem[]; sliders: Record<string, Slider>; data: Column[] }
 export interface State extends Data {
   workspace: Workspace; theme: 'dark' | 'light'; settings: Settings

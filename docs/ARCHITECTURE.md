@@ -74,7 +74,10 @@ The fields of the Statistics pages live in the store as one record of text (`for
 ## Geometry, programs and the Math Box
 
 - [geometry.ts](../src/engine/geometry.ts): a figure is a list of objects, and each one names the earlier objects that it is built from. `shapes()` works all of them out in one pass, so moving a point is only a change to its coordinates. `Builder` adds objects, for the tools and for typed lines alike; the ready-made figures are typed lines.
-- [program.ts](../src/engine/program.ts): reads a program into steps, then runs them in the worker with a time limit. Expressions use the calculator's parser and `simplify`. Rationals and decimals take a short cut that skips the engine, which makes loops fast.
+- [pyread.ts](../src/engine/pyread.ts) and [pyrun.ts](../src/engine/pyrun.ts): programs in the style of Python. The first builds a tree from tokens and indentation. The second turns the tree into functions and runs them in the worker with a time limit. Plain arithmetic on fractions and decimals skips the engine; letters without a value, roots and the calculator's functions go through `simplify`.
+- [script.ts](../src/engine/script.ts): decides which language a program is in, from a mark on the saved program and from its text.
+- [lessons.ts](../src/ui/lessons.ts): the language guide on the Programs page. A test runs its code and compares the output.
+- [program.ts](../src/engine/program.ts): the earlier language, kept for saved programs. It reads a program into steps, then runs them in the worker with a time limit. Expressions use the calculator's parser and `simplify`. Rationals and decimals take a short cut that skips the engine, which makes loops fast.
 - [chance.ts](../src/engine/chance.ts) and [numberline.ts](../src/engine/numberline.ts): random tries with an optional seed, exact counts of the equally likely results, and solutions as pieces of a line.
 - [sequence.ts](../src/engine/sequence.ts): a(n-1) becomes a variable before parsing, so rules use the normal grammar. Each term is simplified exactly until it grows long, and then computed in doubles.
 - [finance.ts](../src/engine/finance.ts): one equation for loans and savings, solved for any of its five quantities.

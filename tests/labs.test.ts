@@ -3,7 +3,7 @@ import { interpret } from '../src/nl/interpret'
 import { work } from '../src/workers/engine'
 import { scope } from './helpers'
 import { Builder, GEO_TOOLS } from '../src/engine/geometry'
-import { KEYWORDS, runProgram } from '../src/engine/program'
+import { runPython } from '../src/engine/pyrun'
 import { parseGuide } from '../src/ui/guideText'
 import guideMd from '../docs/GUIDE.md?raw'
 
@@ -22,16 +22,17 @@ describe('words for Geometry, Programs and the Math Box', () => {
 describe('worker jobs', () => {
   it('number lines keep going when one line is wrong', () => { const r = work({ t: 'lines', src: ['x < 3', 'x <', '1 <= x'], scope: scope() }) as { error?: string; tex?: string }[]; expect(r[0].tex).toContain('3'); expect(r[1].error).toBeTruthy(); expect(r[2].tex).toContain('[1') })
   it('sequences come back as plain data', () => { const r = work({ t: 'sequence', rules: { a: 'cos(a(n-1))' }, starts: { a: '1' }, first: 0, count: 3, scope: scope() }); expect(structuredClone(r)).toEqual(r); expect(r).toMatchObject({ map: 'cos(x)', terms: { b: [] } }) })
-  it('programs', () => { expect(work({ t: 'program', src: 'input n = 2\nn^10', inputs: { n: '3' }, scope: scope() })).toMatchObject({ out: [{ line: 2, parts: [{ text: '59049' }] }] }) })
+  it('programs', () => { expect(work({ t: 'program', py: false, src: 'input n = 2\nn^10', inputs: { n: '3' }, scope: scope() })).toMatchObject({ out: [{ line: 2, parts: [{ text: '59049' }] }] }); const r = work({ t: 'program', py: true, src: 'n = input("n", 2)\nprint(n**10, [1, x])\nplot(x**n)', inputs: { n: '3' }, scope: scope() }); expect(structuredClone(r)).toEqual(r); expect(r).toMatchObject({ out: [{ line: 2, parts: [{ text: '59049' }, { s: '[1, x]' }] }], plots: ['x^3'] }) })
 })
 
 describe('the guide', () => {
   const blocks = parseGuide(guideMd), table = (head: string) => blocks.flatMap(b => (b.k === 'table' && b.rows[0][0] === head ? b.rows.slice(1) : []))
   it('every line that builds a figure works, in order', () => { const rows = table('Type this'), b = new Builder([]); expect(rows.length).toBeGreaterThan(12); for (const [c] of rows) { b.type(c.replace(/`/g, ''), Number); expect(b.shapes.get(b.figure[b.figure.length - 1].id), c).toBeTruthy() } })
   it('names every geometry tool', () => { const names = blocks.flatMap(b => (b.k === 'table' && b.rows[0][1] === 'Tools' ? b.rows.slice(1).flatMap(r => r[1].split(', ')) : [])); expect(names.sort()).toEqual(GEO_TOOLS.map(t => t.name).sort()) })
-  it('explains every word of the program language, with lines that can be read', () => {
-    const rows = table('Write'), all = rows.flat().join(' ') + blocks.flatMap(b => (b.k === 'p' ? [b.text] : [])).join(' ')
-    for (const k of KEYWORDS.filter(k => !['elseif', 'mod', 'true', 'false'].includes(k))) expect(all, k).toMatch(new RegExp(`\\b${k}\\b`))
-    for (const line of ['x = 5', 'print "x is", x', 'input n = 10 "How many?"', 'if x > 3 then print "big" else print "small"', 'plot x^2', 'save x', '# text', 'decimals']) { expect(all).toContain(`\`${line}\``); expect(runProgram(`x = 7\n${line}`, {}, scope()).error?.message, line).toBeUndefined() }
+  it('shows lines of the program language that can be run', () => {
+    const rows = table('Write'), lines = rows.flatMap(r => r[0].split(/, (?=`)| … /)).map(c => c.replace(/`/g, ''))
+    expect(rows.length).toBeGreaterThan(15)
+    // y has a value here, because a point needs numbers
+    for (const l of lines.filter(c => !/^(?:elif|else|return|break|continue)/.test(c))) expect(runPython(`x, y, a, b, L = 7, 3, 1, 2, [1, 2]\n${l}${l.endsWith(':') ? '\n    x = 1000' : ''}`, {}, scope()).error?.message, l).toBeUndefined()
   })
 })

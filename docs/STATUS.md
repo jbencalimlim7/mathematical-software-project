@@ -22,7 +22,7 @@ What exists after phase 1 (the base), phase 2 (3D graphing, statistics and proba
 
 **Geometry.** Points, lines, rays, segments, vectors, circles, polygons and regular polygons; midpoints, crossings, perpendiculars, parallels, bisectors and tangents; distances and angles; reflection, rotation, translation, enlargement; loci. Objects follow when a point moves, by mouse, touch or arrow keys, and undo takes a whole movement back. Every object can also be typed. Nine ready-made figures. Export to PNG, and equations go to the 2D graph.
 
-**Programs.** An editor with colours, line numbers and automatic indents, and a language with input, conditions, four kinds of loops, functions with recursion, lists and matrices. Values are exact unless the program asks for decimals. Programs print, draw points, make graphs and store results in the calculator. Errors name the line. Eight examples.
+**Programs.** An editor with colours, line numbers and automatic indents, and a language in the style of Python: input, conditions, loops, functions, lists, dictionaries, text with formats, and matrices. A language guide beside the editor has 18 short lessons with code to try. Fractions and roots are exact, and numbers with a point are decimals. Programs saved in the earlier style still run. Programs print, draw points, make graphs and store results in the calculator. Errors name the line and say what to write. Nine examples.
 
 **Math Box.** Up to ten dice or coins and 100 000 tries, compared with exact chances, repeatable with a class code. Number line for up to three conditions with their overlap and union. Unit circle and half circle with exact values, and a clock. Sequences by a formula or by recursion, also two that use each other, with up to 1000 terms, a cobweb with fixed points, and a graph of one against the other.
 
@@ -53,7 +53,7 @@ Not checked: Firefox, Safari, a real phone, a screen reader, and the exported PD
 | Matrices | Up to 50 × 50. Large exact or symbolic problems can reach the time limit and are then stopped. |
 | Some decompositions | QR solving, SVD, Schur, Hessenberg, polar, exponential and logarithm use double precision and are marked numerical. |
 | Geometry | Double precision, so measurements are decimals. Up to 300 objects. A locus has 360 steps, and a point cannot be placed on where a locus crosses another curve. |
-| Programs | A run ends after 10 seconds, 2000 printed lines, 5000 points or 30 graphs. Input is asked before the start, not during the run. Functions can call themselves 400 levels deep. |
+| Programs | A run ends after 10 seconds, 2000 printed lines, 5000 points or 30 graphs. Input is asked before the start, not during the run. Functions can call themselves 1000 levels deep. Classes, try, sets, files, generators and modules other than math, random and fractions are not included. |
 | Sequences | Terms are exact while they are short, then double precision. Patterns are read from the terms and are not proofs. No general formula is derived from a recursion. |
 | Loans and savings | Equal payments and one rate. No fees, changing rates, or cash flows of different sizes. Not financial advice. |
 | Logistic and sine fits | Coefficients come without standard errors. Sine finds up to 200 waves in the data, and needs at least a third of one. |

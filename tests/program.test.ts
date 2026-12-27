@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { scope } from './helpers'
 import { asksOf, runProgram } from '../src/engine/program'
-import { SAMPLES } from '../src/ui/samples'
+import { EARLIER as SAMPLES } from './earlier'
 import { DEFAULT_SETTINGS } from '../src/engine/evaluate'
 
 const go = (src: string, inputs: Record<string, string> = {}, limit?: number) => runProgram(src, inputs, scope(), limit)

@@ -550,48 +550,64 @@ A point on a line or circle can travel by itself: select it, then select the pla
 
 ## Programs
 
-Write the steps of a calculation once and run them as often as you like. Numbers stay exact, and every function of the calculator works. Open it with **Programs** in the menu or Alt+8.
+Write the steps of a calculation once and run them as often as you like. The language follows Python, numbers stay exact, and every function of the calculator works. Open it with **Programs** in the menu or Alt+8.
 
 ### Write your first program
 
 1. Select **+** for a new program.
-2. Type `for k from 1 to 5` and press Enter. The next line moves in by itself.
-3. Type `print k, k^2` and press Enter.
-4. Type `end`.
-5. Select **Run**, or press Ctrl+Enter. The numbers and their squares appear beside the program.
+2. Type `for k in range(1, 6):` and press Enter. The next line moves in by itself.
+3. Type `print(k, k**2)`.
+4. Select **Run**, or press Ctrl+Enter. The numbers and their squares appear beside the program.
 
 The buttons above the editor insert each kind of block. **Examples** holds programs to run and change. They are saved as copies, so you cannot break them.
 
-### The language
+### Learn the language
+
+Select **Language guide** beside the program. It has short lessons, from the first line to functions, lists and algebra. Each one shows its code and what the code prints. **Try it in a new program** opens the code for you to run and change.
+
+### The language at a glance
 
 | Write | Meaning |
 |---|---|
 | `x = 5` | Store a value. Also `x += 1`, and `a, b = b, a` to swap. |
-| `print "x is", x` | Show text and values on one line |
-| `input n = 10 "How many?"` | Ask for a value before the program starts. The box shows 10 at first. |
-| `if x > 3 then print "big" else print "small"` | A choice on one line |
-| `if`, `else if`, `else`, `end` | A choice on several lines |
-| `for k from 1 to 10 step 2` … `end` | Count. Without step it counts by 1. |
-| `for x in L` … `end` | Take each item of a list |
-| `while x < 100` … `end` | Repeat as long as this is true |
-| `repeat 10 times` … `end` | Repeat a fixed number of times |
-| `break`, `continue`, `stop` | Leave the loop, go to its next round, or end the program |
-| `function f(a, b)` … `return a + b` … `end` | Your own function. It can call itself. |
-| `L = {3, 1, 2}`, `L[1]`, `L[1] = 5` | A list, its first item, and a change to that item |
-| `len(L)`, `append(L, 4)`, `sort(L)` | The number of items, a longer list, and a sorted list |
-| `point x, y` | Draw a point in the output |
-| `plot x^2` | Make a graph that you can open in 2D Graph |
-| `save x` | Keep the value in the calculator's memory. Also `save x as T`. |
-| `decimals` | Calculate with decimals from the start. Faster for long loops. |
+| `print("x is", x)` | Show text and values on one line |
+| `print(f"x is {x:.2f}")` | Put a value into text, here with two decimals |
+| `n = input("How many?", 10)` | Ask for a value before the program starts. The box shows 10 at first. |
+| `if x > 3:` … `elif x > 1:` … `else:` | A choice. Start the lines that belong to it with 4 spaces. |
+| `for k in range(1, 11):` | Count from 1 to 10. The end is left out. |
+| `for x in L:` | Take each item of a list |
+| `while x < 100:` | Repeat as long as this is true |
+| `break`, `continue`, `exit()` | Leave the loop, go to its next round, or end the program |
+| `def f(a, b):` … `return a + b` | Your own function. It can call itself. |
+| `L = [3, 1, 2]`, `L[0]`, `L[-1]` | A list, its first item and its last item |
+| `L.append(4)`, `len(L)`, `sorted(L)` | Add an item, count the items, and make a sorted copy |
+| `point(x, y)` | Draw a point in the output |
+| `plot(x**2)` | Make a graph that you can open in 2D Graph |
+| `save(x)` | Keep the value in the calculator's memory. Also `save(x, "T")`. |
+| `decimals()` | On the first line: calculate with decimals everywhere. Faster for long loops. |
 | `# text` | A note. The program skips it. |
 
-Join conditions with `and`, `or` and `not`. Test with `=`, `!=`, `<`, `<=`, `>` and `>=`.
+Join conditions with `and`, `or` and `not`. Compare with `==`, `!=`, `<`, `<=`, `>` and `>=`. Always write the multiplication sign: `2*x`.
+
+### Keys in the editor
+
+- **Enter** keeps the indentation, and moves in after a colon.
+- **Tab** moves a line in, and **Shift+Tab** moves it back. With several lines selected, both work on all of them.
+- **Esc, then Tab** leaves the editor.
+
+### Is it real Python?
+
+It reads the same way, and most short Python programs run as they are. The main differences: `1/3` stays a fraction, a single letter without a value is an unknown, and `input` is asked before the run. Classes, `try`, sets, files and modules such as numpy are not included. The last lessons of the language guide list the details.
+
+### Programs in the earlier style
+
+Programs that you saved before, with `end` and `repeat`, still run and can be changed. A line above the editor says so. You can also paste such a program into a new one.
 
 ### When a program stops
 
 - **A red line number** marks the line with the problem, and the output says what is wrong.
 - **"The program was stopped after 10 seconds":** a loop probably never ends. What was printed before stays visible.
-- **"These fractions have become too long":** write `decimals` on the first line.
+- **"These fractions have become too long":** write `decimals()` on the first line.
 
 ## Math Box
 
