@@ -25,6 +25,8 @@ export interface Box {
   full?: boolean
   /** A slider under the box, as smallest value, largest value and step. */
   slide?: [number, number, number]
+  /** One text for all topics of the page. */
+  shared?: boolean
   /** A slider for every letter of a text such as r = 0.5, K = 100. */
   dials?: boolean
 }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Box, type Choice, exampleOf, type Fields, type Topic, TOPICS } from '../engine/numerical/topics'
 import type { Field, Film, NumAnswer, Proof, Region, Table } from '../engine/numerical/types'
 import { calculate, copy, openNumerical, runLive, runNumerical, showGraph } from '../state/actions'
-import { homeOf, numericalFields, OPTIMA } from '../state/numerical'
+import { keyOf, homeOf, numericalFields, OPTIMA } from '../state/numerical'
 import { spaceOf } from '../state/pages'
 import { BENCHES } from '../engine/workbenches'
 import { DiagramChart, DrawingChart, HuesChart, PatternChart } from './Figures'
@@ -34,11 +34,11 @@ function Page({ topic }: { topic: Topic }) {
   const typed = useRef<[string, HTMLInputElement | HTMLTextAreaElement] | null>(null)
   const out = useRef<HTMLDivElement>(null), seen = useRef(last)
   useEffect(() => { if (shown && !shown.busy && shown !== seen.current && !shown.live) out.current?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, [shown])
-  const go = () => { if (!useStore.getState().busy) void runNumerical(id) }, put = (k: string, v: string) => { fill({ [`num.${id}.${k}`]: v }); if (last?.live) set({ numerical: { ...last, live: undefined } }) }
+  const go = () => { if (!useStore.getState().busy) void runNumerical(id) }, put = (k: string, v: string) => { fill({ [keyOf(id, k)]: v }); if (last?.live) set({ numerical: { ...last, live: undefined } }) }
   // A page with sliders shows its answer at once
   useEffect(() => { if (dials && !shown && !useStore.getState().busy) void runLive(id) }, [id])
   // A slider changes the answer while it moves
-  const slide = (k: string, v: string) => { fill({ [`num.${id}.${k}`]: v }); void runLive(id) }, dials = topic.boxes.some(b => b.slide || b.dials)
+  const slide = (k: string, v: string) => { fill({ [keyOf(id, k)]: v }); void runLive(id) }, dials = topic.boxes.some(b => b.slide || b.dials)
   // Another method answers the same question at once, so that methods are easy to compare
   const change = (k: string, v: string) => { put(k, v); if (shown?.answer && !shown.busy && k !== 'kind') go() }
   const old = !!shown && !shown.busy && !shown.live && shown.asked !== JSON.stringify(q)
@@ -52,7 +52,7 @@ function Page({ topic }: { topic: Topic }) {
     if (b.kind === 'choice') return <label className="lab" key={b.k}>{b.label}<select className="field" value={v} onChange={e => change(b.k, e.target.value)}>{b.options!.map(([o, t]) => <option key={o} value={o}>{t}</option>)}</select></label>
     const input = <input className="field" value={v} placeholder={b.hint} inputMode={b.kind === 'whole' ? 'numeric' : undefined} spellCheck={false} autoComplete="off" autoCapitalize="off" onFocus={e => { typed.current = b.kind === 'text' ? [b.k, e.target] : null }} onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (b.kind === 'whole') stepKey(e, x => put(b.k, x), b.min, b.max) }} />
     const under = b.dials ? <Dials text={v} set={x => slide(b.k, x)} /> : null
-    const box = <label className={b.full || b.kind === 'text' && (b.k === 'x' || b.k === 'y' || b.k === 'supply' || b.k === 'demand' || (id === 'ode' && b.k === 'start')) ? 'lab full' : 'lab'} key={b.k}>{b.k === 'n' && id === 'integral' ? COUNT[q.method] ?? b.label : b.label}{b.kind === 'whole' ? <Spin value={v} onChange={x => put(b.k, x)} min={b.min} max={b.max}>{input}</Spin> : input}</label>
+    const box = <label className={b.full || b.kind === 'text' && home !== 'units' && (b.k === 'x' || b.k === 'y' || b.k === 'supply' || b.k === 'demand' || (id === 'ode' && b.k === 'start')) ? 'lab full' : 'lab'} key={b.k}>{b.k === 'n' && id === 'integral' ? COUNT[q.method] ?? b.label : b.label}{b.kind === 'whole' ? <Spin value={v} onChange={x => put(b.k, x)} min={b.min} max={b.max}>{input}</Spin> : input}</label>
     if (b.slide) return <div className="dial" key={b.k}>{box}<Dial label={b.label} value={v} range={b.slide} set={x => slide(b.k, x)} /></div>
     return under ? <div className="lab full" key={b.k}>{box}{under}</div> : box
   }

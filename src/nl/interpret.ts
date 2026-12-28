@@ -22,6 +22,7 @@ import { shapes } from './shapes'
 import { special } from './special'
 import { charts } from './charts'
 import { modeling } from './modeling'
+import { conversion, measures } from './units'
 import { tensors } from './tensors'
 import { graphs } from './graphs'
 import { numbers } from './numbers'
@@ -97,7 +98,7 @@ export function interpret(input: string, ctx: NlContext): Intent {
   if (best) return best
   const method = numerical(s, read)
   if (method) return method
-  const machine = automata(s) ?? graphs(s) ?? numbers(s, read) ?? discrete(s, read) ?? shapes(s, read) ?? complex(s, read) ?? tensors(s, read) ?? abstract(s, read) ?? special(s, read) ?? modeling(s) ?? charts(s, ctx.columns ?? [])
+  const machine = automata(s) ?? graphs(s) ?? measures(s, Object.keys(ctx.scope.vars)) ?? numbers(s, read) ?? discrete(s, read) ?? shapes(s, read) ?? complex(s, read) ?? tensors(s, read) ?? abstract(s, read) ?? special(s, read) ?? modeling(s) ?? charts(s, ctx.columns ?? [])
   if (machine) return machine
   const ode = odeIntent(s)
   if (ode) return ode
@@ -128,9 +129,11 @@ export function interpret(input: string, ctx: NlContext): Intent {
 
   // units: convert 5 miles to km
   if ((m = /^(?:convert\s+)?(-?[\d.,/ ]+?(?:e-?\d+)?)\s*([a-z°²³/·' ]+?[²³23]?)\s+(?:to|in|into|as)\s+([a-z°²³/· ]+?[²³23]?)$/i.exec(wordsNum(s)))) {
-    const a = findUnit(m[2].replace('°', '')), b = findUnit(m[3].replace('°', ''))
+    const a = findUnit(m[2].replace('°', '').trim()), b = findUnit(m[3].replace('°', '').trim())
     if (a && b) return { op: 'convert', value: m[1].replace(/,/g, '').trim(), from: a.id, to: b.id, say: `Convert ${m[1].trim()} ${a.id} to ${b.id}` }
   }
+  const change = conversion(s) ?? conversion(wordsNum(s))
+  if (change) return change
   const cash = money(s) ?? money(wordsNum(s))
   if (cash) return cash
   if ((m = /^(?:convert\s+)?(.+?)\s+(?:to|in|into|as)\s+(binary|octal|hexadecimal|hex|decimal|base\s+(\d+))$/i.exec(s))) {

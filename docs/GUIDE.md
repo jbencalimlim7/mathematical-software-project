@@ -52,6 +52,7 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Numerical | Methods that work step by step, with their errors and convergence charts | Features menu |
 | Optimize | The best value under limits: linear, whole-number and nonlinear programming, transport and assignment | Advanced menu |
 | Charts | Data visualization: bars, lines, shares, heat maps and more from your table | Advanced menu, or Home |
+| Units | Engineering units: convert, calculate and solve with units, check equations | Engineering menu |
 | Modeling | Mathematical modeling: growth, motion, epidemics, waiting lines and your own equations, with sliders | Advanced menu |
 | Numbers | Number theory: primes, remainders, whole-number equations | Advanced menu |
 | Networks | Graph theory: draw nodes and edges, find paths, trees and flows | Advanced menu |
@@ -81,6 +82,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 |---|---|
 | Features | Every part of the app, and the page **All features** |
 | Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
+| Engineering | Engineering units |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -214,7 +216,7 @@ Boxes that usually take a whole number have two small arrows on the right.
 
 Use the words bar, or the **Units** and **Currency** tools beside the keys.
 
-- Units: length, area, volume, mass, speed, time, temperature, pressure, energy, power and force.
+- Units: more than 150, with every prefix and with compound units such as `J/(kg K)`. For formulas, equations and tables with units, use [Engineering units](#engineering-units).
 - Money: use a code such as `USD`, a sign such as `$20 in euros`, or a name such as `500 yen to pesos`. Without an amount, as in `USD to PHP`, you get the rate.
 - A short name means the most common one: dollar is USD, pound is GBP and peso is PHP. The answer shows the code that was used.
 - **Use in the calculator** puts the answer in the line that you are typing.
@@ -972,6 +974,77 @@ Programs that you saved before, with `end` and `repeat`, still run and can be ch
 - **A red line number** marks the line with the problem, and the output says what is wrong.
 - **"The program was stopped after 10 seconds":** a loop probably never ends. What was printed before stays visible.
 - **"These fractions have become too long":** write `decimals()` on the first line.
+
+## Engineering units
+
+Numbers that keep their units: convert them, calculate with them, solve equations and check that a formula fits. Open it from the **Engineering** menu, or type the question in the words bar.
+
+### Calculate with your first units
+
+1. Open **Engineering**, then **Engineering Units**, and choose **Calculate with units**.
+2. Write a formula such as `m a`.
+3. In the box below, write what each letter is, one on each line: `m = 1200 kg`, then `a = 2.5 m/s^2`.
+4. Write `kN` under **Answer in**, or leave it empty.
+5. Select **Calculate**.
+
+- Try: `calculate the force with mass 5 kg and acceleration 3 m/s^2`
+- Try: `1/2 m v^2 with m = 3 kg and v = 4 m/s`
+- Try: `5 ft + 3 in`
+- Try: `10 kg * 9.8 m/s^2 in kN`
+
+### Which units topic?
+
+| You want to | Topic |
+|---|---|
+| Change a value to another unit, or make a conversion table | Convert units |
+| Use a formula, a derivative or an integral with units | Calculate with units |
+| Find out whether an equation can be right | Check an equation |
+| Find an unknown with its unit | Solve with units |
+| Find numbers such as the Reynolds number | Dimensionless groups |
+| Round, or write engineering notation | Digits and notation |
+| Look up a unit, a prefix or a constant | Units and constants |
+
+- Try: `convert 100 kilometers per hour to meters per second`
+- Try: `conversion table from inches to cm from 1 to 12`
+- Try: `write 0.00045 A in engineering notation`
+- Try: `units of pressure`
+
+### How to write units
+
+- Put the unit behind the number: `5 kg`, `9.81 m/s^2`, `4.18 kJ/(kg K)`. Names work too: `5 meters per second`.
+- Every SI prefix works, from quecto (`q`) to quetta (`Q`). Write micro as `u` or `µ`, and ohm as `ohm` or `Ω`.
+- Capital letters matter: `mW` is a milliwatt and `MW` is a megawatt.
+- A slash takes only the next unit, so put brackets around the rest: `J/(kg K)`.
+- A letter from your list always wins over a unit with the same name. To force a unit, write it in square brackets: `3 [m]`.
+- There are three tons: `tonne`, `short ton` and `long ton`.
+- Physical constants work by name, such as `c_0`, `h_P` or `R_gas`. The topic **Units and constants** lists them.
+
+### Temperatures
+
+`25 °C` is a reading on a scale, so it is changed to 298.15 K before a calculation. A difference of temperatures is not a reading: write it in K. `80 °C - 20 °C` gives 60 K.
+
+### Check an equation
+
+Write the equation and what each letter is. A quantity is enough, such as `F: force`. The page follows the units through every term. If they do not fit, it shows where. If one letter has no unit, the page works it out.
+
+- Try: `is F = m a dimensionally consistent`
+- Try: `check whether E = m c is dimensionally consistent`
+
+An equation that fits can still be wrong, because a pure number such as 1/2 has no unit.
+
+### Solve an equation with units
+
+- Try: `solve P = U^2/R for R with P = 1.5 kW and U = 230 V`
+
+Write several equations on separate lines, and the unknowns as `I, J`. The page works out the unit of each unknown and puts the result back into the equations as a check.
+
+### Draw a result against a letter
+
+In **Calculate with units**, write a letter under **Draw against the letter**. The chart uses the units that you gave.
+
+### Your own units
+
+Open **More settings** and write a line such as `1 smoot = 1.7018 m`. It works in all topics of this page.
 
 ## Mathematical modeling
 

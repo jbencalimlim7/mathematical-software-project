@@ -1,7 +1,9 @@
 /** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
-export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId
 /** The pages that are lists of topics, as in workbenches.ts. */
-export type BenchId = 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
+export type BenchId = 'units' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
+/** The topics of the Engineering Units page. */
+export type UnitId = 'uconvert' | 'uwork' | 'ucheck' | 'usolve' | 'ugroups' | 'udigits' | 'ulist'
 /** The topics of the Mathematical Modeling page. */
 export type ModelId = 'growth' | 'motion' | 'swing' | 'spread' | 'species' | 'flow' | 'stages' | 'queue' | 'ownmodel'
 /** The topics of the Optimization page. */

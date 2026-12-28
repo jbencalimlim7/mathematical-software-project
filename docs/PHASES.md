@@ -47,7 +47,7 @@ The project owner set out this phase as subphases 5.1 to 5.21, and added 5.22 an
 
 | Subphase | State | What exists | What is left |
 | --- | --- | --- | --- |
-| **5.1** Engineering units and dimensional analysis | Partly there | Unit conversion with SI and other units, temperature, currency, CODATA constants | Units as values in the engine, so that dimensions are checked in algebra and calculus; all prefixes; units of your own; tables |
+| **5.1** Engineering units and dimensional analysis | Built | The Engineering Units page: more than 150 units with all prefixes, compound units, conversion tables, formulas with derivatives and integrals, dimensional checks that work out missing units, equations and systems, dimensionless groups, significant figures and engineering notation, constants with units, units of your own | Units inside matrices and lists, and in the other pages |
 | **5.2** Curve fitting and regression | **Done** | See below | Fits with several inputs and a formula of your own, Bayesian regression |
 | **5.3** Interpolation and approximation | Partly there | Lagrange, divided difference and Neville tables, linear and quadratic interpolation, natural, not-a-knot and shape-preserving splines on the Numerical page | Clamped splines, Hermite, rational, trigonometric and scattered data; Chebyshev, Legendre, Fourier and minimax approximation |
 | **5.4** Linear programming | **Done** | See below | Revised simplex, presolve and scaling for large problems, cutting planes |

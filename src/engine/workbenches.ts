@@ -2,10 +2,11 @@ import { ABSTRACT, solveAbstract } from './abstract/topics'
 import { COMPLEX, solveComplex } from './complex/topics'
 import { DISCRETE, solveDiscrete } from './discrete/topics'
 import { NUMBERS, solveNumber } from './integers/topics'
+import { MEASURES, solveMeasure } from './measure/topics'
 import { MODELS, solveModel } from './model/topics'
 import type { Reader } from './numerical/read'
 import type { Topic } from './numerical/topics'
-import type { AbstractId, BenchId, ComplexId, ModelId, NumAnswer, NumberId, ShapeId, SpecialId, TensorId, TopicId } from './numerical/types'
+import type { AbstractId, BenchId, ComplexId, ModelId, NumAnswer, NumberId, ShapeId, SpecialId, TensorId, TopicId, UnitId } from './numerical/types'
 import { SHAPES, solveShape } from './shapes/topics'
 import { solveSpecial, SPECIAL } from './special/topics'
 import { solveTensor, TENSORS } from './tensors/topics'
@@ -27,6 +28,7 @@ export interface Bench {
   radians?: boolean
 }
 export const BENCHES: Bench[] = [
+  { id: 'units', k: 'unit', name: 'Engineering units', list: MEASURES, solve: (id, r) => solveMeasure(id as UnitId, r), radians: true },
   { id: 'modeling', k: 'model', name: 'Mathematical modeling', list: MODELS, solve: (id, r) => solveModel(id as ModelId, r), radians: true },
   { id: 'numbers', k: 'nums', name: 'Number theory', list: NUMBERS, solve: (id, r) => solveNumber(id as NumberId, r) },
   { id: 'discrete', k: 'disc', name: 'Discrete mathematics', list: DISCRETE, solve: solveDiscrete },

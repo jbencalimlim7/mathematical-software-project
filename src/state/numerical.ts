@@ -18,13 +18,15 @@ type Home = { workspace: 'numerical' | 'optimize' | BenchId; k: string }
 const HOMES = new Map<string, Home>([...PLANS.map((t): [string, Home] => [t.id, { workspace: 'optimize', k: 'opt' }]), ...BENCHES.flatMap(b => b.list.map((t): [string, Home] => [t.id, { workspace: b.id, k: b.k }]))])
 /** The page of a topic, and the form entry that remembers which topic is open there. */
 export const homeOf = (id: TopicId): Home => HOMES.get(id) ?? { workspace: 'numerical', k: 'num' }
+/** Where a box is saved. A shared box has one text for all topics of its page. */
+export const keyOf = (id: TopicId, k: string) => (topicOf(id).boxes.some(b => b.k === k && b.shared) ? `num.${homeOf(id).k}.${k}` : `num.${id}.${k}`)
 /** The saved form entries for a topic. Every box is written, so that nothing of an earlier question stays behind. */
 export function numericalForm(id: TopicId, f: Fields, s: Scope = emptyScope()): Record<string, string> {
   const t = topicOf(id), all = filled(t, f)
-  return { [homeOf(id).k]: id, ...Object.fromEntries([['method', all.method], ['versus', all.versus], ...t.boxes.map(b => [b.k, typeset(b, all[b.k], id, s)])].map(([k, v]) => [`num.${id}.${k}`, v])) }
+  return { [homeOf(id).k]: id, ...Object.fromEntries([['method', all.method], ['versus', all.versus], ...t.boxes.filter(b => !b.shared || f[b.k]).map(b => [b.k, typeset(b, all[b.k], id, s)])].map(([k, v]) => [keyOf(id, k), v])) }
 }
 /** What is filled in for a topic now. A page that was never used shows its first example. */
 export function numericalFields(form: Record<string, string>, id: TopicId): Fields {
-  const t = topicOf(id), first = numericalForm(id, exampleOf(t, 0)), at = (k: string) => form[`num.${id}.${k}`] ?? first[`num.${id}.${k}`]
+  const t = topicOf(id), first = numericalForm(id, exampleOf(t, 0)), at = (k: string) => form[keyOf(id, k)] ?? first[keyOf(id, k)]
   return filled(t, Object.fromEntries(['method', 'versus', ...t.boxes.map(b => b.k)].map(k => [k, at(k)])))
 }

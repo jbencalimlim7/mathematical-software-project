@@ -14,6 +14,8 @@ const NARROW = '(max-width: 980px)'
 const SETTINGS = 'Settings'
 
 /** The menu bar. On a narrow screen all menus are behind one button. */
+/** The pages of the Engineering menu. */
+const ENGINEERING = ['units'] as const
 export function MenuBar() {
   const s = useStore(), [open, setOpen] = useState<string | null>(null), box = useRef<HTMLElement>(null)
   const [narrow, setNarrow] = useState(() => matchMedia(NARROW).matches)
@@ -36,6 +38,7 @@ export function MenuBar() {
       ...OPTIMA.map(t => ({ name: t.name, icon: 'optimize', on: (s.workspace === 'optimize' && topicOf(s.form.opt ?? OPTIMA[0].id) === t) || undefined, run: () => { s.fill({ opt: t.id }); s.set({ workspace: 'optimize' }) } })), null,
       ...(['modeling', 'charts', 'numbers', 'networks', 'discrete', 'shapes', 'complex', 'tensors', 'abstract', 'special', 'automata'] as const).map(id => ({ name: spaceOf(id).title, icon: id, on: s.workspace === id || undefined, run: () => s.set({ workspace: id }) })),
     ] },
+    { name: 'Engineering', items: ENGINEERING.map(id => ({ name: spaceOf(id).title, icon: id, on: s.workspace === id || undefined, run: () => s.set({ workspace: id }) })) },
     { name: 'Edit', items: [
       { name: 'Undo', key: 'Ctrl Z', off: !s.past.length, run: s.undo }, { name: 'Redo', key: 'Ctrl Y', off: !s.future.length, run: s.redo }, null,
       { name: 'Copy the last answer', run: () => copy(s.ans) }, { name: 'Clear the history', off: !s.history.length, run: () => { s.set({ history: [] }); s.say('History cleared') } },

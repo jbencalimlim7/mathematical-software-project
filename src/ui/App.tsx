@@ -45,6 +45,7 @@ const EXAMPLES: Record<Workspace, string> = {
   mathbox: 'Ask in words: roll 2 dice 100 times, flip a coin 50 times',
   numerical: "Ask in words: newton's method for x^3 - 2x - 5 starting at 2, simpson's rule for e^(-x^2) from 0 to 1",
   optimize: 'Ask in words: maximize 3x + 5y subject to x <= 4, 2y <= 12, 3x + 2y <= 18',
+  units: 'Ask in words: convert 100 km/h to m/s, 1/2 m v^2 with m = 3 kg and v = 4 m/s, is F = m a dimensionally consistent',
   modeling: 'Ask in words: epidemic with R0 = 3 and 10 days sick, projectile at 20 m/s and 45 degrees, logistic growth with r = 0.5, K = 100, start 5',
   charts: 'Ask in words: bar chart of sales by city, line chart of temperature by month, pie chart of votes by party',
   numbers: 'Ask in words: factor 360360, is 2^61 - 1 prime, solve 3x = 4 mod 7, inverse of 17 mod 3120',

@@ -7,7 +7,7 @@ import { runOp, type OpResult } from '../engine/linalg/index'
 import { solveEquation } from '../engine/solve'
 import { approx } from '../engine/evalnum'
 import { toLatex, toText } from '../engine/print'
-import { convert, UNITS } from '../engine/units'
+import { convertExpr, pairOf, unitTex, unitText, unitWords } from '../engine/units'
 import { currencyName, exchange, money } from '../engine/currency'
 import { simplify, sub_ } from '../engine/simplify'
 import { Q } from '../engine/rational'
@@ -36,10 +36,10 @@ export function run(intent: Intent, s: Scope): Answer {
     case 'convert': {
       trace.reset()
       const v = simplify(resolve(readInput(intent.value, s), s)), q = isNum(v) ? v.v : decToQ(approx(v, 25).re)
-      const r = num(convert(q, intent.from, intent.to)), shown: Shown = { text: `${intent.value} ${intent.from}`, latex: `${toLatex(v)}\\;\\text{${intent.from}}` }
-      const out = present(r, shown, s), u = Object.values(UNITS).find(c => intent.to in c)![intent.to]
+      const [from, to] = pairOf(intent.from, intent.to), r = convertExpr(num(q), from, to), a = unitText(from.parts), b = unitText(to.parts), shown: Shown = { text: `${intent.value} ${a}`, latex: `${toLatex(v)}\\;${unitTex(from.parts)}` }
+      const out = present(r, shown, s)
       const main = out.approx ?? out.main
-      return { intent, result: { ...out, main: { text: `${main.text} ${intent.to}`, latex: `${main.latex}\\;\\text{${intent.to}}` }, approx: null, notes: [u.label] } }
+      return { intent, result: { ...out, main: { text: `${main.text} ${b}`, latex: `${main.latex}\\;${unitTex(to.parts)}` }, approx: null, notes: [unitWords(to.parts)] } }
     }
     case 'currency': {
       const { from, to, rate } = intent
