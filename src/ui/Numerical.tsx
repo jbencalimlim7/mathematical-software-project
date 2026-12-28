@@ -6,6 +6,9 @@ import { homeOf, numericalFields, OPTIMA } from '../state/numerical'
 import { spaceOf } from '../state/pages'
 import { NUMBERS } from '../engine/integers/topics'
 import { DISCRETE } from '../engine/discrete/topics'
+import { ABSTRACT } from '../engine/abstract/topics'
+import { SPECIAL } from '../engine/special/topics'
+import { TENSORS } from '../engine/tensors/topics'
 import { COMPLEX } from '../engine/complex/topics'
 import { SHAPES } from '../engine/shapes/topics'
 import { DiagramChart, DrawingChart, HuesChart, PatternChart } from './Figures'
@@ -25,8 +28,11 @@ export const Numbers = () => <Topics list={NUMBERS} k="nums" />
 export const Discrete = () => <Topics list={DISCRETE} k="disc" />
 export const Shapes = () => <Topics list={SHAPES} k="shap" />
 export const Complex = () => <Topics list={COMPLEX} k="comp" />
-const THEORY = ['numbers', 'discrete', 'shapes', 'complex']
-function Topics({ list, k }: { list: Topic[]; k: 'num' | 'opt' | 'nums' | 'disc' | 'shap' | 'comp' }) {
+export const Tensors = () => <Topics list={TENSORS} k="tens" />
+export const Abstract = () => <Topics list={ABSTRACT} k="abst" />
+export const Special = () => <Topics list={SPECIAL} k="spec" />
+const THEORY = ['numbers', 'discrete', 'shapes', 'complex', 'tensors', 'abstract', 'special']
+function Topics({ list, k }: { list: Topic[]; k: 'num' | 'opt' | 'nums' | 'disc' | 'shap' | 'comp' | 'tens' | 'abst' | 'spec' }) {
   const id = useStore(s => s.form[k]), fill = useStore(s => s.fill), topic = list.find(t => t.id === id) ?? list[0]
   return <div className="cas num-page">
     <nav className="card cas-nav" aria-label="Topics"><div>{list.map(t => <button key={t.id} aria-current={t === topic ? 'page' : undefined} title={t.hint} onClick={() => fill({ [k]: t.id })}>{t.name}</button>)}</div></nav>

@@ -13,6 +13,9 @@ export const SPACES: { id: Workspace; name: string; title: string; key?: number;
   { id: 'discrete', name: 'Discrete', title: 'Discrete Mathematics', guide: 'Discrete mathematics', about: 'Counting, recurrences, generating functions, induction, logic, sets, relations and orders.' },
   { id: 'shapes', name: 'Shapes', title: 'Computational Geometry', guide: 'Computational geometry', about: 'Triangles, conics, planes, solids, sets of points, polygons, transformations and curvature, with exact answers and drawings.' },
   { id: 'complex', name: 'Complex', title: 'Complex Analysis', guide: 'Complex analysis', about: 'Functions of a complex number: domain coloring, derivatives, residues, Laurent series, contour integrals and Möbius maps.' },
+  { id: 'tensors', name: 'Tensors', title: 'Tensors', guide: 'Tensors', about: 'Index notation, tensor operations and decompositions, curved coordinates, metrics and curvature, differential forms, stress and strain, and sensitivities.' },
+  { id: 'abstract', name: 'Algebra', title: 'Abstract Algebra', guide: 'Abstract algebra', about: 'Groups, permutations, rings, polynomials modulo a prime, finite fields, Gröbner bases, finite topology and the holes of a shape.' },
+  { id: 'special', name: 'Special', title: 'Specialised Solvers', guide: 'Specialised solvers', about: 'Best curves, optimal control, dynamic programming, heat and waves, information and codes, financial mathematics, and checks of statements.' },
   { id: 'automata', name: 'Automata', title: 'Automata', guide: 'Automata', about: 'Draw state machines, run words through them step by step, and convert between automata, regular expressions and grammars.' },
   { id: 'features', name: 'Features', title: 'All features', guide: 'Menu bar and side bar', about: 'Everything in the app, and what the side bar shows.' },
 ]

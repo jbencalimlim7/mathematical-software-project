@@ -10,7 +10,7 @@ The long-term goal is one mathematical environment in which every tool shares th
 | **2. 3D graphing, statistics and probability** | A 3D Graph section and a Statistics section | Done |
 | **3. Algebra, calculus, geometry and programs** | Interactive geometry, programs and a Math Box, and a Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, vector calculus, differential equations | Done |
 | **4. Numerical methods** | Root finders, interpolation, differentiation, quadrature, optimisation, ODE and PDE solvers, nonlinear least squares | Done |
-| **5. Engineering, transforms and specialised mathematics** | Subphases 5.1 to 5.21. Done: curve fitting, linear and nonlinear programming, the first part of advanced optimization, automata, number theory, graph theory, discrete mathematics, computational geometry, complex analysis | Started |
+| **5. Engineering, transforms and specialised mathematics** | Subphases 5.1 to 5.21. Done: curve fitting, linear and nonlinear programming, the first part of advanced optimization, automata, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra and specialised solvers | Started |
 | **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
 | **7. Workspace, export and public launch** | Sessions, panels, notebooks, reports, desktop packaging, search engine optimisation (SEO) | Planned |
 
@@ -65,8 +65,8 @@ The project owner set out this phase as subphases 5.1 to 5.21. They are workbenc
 | **5.16** Discrete mathematics and combinatorics | **Done** | See below, and Automata | Counting with symmetry (Burnside and Pólya), formal proofs step by step, block designs |
 | **5.17** Geometry and computational geometry | **Done** | See below, and Geometry | Constructions with ruler and compass as steps, solids that can be turned, curves on given surfaces in general, spheres and hulls for many points in space |
 | **5.18** Complex analysis | **Done** | See below | Analytic continuation along a path, Riemann surfaces, other branches than the principal one, Schwarz-Christoffel maps |
-| **5.19** Tensors and multivariable systems | Partly there | Gradient, divergence, curl, multiple integrals, systems of differential equations | Tensors, index notation, curvilinear coordinates |
-| **5.20** Advanced and specialised solvers | Partly there | Partial differential equations on a grid, loans and savings | Abstract algebra, topology, differential geometry, optimal control, information theory, financial mathematics |
+| **5.19** Tensors and multivariable systems | **Done** | See below, and the Computer Algebra System | Sparse and very large arrays, tensors with symbols in general relativity beyond a given metric, partial differential equations with sensitivities |
+| **5.20** Advanced and specialised solvers | **Done** | See below | Hamilton-Jacobi equations, control with limits, dynamic programming with your own rule, theorem proving, partial differential equations in general; notebooks and LaTeX export are phase 7 |
 | **5.21** Integration, verification and final audit | Last | A gate after every phase | Workflows across all modules, export of every result, performance, audit report |
 
 **What was built first** (5.2, 5.4, 5.5 and part of 5.6):
@@ -86,6 +86,12 @@ The project owner set out this phase as subphases 5.1 to 5.21. They are workbenc
 **What was built third** (5.17 and 5.18), two pages in the Advanced menu:
 - **Computational geometry**, nine topics: triangles, lines, conics, planes and spheres, solids, sets of points (convex hull, closest pair, smallest circle, Delaunay, Voronoi, smallest boxes, k-d tree), polygons with triangulation and overlap, affine and projective maps, and curvature with geodesics. Points can be dragged in the drawing.
 - **Complex analysis**, eight topics: domain coloring and grids, derivatives with the equations of Cauchy and Riemann, singularities and residues, Taylor and Laurent series, contour integrals, real integrals by residues, counting zeros, and Möbius maps. Every answer states the branch and where it holds.
+
+**What was built fourth** (5.19 and 5.20), three pages in the Advanced menu:
+- **Tensors**, eight topics: index notation with the summation convention, operations, decompositions (CP, Tucker, tensor train), curved coordinates, metrics with Christoffel symbols and curvature, differential forms, stress, strain and inertia, and sensitivities with parameters from data.
+- **Abstract algebra**, eight topics: groups with all subgroups, permutations, the rings Z_n, polynomials modulo a prime, finite fields, Gröbner bases, finite topology, and homology of shapes made of triangles.
+- **Specialised solvers**, ten topics: calculus of variations, linear-quadratic control, four problems of dynamic programming, heat, waves and plates by separation of variables, information, codes, payments and bonds, options, portfolio and risk, and checks of statements.
+- Checks of statements say **true** only after an exact proof by rewriting, **not always true** only with a counterexample that was confirmed with many digits or exact numbers, and **not decided** otherwise. This is help with a proof, not a theorem prover.
 
 ### Phase 6: Tutor and richer input
 An optional language model that emits `Intent` objects, hints, practice problems, answer checking, handwriting, image and voice input.

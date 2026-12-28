@@ -1,5 +1,5 @@
 /** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
-export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId
 /** The topics of the Optimization page. */
 export type OptId = 'linear' | 'integer' | 'nonlinear' | 'global' | 'goals' | 'transport' | 'assign'
 /** The topics of the Number Theory page. */
@@ -8,6 +8,12 @@ export type NumberId = 'divisor' | 'factor' | 'prime' | 'explore' | 'modular' | 
 export type DiscreteId = 'counting' | 'triangle' | 'theorem' | 'overlap' | 'induct' | 'recurrence' | 'genfun' | 'divide' | 'logic' | 'predicate' | 'sets' | 'relation' | 'order'
 /** The topics of the Computational Geometry page. */
 export type ShapeId = 'triangle2' | 'lines2' | 'conic' | 'lines3' | 'solid' | 'cloud' | 'polygon' | 'mapping' | 'bend'
+/** The topics of the Tensors page. */
+export type TensorId = 'tindex' | 'tops' | 'tdecomp' | 'curvi' | 'metric' | 'forms' | 'stress' | 'tsens'
+/** The topics of the Abstract Algebra page. */
+export type AbstractId = 'group' | 'perm' | 'zring' | 'polyring' | 'gfield' | 'ideal' | 'topo' | 'homology'
+/** The topics of the Specialised Solvers page. */
+export type SpecialId = 'variation' | 'lqr' | 'dynprog' | 'separate' | 'entropy' | 'coding' | 'cash' | 'options' | 'risk' | 'identity'
 /** The topics of the Complex Analysis page. */
 export type ComplexId = 'cderiv' | 'cpicture' | 'csingular' | 'cseries' | 'contour' | 'czeros' | 'mobius' | 'realint'
 export interface NumQuery { topic: TopicId; fields: Record<string, string> }

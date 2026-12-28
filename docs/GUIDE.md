@@ -23,6 +23,9 @@ What do you want to do? Select a line to jump to the steps.
 - [Count arrangements, solve a recurrence, or make a truth table](#discrete-mathematics)
 - [Find a convex hull, a volume or the parts of a triangle](#computational-geometry)
 - [Find residues, or see a complex function as colors](#complex-analysis)
+- [Work with tensors, curved coordinates or stresses](#tensors)
+- [Study a group, a finite field or the holes of a shape](#abstract-algebra)
+- [Find a best curve, value payments, or check if a statement is always true](#specialised-solvers)
 - [Draw an automaton or a Turing machine, or test a regular expression](#automata)
 - [Work out a loan or a savings plan](#loans-and-savings)
 - [List and draw a sequence](#sequences)
@@ -53,6 +56,9 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Discrete | Counting, recurrences, proofs, logic, sets and orders | Advanced menu |
 | Shapes | Computational geometry: triangles, conics, solids, sets of points, curvature | Advanced menu |
 | Complex | Complex analysis: pictures, residues, series, contour integrals | Advanced menu |
+| Tensors | Index notation, curved coordinates, curvature, stress and strain, sensitivities | Advanced menu |
+| Algebra | Abstract algebra: groups, rings, finite fields, topology | Advanced menu |
+| Special | Best curves, optimal control, codes, finance, checks of statements | Advanced menu |
 | Automata | State machines, regular expressions and grammars | Advanced menu |
 
 All of them share the same memory. A number, a function, a matrix or a column of data that you store in one works in the others.
@@ -72,7 +78,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 | Menu | What is in it |
 |---|---|
 | Features | Every part of the app, and the page **All features** |
-| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, number theory, graph theory, discrete mathematics, computational geometry, complex analysis and automata |
+| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialised solvers and automata |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -1225,6 +1231,124 @@ A Laurent series holds in a ring between singular places. **Ring** 1 is the one 
 ### Roots and logarithms
 
 `ln(z)`, roots and other powers have many values. The page uses the principal value, with the angle above −π and up to π, so the values jump along a cut. When a path or ring meets a cut, the answer says so, because the residue theorem does not apply there.
+
+## Tensors
+
+Arrays with indices, curved coordinates, curvature, stress and strain, and how a result reacts to its inputs. Open it from the **Advanced** menu.
+
+### Work out your first index formula
+
+1. Open **Advanced**, then **Tensors**. The first topic is **Index notation**.
+2. Type a formula such as `C_ik = A_ij B_jk`. An index that appears twice in a product is summed, so this is the product of two matrices.
+3. Fill in the arrays, one row on each line, and select **Work it out**.
+4. Read which index was summed. It is written under the answer.
+
+`δ_ij` (or `delta_ij`) and `ε_ijk` (or `eps_ijk`) are known, so you do not have to type them in. An array with three indices has layers: leave an empty line between them.
+
+### Which tensor topic?
+
+| You want to | Topic |
+|---|---|
+| Sum over indices, or raise and lower an index | Index notation |
+| Multiply, contract, turn or cut an array | Tensor operations |
+| Write a large array with a few small ones | Tensor decompositions |
+| Find a gradient, divergence, curl or Laplacian in polar or spherical coordinates | Curved coordinates |
+| Find Christoffel symbols, curvature and shortest paths | Metrics and curvature |
+| Work with dx, dy and ∧ | Differential forms |
+| Find principal stresses, strains or moments of inertia | Stress, strain and inertia |
+| See how inputs change a result, or find parameters from data | Sensitivity and parameters |
+
+- Try: `laplacian of 1/r in spherical coordinates`
+- Try: `rewrite x^2 + y^2 = 4 in polar coordinates`
+- Try: `principal stresses of [50, 30, 0; 30, -20, 0; 0, 0, 0]`
+- Try: `christoffel symbols of the metric 1/y^2, 1/y^2 in x, y`
+
+In spherical coordinates, θ is the angle from the z-axis and φ the angle around it. Vectors are given along directions of length 1.
+
+### Uncertain inputs and measured data
+
+**A formula with uncertain inputs** takes entries such as `L = 1 ± 0.01`, and tells you which input makes the result uncertain. **Find parameters from data** fits the letters of a differential equation to measured values. When the data cannot tell two letters apart, the answer says so.
+
+## Abstract algebra
+
+Groups, rings, finite fields and topology, with every element, subgroup or hole found by the app. Open it from the **Advanced** menu.
+
+### Study your first group
+
+1. Open **Advanced**, then **Abstract Algebra**. The first topic is **Groups**.
+2. Type the name of a group, such as `S4`, and select **Study**.
+3. Read the order, the center and the classes, and look at the tables below for its subgroups.
+
+You can use these names: `Z12` (remainders), `D4` (the 8 symmetries of a square), `S4` and `A4` (permutations), `Q8`, `V4`, `U(15)`, and products such as `Z2 x Z4`. For a group of your own, choose **Check a table**.
+
+### Which algebra topic?
+
+| You want to | Topic |
+|---|---|
+| Study a group, its subgroups and quotients, or maps between groups | Groups |
+| Multiply permutations, or find the group that they make | Permutations |
+| Find units, zero divisors and ideals of remainders | Rings Z_n |
+| Factor a polynomial modulo a prime | Polynomials modulo p |
+| Calculate in a field with 8, 9 or 256 elements | Finite fields |
+| Simplify polynomial equations, or remove a letter from them | Ideals of polynomials |
+| Test open sets, continuous maps and distances | Finite topology |
+| Count the holes of a surface | Holes of a shape |
+
+- Try: `study the group S4`
+- Try: `factor x^8 + x + 1 modulo 2`
+- Try: `finite field GF(8)`
+- Try: `groebner basis of x^2 + y^2 - 1, x - y`
+- Try: `homology of the torus`
+
+### Read a homology group
+
+H₀ counts the separate parts, H₁ the loops around holes, and H₂ the enclosed hollows. One ℤ stands for one of them. A torus has H₁ = ℤ², because there are two ways around it. A part such as ℤ₂ belongs to a loop that disappears when you go around it twice, as on a Klein bottle.
+
+## Specialised solvers
+
+Ten topics for special questions, from the fastest slide to the price of a bond. Open it from the **Advanced** menu.
+
+### Find your first best curve
+
+1. Open **Advanced**, then **Specialised Solvers**. The first topic is **Best curves**.
+2. Type the function under the integral, such as `sqrt((1 + y'^2)/y)`, which belongs to the fastest slide.
+3. Type where the curve starts and ends, and select **Find the curve**.
+4. Read the curve or its picture, and the Euler-Lagrange equation that it follows.
+
+### Which solver for which question?
+
+| You want to | Topic |
+|---|---|
+| Find the curve that makes an integral smallest | Best curves |
+| Steer a system to 0 at the lowest cost | Optimal control |
+| Fill a knapsack, give change, or compare two words | Dynamic programming |
+| Follow heat in a rod or a vibrating string with a formula | Heat, waves and plates |
+| Measure information, or how much a channel can carry | Information |
+| Make a short code, or a code that repairs errors | Codes |
+| Value a list of payments or a bond | Payments and bonds |
+| Price an option | Option prices |
+| Mix investments, or estimate a possible loss | Portfolio and risk |
+| Prove an identity, or find where it fails | Check a statement |
+
+- Try: `entropy of mississippi`
+- Try: `edit distance between kitten and sitting`
+- Try: `net present value of -1000, 300, 420, 680 at 10%`
+- Try: `price of a call with share price 100, strike 100, volatility 20%, rate 5% and time 1`
+
+For plain loans and savings plans, use [Loans and savings](#loans-and-savings) in UltraCalc. All results about money are calculations from your numbers, and not advice.
+
+### Is this statement true?
+
+- Try: `is sin(3x) = 3sin(x) - 4sin(x)^3 an identity`
+- Try: `find a counterexample to sqrt(x^2) = x`
+
+| The answer says | It means |
+|---|---|
+| true | It was proved by exact rewriting, or as a sum of squares |
+| not always true | A counterexample is shown, and you can check it yourself |
+| not decided | No counterexample was found, but there is no proof either |
+
+**Search among whole numbers** tries every case in a range, for statements such as `6 divides n^3 - n` or `n^2 + n + 41 is prime`. Many good cases are not a proof: the second one holds for 0 to 39 and fails for 40.
 
 ## Automata
 

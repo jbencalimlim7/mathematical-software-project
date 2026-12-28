@@ -9,6 +9,9 @@ import { topicOf, TOPICS } from '../engine/numerical/topics'
 import { PLANS } from '../engine/optimize/topics'
 import { NUMBERS } from '../engine/integers/topics'
 import { DISCRETE } from '../engine/discrete/topics'
+import { ABSTRACT } from '../engine/abstract/topics'
+import { SPECIAL } from '../engine/special/topics'
+import { TENSORS } from '../engine/tensors/topics'
 import { COMPLEX } from '../engine/complex/topics'
 import { SHAPES } from '../engine/shapes/topics'
 import { JOBS } from '../engine/graphs/algos'
@@ -33,6 +36,9 @@ const Numbers = lazy(() => import('./Numerical').then(m => ({ default: m.Numbers
 const Discrete = lazy(() => import('./Numerical').then(m => ({ default: m.Discrete })))
 const Shapes = lazy(() => import('./Numerical').then(m => ({ default: m.Shapes })))
 const Complex = lazy(() => import('./Numerical').then(m => ({ default: m.Complex })))
+const Tensors = lazy(() => import('./Numerical').then(m => ({ default: m.Tensors })))
+const Abstract = lazy(() => import('./Numerical').then(m => ({ default: m.Abstract })))
+const Special = lazy(() => import('./Numerical').then(m => ({ default: m.Special })))
 const Networks = lazy(() => import('./Networks').then(m => ({ default: m.Networks })))
 const Automata = lazy(() => import('./Automata').then(m => ({ default: m.Automata })))
 const Matrix = lazy(() => import('./Matrix').then(m => ({ default: m.Matrix })))
@@ -55,6 +61,9 @@ const EXAMPLES: Record<Workspace, string> = {
   discrete: 'Ask in words: solve a(n) = a(n-1) + a(n-2) with a(0) = 0, a(1) = 1, truth table of p -> q, arrangements of BANANA',
   shapes: 'Ask in words: convex hull of (0,0), (4,1), (2,5), (1,2), volume of a cone with radius 3 and height 4',
   complex: 'Ask in words: residues of e^z/(z^2 + 1), integrate 1/z around |z| = 1, domain coloring of (z^2 - 1)/(z^2 + 1)',
+  tensors: 'Ask in words: laplacian of 1/r in spherical coordinates, principal stresses of [50, 30, 0; 30, -20, 0; 0, 0, 0]',
+  abstract: 'Ask in words: study the group S4, factor x^8 + x + 1 modulo 2, homology of the torus',
+  special: 'Ask in words: entropy of mississippi, net present value of -1000, 300, 420, 680 at 10%, is sin(3x) = 3sin(x) - 4sin(x)^3 an identity',
   automata: 'Ask in words: dfa for (a|b)*abb, does a*b accept aab',
   matrix: 'Ask in words: determinant of A, solve A X = B, eigenvalues of A',
 }
@@ -97,7 +106,7 @@ export function App() {
         <button className="btn" title="Angle unit. Click to change." onClick={() => s.setting({ angle: s.settings.angle === 'deg' ? 'rad' : s.settings.angle === 'rad' ? 'grad' : 'deg' })}><span className="sr">Angle unit: </span>{s.settings.angle.toUpperCase()}</button>
       </header>
       {s.workspace !== 'home' && s.workspace !== 'features' && <h2 className="title"><Icon n={s.workspace} size={20} />{spaceOf(s.workspace).title}</h2>}
-      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'optimize' ? <Optimize /> : s.workspace === 'features' ? <Features /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : s.workspace === 'numerical' ? <Numerical /> : s.workspace === 'numbers' ? <Numbers /> : s.workspace === 'networks' ? <Networks /> : s.workspace === 'discrete' ? <Discrete /> : s.workspace === 'shapes' ? <Shapes /> : s.workspace === 'complex' ? <Complex /> : s.workspace === 'automata' ? <Automata /> : <Matrix />}</Suspense></main>
+      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'optimize' ? <Optimize /> : s.workspace === 'features' ? <Features /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : s.workspace === 'numerical' ? <Numerical /> : s.workspace === 'numbers' ? <Numbers /> : s.workspace === 'networks' ? <Networks /> : s.workspace === 'discrete' ? <Discrete /> : s.workspace === 'shapes' ? <Shapes /> : s.workspace === 'complex' ? <Complex /> : s.workspace === 'tensors' ? <Tensors /> : s.workspace === 'abstract' ? <Abstract /> : s.workspace === 'special' ? <Special /> : s.workspace === 'automata' ? <Automata /> : <Matrix />}</Suspense></main>
       {s.palette && <Palette />}
       {s.guide !== null && <Suspense><Guide /></Suspense>}
       <div role="status" aria-live="polite">{s.toast && <div key={s.toast.key} className={`toast${s.toast.bad ? ' bad' : ''}`}>{s.toast.text}</div>}</div>
@@ -124,7 +133,7 @@ function Palette() {
       ...SOLVERS.map(q => ({ name: `Solver: ${q.name}`, hint: q.hint, run: () => openSolver(q.id) })),
       ...PLANS.map(t => ({ name: `Optimization: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
       ...NUMBERS.map(t => ({ name: `Number theory: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...DISCRETE.map(t => ({ name: `Discrete mathematics: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
-      ...SHAPES.map(t => ({ name: `Computational geometry: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...COMPLEX.map(t => ({ name: `Complex analysis: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
+      ...SHAPES.map(t => ({ name: `Computational geometry: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...COMPLEX.map(t => ({ name: `Complex analysis: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...TENSORS.map(t => ({ name: `Tensors: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...ABSTRACT.map(t => ({ name: `Abstract algebra: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...SPECIAL.map(t => ({ name: `Specialised solvers: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
       ...JOBS.map(j => ({ name: `Graph theory: ${j.name}`, hint: j.about, run: () => { S().fill({ 'net.job': j.id, 'net.side': 'ask' }); S().set({ workspace: 'networks' }) } })),
       ...TOPICS.map(t => ({ name: `Numerical: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
       ...['roots', 'interpolate', 'optimum'].map(topicOf).flatMap(t => t.methods({}).map(m => ({ name: `${m.name} (${t.name.toLowerCase()})`, hint: m.about, run: () => { useStore.getState().fill({ [`num.${t.id}.method`]: m.id }); openNumerical(t.id) } }))),

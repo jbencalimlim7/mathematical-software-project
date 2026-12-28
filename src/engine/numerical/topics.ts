@@ -7,6 +7,9 @@ import { STEPPERS } from './steppers'
 import { PLANS } from '../optimize/topics'
 import { NUMBERS } from '../integers/topics'
 import { DISCRETE } from '../discrete/topics'
+import { ABSTRACT } from '../abstract/topics'
+import { SPECIAL } from '../special/topics'
+import { TENSORS } from '../tensors/topics'
 import { COMPLEX } from '../complex/topics'
 import { SHAPES } from '../shapes/topics'
 import type { TopicId } from './types'
@@ -105,7 +108,7 @@ export const TOPICS: Topic[] = [
       { kind: 'poisson', method: 'sor', s2: '0', top: 'sin(pi x)', nx: '24', ny: '24', exact: 'sin(pi x) sinh(pi y)/sinh(pi)' },
       { kind: 'bvp', method: 'fem', f: "y'' + y = x", a: '0', b: '1', left: '0', right: '0', nx: '10', exact: 'x - sin(x)/sin(1)' }] },
 ]
-export const topicOf = (id: string | undefined): Topic => [...TOPICS, ...PLANS, ...NUMBERS, ...DISCRETE, ...SHAPES, ...COMPLEX].find(t => t.id === id) ?? TOPICS[0]
+export const topicOf = (id: string | undefined): Topic => [...TOPICS, ...PLANS, ...NUMBERS, ...DISCRETE, ...SHAPES, ...COMPLEX, ...TENSORS, ...ABSTRACT, ...SPECIAL].find(t => t.id === id) ?? TOPICS[0]
 /** All boxes with their values. Empty entries stay empty, and entries that were never made get the default. */
 export function filled(t: Topic, f: Fields): Fields {
   const out: Fields = Object.fromEntries(t.boxes.map(b => [b.k, f[b.k] ?? b.or])), all = t.methods(out)

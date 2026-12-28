@@ -3,6 +3,9 @@ import { type Box, exampleOf, type Fields, filled, topicOf } from '../engine/num
 import { PLANS } from '../engine/optimize/topics'
 import { NUMBERS } from '../engine/integers/topics'
 import { DISCRETE } from '../engine/discrete/topics'
+import { ABSTRACT } from '../engine/abstract/topics'
+import { SPECIAL } from '../engine/special/topics'
+import { TENSORS } from '../engine/tensors/topics'
 import { COMPLEX } from '../engine/complex/topics'
 import { SHAPES } from '../engine/shapes/topics'
 import type { TopicId } from '../engine/numerical/types'
@@ -17,8 +20,8 @@ function typeset(b: Box, t: string, topic: TopicId, s: Scope): string {
 }
 /** The topics of the Optimization page. The one without limits is part of the numerical methods, and stands on both lists. */
 export const OPTIMA = [...PLANS, topicOf('optimum')]
-type Home = { workspace: 'numerical' | 'optimize' | 'numbers' | 'discrete' | 'shapes' | 'complex'; k: 'num' | 'opt' | 'nums' | 'disc' | 'shap' | 'comp' }
-const HOMES = new Map<string, Home>([...PLANS.map(t => [t.id, { workspace: 'optimize', k: 'opt' }] as [string, Home]), ...NUMBERS.map(t => [t.id, { workspace: 'numbers', k: 'nums' }] as [string, Home]), ...DISCRETE.map(t => [t.id, { workspace: 'discrete', k: 'disc' }] as [string, Home]), ...SHAPES.map(t => [t.id, { workspace: 'shapes', k: 'shap' }] as [string, Home]), ...COMPLEX.map(t => [t.id, { workspace: 'complex', k: 'comp' }] as [string, Home])])
+type Home = { workspace: 'numerical' | 'optimize' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'; k: 'num' | 'opt' | 'nums' | 'disc' | 'shap' | 'comp' | 'tens' | 'abst' | 'spec' }
+const HOMES = new Map<string, Home>([...PLANS.map(t => [t.id, { workspace: 'optimize', k: 'opt' }] as [string, Home]), ...NUMBERS.map(t => [t.id, { workspace: 'numbers', k: 'nums' }] as [string, Home]), ...DISCRETE.map(t => [t.id, { workspace: 'discrete', k: 'disc' }] as [string, Home]), ...SHAPES.map(t => [t.id, { workspace: 'shapes', k: 'shap' }] as [string, Home]), ...COMPLEX.map(t => [t.id, { workspace: 'complex', k: 'comp' }] as [string, Home]), ...TENSORS.map(t => [t.id, { workspace: 'tensors', k: 'tens' }] as [string, Home]), ...ABSTRACT.map(t => [t.id, { workspace: 'abstract', k: 'abst' }] as [string, Home]), ...SPECIAL.map(t => [t.id, { workspace: 'special', k: 'spec' }] as [string, Home])])
 /** The page of a topic, and the form entry that remembers which topic is open there. */
 export const homeOf = (id: TopicId): Home => HOMES.get(id) ?? { workspace: 'numerical', k: 'num' }
 /** The saved form entries for a topic. Every box is written, so that nothing of an earlier question stays behind. */

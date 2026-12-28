@@ -47,6 +47,9 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
     { id: 'discrete', about: 'Counting, recurrences, generating functions, induction, truth tables, sets, relations and Hasse diagrams.', try: 'solve a(n) = a(n-1) + a(n-2) with a(0) = 0, a(1) = 1' },
     { id: 'shapes', about: 'Triangles, conics, solids, convex hulls, Voronoi diagrams, polygons and curvature. Drag the points and the answer follows.', try: 'voronoi diagram of (0,0), (4,1), (6,5), (3,7), (1,4), (3,3)' },
     { id: 'complex', about: 'Functions of a complex number as colors, with poles, residues, Laurent series, contour integrals and Möbius maps.', try: 'residues of e^z/(z^2 + 1)' },
+    { id: 'tensors', about: 'Index notation, curved coordinates, metrics with their curvature, differential forms, stress and strain, and sensitivities.', try: 'laplacian of 1/r in spherical coordinates' },
+    { id: 'abstract', about: 'Groups, permutations, rings, finite fields, Gröbner bases and topology, with every subgroup and every hole.', try: 'study the group S4' },
+    { id: 'special', about: 'Best curves, optimal control, dynamic programming, heat and waves, information, codes, finance and checks of statements.', try: 'is sin(3x) = 3sin(x) - 4sin(x)^3 an identity' },
     { id: 'automata', about: 'Finite automata, pushdown automata, Turing machines, regular expressions and grammars.', try: 'dfa for (a|b)*abb' },
     { id: 'programs', about: 'Your own steps with loops, conditions, lists and functions, and a guide beside the editor.' },
   ] },
@@ -56,7 +59,7 @@ const BOXES: { tone: string; list: [Workspace, string][] }[] = [
   { tone: 'var(--p0)', list: [['calculator', 'Calculator'], ['cas', 'Solver'], ['matrix', 'Linear algebra'], ['numerical', 'Step by step']] },
   { tone: 'var(--p2)', list: [['graph', 'Curves'], ['graph3d', 'Surfaces'], ['geometry', 'Figures']] },
   { tone: 'var(--p5)', list: [['stats', 'Data and tests'], ['mathbox', 'Experiments']] },
-  { tone: 'var(--p4)', list: [['optimize', 'Best values'], ['numbers', 'Primes and more'], ['networks', 'Graph theory'], ['discrete', 'Count and prove'], ['shapes', 'Points and solids'], ['complex', 'Residues and more'], ['automata', 'Machines'], ['programs', 'Your own code']] },
+  { tone: 'var(--p4)', list: [['optimize', 'Best values'], ['numbers', 'Primes and more'], ['networks', 'Graph theory'], ['discrete', 'Count and prove'], ['shapes', 'Points and solids'], ['complex', 'Residues and more'], ['tensors', 'Curvature and stress'], ['abstract', 'Groups and fields'], ['special', 'Finance, codes, control'], ['automata', 'Machines'], ['programs', 'Your own code']] },
 ]
 const LIVE = ['integral(x*e^x, x, 0, 1)', 'solve(x^2 = 5x - 6, x)', 'sqrt(8) + sqrt(18)', 'diff(x^2*sin(x), x)']
 const WORDS = ['what is 15% of 240', 'derivative of x^2 sin x', 'solve x + y = 3 and x - y = 1', 'area between x^2 and x + 2', 'convert 5 miles to km']
@@ -67,7 +70,7 @@ export function Home() {
   return <div className="home"><div className="home-in">
     <section className="hero" aria-labelledby="hero"><div className="stack">
       <h2 id="hero">One place for all your mathematics</h2>
-      <p>A scientific calculator, a computer algebra system, 2D and 3D graphs, a matrix workbench, statistics, optimization, number theory, graph theory, geometry, complex analysis, programs and more. Type mathematics as in a textbook, or ask in words.</p>
+      <p>A scientific calculator, a computer algebra system, 2D and 3D graphs, a matrix workbench, statistics, optimization, number theory, graph theory, geometry, complex analysis, tensors, abstract algebra, programs and more. Type mathematics as in a textbook, or ask in words.</p>
       <div className="row wrap"><Open id="calculator" main /><a className="btn" href="#features">See all features</a><button className="btn quiet" onClick={() => set({ guide: 'Start here' })}><Icon n="help" size={17} />Read the guide</button></div>
     </div><Live /></section>
 

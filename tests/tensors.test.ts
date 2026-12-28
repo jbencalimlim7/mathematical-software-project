@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest'
+import { emptyScope } from '../src/engine/evaluate'
+import { solveNumerical } from '../src/engine/numerical'
+import type { Fields } from '../src/engine/numerical/topics'
+import type { TopicId } from '../src/engine/numerical/types'
+import { type Arr, cp, sizeOf, timesMode, train, tucker } from '../src/engine/tensors/arrays'
+import { Reader } from '../src/engine/numerical/read'
+import { outer, readForm } from '../src/engine/tensors/fields'
+import { eigenSym } from '../src/engine/tensors/eigen'
+
+const ask = (topic: TopicId, fields: Fields) => solveNumerical({ topic, fields }, emptyScope()), fact = (a: ReturnType<typeof ask>, n: string) => a.facts.find(f => f.name.startsWith(n))
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, ri = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1))
+const grid = (n: number, m: number) => Array.from({ length: n }, () => Array.from({ length: m }, () => ri(-5, 5))), show = (m: number[][]) => m.map(l => l.join(', ')).join('\n'), numbers = (s: string) => [...s.matchAll(/-?\d+(?:\.\d+)?/g)].map(m => +m[0])
+describe('arrays', () => {
+  it('index sums agree with plain loops', () => { for (let t = 0; t < 20; t++) { const A = grid(3, 2), B = grid(2, 4), a = ask('tindex', { method: 'sum', f: 'A_ij B_jk', A: show(A), B: show(B) }), C = A.map(l => B[0].map((_, k) => l.reduce((s, v, j) => s + v * B[j][k], 0))); expect(numbers(a.answer)).toEqual(C.flat()) } for (let t = 0; t < 20; t++) { const [a, b] = grid(2, 3), r = ask('tindex', { method: 'sum', f: 'ε_ijk A_j B_k', A: a.join(', '), B: b.join(', ') }); expect(numbers(r.answer)).toEqual([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]) } })
+  it('the identity for two Levi-Civita symbols', () => { const e = ask('tindex', { method: 'sum', f: 'ε_ijk ε_ilm - δ_jl δ_km + δ_jm δ_kl' }); expect(JSON.stringify(e)).not.toMatch(/"-?[1-9]\d*"\]\]/); expect(ask('tindex', { method: 'sum', f: 'ε_ijk ε_ijk' }).answer).toBe('6'); expect(ask('tindex', { method: 'sum', f: 'δ_ii' }).answer).toBe('3') })
+  it('raising undoes lowering', () => { const low = ask('tindex', { method: 'shift', A: '3, 5', g: '2, 1\n1, 2', at: '1', way: 'down' }); expect(numbers(low.answer.split('=')[1])).toEqual([11, 13]); expect(numbers(ask('tindex', { method: 'shift', A: '11, 13', g: '2, 1\n1, 2', at: '1', way: 'up' }).answer.split('=')[1])).toEqual([3, 5]) })
+  it('explains index mistakes', () => { for (const f of ['A_iii', 'A_ij + B_jk', 'A_', 'C_i = A_jk']) expect(() => ask('tindex', { method: 'sum', f, A: '1, 2\n3, 4', B: '1, 2\n3, 4' }), f).toThrow(); expect(() => ask('tops', { method: 'reshape', A: '1, 2, 3', size: '2, 2' })).toThrow(/3 numbers/) })
+  const back = (G: Arr, U: number[][][]) => U.reduce((t, m, k) => timesMode(t, m, k), G), gap = (a: number[], b: number[]) => Math.sqrt(a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0) / a.reduce((s, v) => s + v * v, 0))
+  it('decompositions give the array back', () => {
+    const d = [3, 4, 2], T: Arr = { d, a: Array.from({ length: sizeOf(d) }, () => rnd() - 0.5) }, K = tucker(T, d); expect(gap(T.a, back(K.G, K.U).a)).toBeLessThan(1e-12); const small = tucker(T, [2, 2, 2]); expect(gap(T.a, back(small.G, small.U).a)).toBeCloseTo(small.err / Math.sqrt(T.a.reduce((s, v) => s + v * v, 0)), 8)
+    const chain = (c: Arr[]) => { let M = [[1]]; for (const G of c) M = M.flatMap(row => Array.from({ length: G.d[1] }, (_, i) => Array.from({ length: G.d[2] }, (_, q) => row.reduce((s, v, p) => s + v * G.a[(p * G.d[1] + i) * G.d[2] + q], 0)))); return M.map(l => l[0]) }; expect(gap(T.a, chain(train(T, 1e-12).cores))).toBeLessThan(1e-12); for (const eps of [0.1, 0.3, 0.6]) expect(gap(T.a, chain(train(T, eps).cores))).toBeLessThanOrEqual(eps + 1e-12)
+    const F = d.map(n => Array.from({ length: n }, () => [rnd(), rnd()])), a: number[] = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 2; k++) a.push([0, 1].reduce((s, r) => s + F[0][i][r] * F[1][j][r] * F[2][k][r], 0)); expect(cp({ d, a }, 2).err).toBeLessThan(1e-3)
+  })
+  it('eigenvalues of symmetric matrices', () => { for (let t = 0; t < 30; t++) { const n = ri(1, 6), g = grid(n, n), m = g.map((l, i) => l.map((v, j) => v + g[j][i])), { values, vectors } = eigenSym(m); expect(values.reduce((a, b) => a + b, 0)).toBeCloseTo(m.reduce((s, l, i) => s + l[i], 0), 9); expect(values.reduce((a, b) => a + b * b, 0)).toBeCloseTo(m.flat().reduce((s, v) => s + v * v, 0), 7); expect(vectors.length).toBe(n) } })
+})
+describe('curved spaces', () => {
+  it('the Laplacian agrees with x, y, z', () => { for (const [sys, f, want] of [['spherical', 'r^2 cos(theta)^2', '2'], ['cylindrical', 'r^3 cos(theta)^3', '6 r cos(theta)'], ['polar', 'r^4', '16 r^2'], ['spherical', 'r^2', '6'], ['parabolic', '(u^2 - v^2)^2', '8']] as const) { const a = ask('curvi', { method: 'laplace', sys, f }), d = ask('identity', { method: 'check', s: `${a.store || '0'} = ${want}`, dom: 'real' }); expect(d.answer, `${sys} ${f}: ${a.answer}`).toBe('\\text{true}') } })
+  it('known curvatures', () => { for (const [q, g, R] of [['x, y', '1/y^2, 1/y^2', 'R=-2'], ['r, t', '1, r^2', 'R=0'], ['r, t', '1, sinh(r)^2', 'R=-2'], ['a, b, c', '1, sin(a)^2, sin(a)^2 sin(b)^2', 'R=6'], ['x, y, z', '1/z^2, 1/z^2, 1/z^2', 'R=-6']]) expect(ask('metric', { method: 'metric', q, g }).answer, g).toBe(R) }, 20000)
+  it('forms', () => { const v = ['x', 'y', 'z']; for (const w of ['x^2 y dx + sin(x y) dy + z x dz', 'x y^2 z + e^(x z)', 'x^2 z dx ∧ dy + y z dy ∧ dz']) { const a = outer(readForm(w, new Reader({}, emptyScope(), true), v).f, v); expect(a.size).toBeGreaterThan(0); expect(outer(a, v).size).toBe(0) } expect(ask('forms', { method: 'wedge', q: 'x, y', w: 'dx', w2: 'dx' }).answer).toBe('0'); expect(ask('forms', { method: 'wedge', q: 'x, y', w: 'dy', w2: 'dx' }).answer).toMatch(/^-/); const hole = ask('forms', { method: 'd', q: 'x, y', w: '-y/(x^2 + y^2) dx + x/(x^2 + y^2) dy' }); expect(hole.answer).toBe('0'); expect(JSON.stringify(hole)).toMatch(/hole/) })
+})
+describe('bodies and sensitivities', () => {
+  it('principal stresses keep the invariants', () => { for (let t = 0; t < 20; t++) { const g = grid(3, 3), s = g.map((l, i) => l.map((v, j) => v + g[j][i])), v = [...ask('stress', { method: 'stress', s: show(s) }).answer.matchAll(/=(-?[\d.]+)/g)].map(m => +m[1]), det = s[0][0] * (s[1][1] * s[2][2] - s[1][2] ** 2) - s[0][1] * (s[0][1] * s[2][2] - s[1][2] * s[0][2]) + s[0][2] * (s[0][1] * s[1][2] - s[1][1] * s[0][2]); expect(v[0] + v[1] + v[2]).toBeCloseTo(s[0][0] + s[1][1] + s[2][2], 5); expect(v[0] * v[1] * v[2]).toBeCloseTo(det, 3) } })
+  it('Hooke there and back', () => { const e = ask('stress', { method: 'hooke', s: '100, 20, -30, 5, 6, 7', E: '1000', nu: '1/4', way: 'strain' }), s = ask('stress', { method: 'hooke', s: e.store!.replace(/^\[\[|\]\]$/g, '').replace(/\], \[/g, '\n'), E: '1000', nu: '1/4', way: 'stress' }); expect(s.answer.replace(/\s/g, '')).toContain('100&5&7\\\\5&20&6\\\\7&6&-30') })
+  it('slopes of a solution', () => { const a = ask('tsens', { method: 'model', ode: "x' = -k x", pars: 'k = 2', start: 'x = 3', T: '1' }); expect(a.answer).toMatch(/0\.40600/); expect(JSON.stringify(a.tables)).toMatch(/-0\.40600|−0\.40600/) })
+  it('parameters that cannot be told apart', () => { expect(JSON.stringify(ask('tsens', { method: 'fit', ode: "x' = -(a + b) x", pars: 'a = 0.5, b = 0.5', start: 'x = 5', data: '1, 1\n2, 0.2\n3, 0.05' }).warnings).length).toBeGreaterThan(10) })
+  it('has the facts of a drawing', () => { const a = ask('stress', { method: 'stress', s: '80, 0, 40' }); expect(a.drawings?.length).toBe(1); expect(fact(a, 'von Mises') ?? fact(a, 'Von Mises')).toBeTruthy() })
+})

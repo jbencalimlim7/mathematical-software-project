@@ -18,7 +18,8 @@ function gather(e: Expr): Expr {
   const low = all.map(p => (p!.e as Of<'num'>).v).reduce((p, q) => (q.cmp(p) < 0 ? q : p)), out = pow_(b, num(low)), rest = simplifyFull(expand(add_(...x.a.map(t => mul_(t, pow_(b, num(low.neg())))))))
   return mul_(out, rest)
 }
-const shorter = (e: Expr) => { const s = simplifyFull(gather(simplifyFull(e))), c = [s]; for (const f of [expand, factorExpr]) try { c.push(f(s)) } catch (err) { if (!(err instanceof MathError)) throw err } return c.reduce((p, q) => (toText(q).length < toText(p).length ? q : p)) }
+/** The shortest of the simplified, expanded and factored forms. */
+export const shorter = (e: Expr) => { const s = simplifyFull(gather(simplifyFull(e))), c = [s]; for (const f of [expand, factorExpr]) try { c.push(f(s)) } catch (err) { if (!(err instanceof MathError)) throw err } return c.reduce((p, q) => (toText(q).length < toText(p).length ? q : p)) }
 const d = (e: Expr, v: string) => shorter(diff(e, v))
 export const gradient = (f: Expr, vars: string[]) => vars.map(v => d(f, v))
 export const divergence = (F: Expr[], vars = AXES) => shorter(add_(...F.map((p, i) => diff(p, vars[i]))))

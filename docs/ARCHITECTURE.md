@@ -107,6 +107,13 @@ The fields of the Statistics pages live in the store as one record of text (`for
 - [engine/complex/](../src/engine/complex) has `plane.ts`, which compiles an expression to a function on pairs of numbers, and `analysis.ts`. The main engine treats letters as real, so conj, re, im and abs are found before anything is simplified, and a simplified form is used only when it has the same values in the complex plane.
 - Answers add `drawings` (points, lines and areas, where `move` lets points be dragged) and `hues` (a function as colors). [Figures.tsx](../src/ui/Figures.tsx) draws them. The words are in `shapes.ts` and `complex.ts` of [src/nl/](../src/nl).
 
+## Tensors, abstract algebra and specialised solvers
+
+- [engine/tensors/](../src/engine/tensors): `arrays.ts` (arrays, index notation, decompositions), `fields.ts` (coordinates, metrics, forms, on expressions), `bodies.ts` (stress, inertia, sensitivities) and `eigen.ts`.
+- [engine/abstract/](../src/engine/abstract): `groups.ts` works on multiplication tables, and on a chain of stabilizers for large permutation groups. `rings.ts` has polynomials modulo p, finite fields and Gröbner bases. `spaces.ts` stores sets of points as bits, and finds homology with the Smith normal form on `bigint`.
+- [engine/special/](../src/engine/special): `control.ts` (variations, control, dynamic programming, separation), `inform.ts` (information, codes, statements) and `money.ts`. In `solveIdentity` a proof by rewriting always wins over a trial, and a counterexample must agree at 40 and at 160 digits.
+- The pages are lists of topics like the others. The words are in `tensors.ts`, `abstract.ts` and `special.ts` of [src/nl/](../src/nl).
+
 ## Geometry, programs and the Math Box
 
 - [geometry.ts](../src/engine/geometry.ts): a figure is a list of objects, and each one names the earlier objects that it is built from. `shapes()` works all of them out in one pass, so moving a point is only a change to its coordinates. `Builder` adds objects, for the tools and for typed lines alike; the ready-made figures are typed lines.

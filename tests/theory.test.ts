@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { ABSTRACT } from '../src/engine/abstract/topics'
 import { COMPLEX } from '../src/engine/complex/topics'
 import { DISCRETE } from '../src/engine/discrete/topics'
 import { SHAPES } from '../src/engine/shapes/topics'
+import { SPECIAL } from '../src/engine/special/topics'
+import { TENSORS } from '../src/engine/tensors/topics'
 import { emptyScope, evaluate } from '../src/engine/evaluate'
 import { factorsOf, nextPrime, polyRootsMod, primality, primesIn } from '../src/engine/integers/core'
 import { NUMBERS } from '../src/engine/integers/topics'
@@ -12,14 +15,14 @@ import { isPrime } from '../src/engine/rational'
 import { interpret } from '../src/nl/interpret'
 import { homeOf, numericalFields, numericalForm } from '../src/state/numerical'
 
-const ALL = [...NUMBERS, ...DISCRETE, ...SHAPES, ...COMPLEX], ask = (topic: TopicId, f: Fields) => solveNumerical({ topic, fields: filled(topicOf(topic), f) }, emptyScope()), calc = (t: string) => evaluate(t, emptyScope()).main.text, all = (a: object) => JSON.stringify(a)
+const ALL = [...NUMBERS, ...DISCRETE, ...SHAPES, ...COMPLEX, ...TENSORS, ...ABSTRACT, ...SPECIAL], ask = (topic: TopicId, f: Fields) => solveNumerical({ topic, fields: filled(topicOf(topic), f) }, emptyScope()), calc = (t: string) => evaluate(t, emptyScope()).main.text, all = (a: object) => JSON.stringify(a)
 describe('every example', () => {
   it.each(ALL.flatMap(t => t.examples.map((_, i) => [t.id, i] as const)))('%s %i gives a clean answer, also from the page', (id, i) => {
     const t = topicOf(id), f = exampleOf(t, i), a = solveNumerical({ topic: id, fields: f }, emptyScope()), b = solveNumerical({ topic: id, fields: numericalFields(numericalForm(id, f), id) }, emptyScope())
     expect(a.answer.length).toBeGreaterThan(0); expect(a.say.length).toBeGreaterThan(0); expect(all(a)).not.toMatch(/undefined|NaN|\[object/); expect(b.answer).toBe(a.answer); expect(b.asked).toBe(a.asked)
     expect(all([a.say, a.notes, a.warnings, a.facts.map(q => [q.name, q.tip]), a.proof])).not.toContain('—')
   })
-  it('puts every topic on its own page', () => { for (const t of NUMBERS) expect(homeOf(t.id).workspace).toBe('numbers'); for (const t of DISCRETE) expect(homeOf(t.id).workspace).toBe('discrete'); for (const t of SHAPES) expect(homeOf(t.id).workspace).toBe('shapes'); for (const t of COMPLEX) expect(homeOf(t.id).workspace).toBe('complex'); expect(new Set(ALL.map(t => t.id)).size).toBe(ALL.length) })
+  it('puts every topic on its own page', () => { for (const t of NUMBERS) expect(homeOf(t.id).workspace).toBe('numbers'); for (const t of DISCRETE) expect(homeOf(t.id).workspace).toBe('discrete'); for (const t of SHAPES) expect(homeOf(t.id).workspace).toBe('shapes'); for (const t of COMPLEX) expect(homeOf(t.id).workspace).toBe('complex'); for (const [l, w] of [[TENSORS, 'tensors'], [ABSTRACT, 'abstract'], [SPECIAL, 'special']] as const) for (const t of l) expect(homeOf(t.id).workspace).toBe(w); expect(new Set(ALL.map(t => t.id)).size).toBe(ALL.length) })
   it('explains wrong input', () => { const bad: [TopicId, Fields][] = [['factor', { method: 'auto', n: '2.5' }], ['modular', { method: 'inverse', a: '6', m: '9' }], ['divisor', { method: 'euclid', n: 'x' }], ['logic', { method: 'table', f: 'p ∧' }], ['sets', { method: 'expr', A: '1', f: 'A ∪' }], ['recurrence', { method: 'rule', f: 'a(n) = a(n-1) + a(n-2)', starts: '1' }], ['cipher', { method: 'rsa', p: '60', q: '53', e: '17', msg: '65' }]]; for (const [t, f] of bad) { let a; try { a = ask(t, f) } catch (e) { expect((e as Error).name, t).toBe('MathError'); expect((e as Error).message.length).toBeGreaterThan(10); continue } expect(a.warnings.length + a.say.length, t).toBeGreaterThan(5) } })
 })
 describe('whole numbers against slow and simple methods', () => {
