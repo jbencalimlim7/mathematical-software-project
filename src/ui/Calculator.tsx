@@ -20,7 +20,9 @@ export function Calculator() {
     const t = field.current?.get() ?? tex
     if (!t.trim() || useStore.getState().busy) return
     at.current = -1
-    if (await calculate(t)) field.current?.set('')
+    // The line is empty at once, so that the next one can be typed while this one is worked out
+    field.current?.set('')
+    if (!await calculate(t) && !field.current?.get().trim()) field.current?.set(t)
   }
   const replay = (d: -1 | 1) => {
     const h = useStore.getState().history.filter(e => !e.words), i = at.current < 0 ? (d < 0 ? h.length - 1 : -1) : at.current + d
