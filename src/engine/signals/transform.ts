@@ -14,7 +14,7 @@ const w = sym(W), iw = mul_(I, w), S = 'zs_', s = sym(S)
 
 // ------------------------------------------------------------ powers times exponentials
 /** c / (s − (re + i·im))^k */
-interface Term { c: Expr; re: Expr; im: Expr; k: number }
+export interface Term { c: Expr; re: Expr; im: Expr; k: number }
 const pole = (t: Term) => simplify(add_(t.re, mul_(I, t.im))), near = (a: Expr, b: Expr) => zero(sub_(a, b))
 /** A sum of such terms as one quotient. Poles that belong together make one real factor. */
 export function together(list: Term[], put: Expr): { n: Expr; d: Expr } | null {
@@ -93,9 +93,9 @@ function byPieces(f: Expr, t: string): { e: Expr; d: Impulse[] } | null {
 const join = (d: Impulse[]): Impulse[] => { const out: Impulse[] = []; for (const q of d) { const o = out.find(p => p.n === q.n && near(p.at, q.at)); if (o) o.c = add_(o.c, q.c); else out.push({ ...q }) } return out.map(q => ({ ...q, c: simplify(expand(q.c)) })).filter(q => !zero(q.c)) }
 
 // ------------------------------------------------------------ quotients of polynomials
-interface Root { re: Expr; im: Expr; m: number; v: [number, number] }
+export interface Root { re: Expr; im: Expr; m: number; v: [number, number] }
 /** The roots of a polynomial that is given by its factors, each one of degree one or two. */
-function rootsOf(d: Expr, t: string): { roots: Root[]; lead: Expr } | null {
+export function rootsOf(d: Expr, t: string): { roots: Root[]; lead: Expr } | null {
   const roots: Root[] = []
   let lead: Expr = ONE
   // A formula in iω has real numbers after the change to s = iω. A root r there stands for the root −ir.

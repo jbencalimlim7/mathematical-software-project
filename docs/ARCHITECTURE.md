@@ -155,6 +155,8 @@ Units: [engine/units.ts](../src/engine/units.ts) holds the one list of units, ea
 
 Signals: [engine/signals](../src/engine/signals) holds the Fourier and Signals page. `pieces.ts` splits a formula with |t|, steps and pulses into smooth pieces, `transform.ts` has the rules for exact transforms, and `series.ts` integrates each piece for the coefficients of a series. `fft.ts` has the fast transform (powers of two directly, other lengths by Bluestein), windows and convolution, and `filters.ts` designs filters from poles and zeros and runs them in sections of order two. `formula.ts` and `work.ts` turn these into answers.
 
+Transforms: [engine/transforms](../src/engine/transforms) holds the Laplace and Z-Transforms page, on top of the pieces of the signals engine. `fractions.ts` finds exact partial fractions, or decimal ones when the roots have no formula. `laplace.ts` and `zeta.ts` have the rules for each transform and its inverse, with the region of convergence. `solve.ts` turns them into answers and checks each one in a second way: an integral, long division, or the equation itself.
+
 A page that is a list of topics is entered once, in [engine/workbenches.ts](../src/engine/workbenches.ts). [engine/model/](../src/engine/model) is the newest example. A box with `slide` gets a slider, and `runLive` in [state/actions.ts](../src/state/actions.ts) solves again while it moves. The charts of the data table are prepared in [state/charts.ts](../src/state/charts.ts), without drawing, and drawn in [Dataviz.tsx](../src/ui/Dataviz.tsx).
 
 1. Add functions to the registry in [src/engine/functions.ts](../src/engine/functions.ts). They become available in the calculator, graphs, matrices and natural language.

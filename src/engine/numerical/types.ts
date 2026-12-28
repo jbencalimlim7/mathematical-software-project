@@ -1,9 +1,11 @@
 /** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
-export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId | SignalId
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId | SignalId | LaplaceId
 /** The pages that are lists of topics, as in workbenches.ts. */
-export type BenchId = 'units' | 'signals' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
+export type BenchId = 'units' | 'signals' | 'transforms' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
 /** The topics of the Engineering Units page. */
 export type UnitId = 'uconvert' | 'uwork' | 'ucheck' | 'usolve' | 'ugroups' | 'udigits' | 'ulist'
+/** The topics of the Laplace and Z page. */
+export type LaplaceId = 'laplace' | 'ztrans' | 'solvewith' | 'transfer' | 'laws'
 /** The topics of the Fourier and Signals page. */
 export type SignalId = 'ftrans' | 'fseries' | 'spectrum' | 'psd' | 'stft' | 'convolve' | 'filter' | 'sampling'
 /** The topics of the Mathematical Modeling page. */
@@ -26,7 +28,7 @@ export type SpecialId = 'variation' | 'lqr' | 'dynprog' | 'separate' | 'entropy'
 export type ComplexId = 'cderiv' | 'cpicture' | 'csingular' | 'cseries' | 'contour' | 'czeros' | 'mobius' | 'realint'
 export interface NumQuery { topic: TopicId; fields: Record<string, string> }
 /** `main` is the chosen method, `other` the one it is compared with, and `true` a reference. */
-export interface Series { name: string; points: [number, number][]; look: 'main' | 'other' | 'true' | 'third'; dots?: boolean; line?: boolean; /** A color of the set for many series, from 0 to 7, in place of the one of its look. */ hue?: number }
+export interface Series { name: string; points: [number, number][]; look: 'main' | 'other' | 'true' | 'third'; dots?: boolean; line?: boolean; /** A line from zero up to each point, for a sequence. */ stem?: boolean; /** A color of the set for many series, from 0 to 7, in place of the one of its look. */ hue?: number }
 export interface Plot { title: string; xLabel: string; yLabel?: string; logX?: boolean; logY?: boolean; whole?: boolean; /** Show every height, also a single high peak. */ full?: boolean; /** Shade between the first line and zero. */ area?: boolean; series: Series[]; note?: string }
 /** A cell is text, or a number with the digits that make sense for its column. */
 export interface Table { title: string; head: string[]; digits: number[]; rows: (string | number)[][]; note?: string; /** The row of the chosen method. */ chosen?: number }
@@ -42,7 +44,7 @@ export interface Pattern { title: string; cells: number[][]; colors: number; nam
 export interface Diagram { title: string; nodes: { name: string; x: number; y: number; look?: 'main' | 'dim' }[]; edges: { from: number; to: number; label?: string }[]; directed?: boolean; note?: string }
 export type Look = Series['look'] | 'dim'
 /** Points, lines and areas in the plane, with the same scale in both directions. `stretch` gives up that rule, and `bare` leaves out the axes. */
-export interface Drawing { title: string; shapes: ({ t: 'dot'; p: [number, number]; name?: string; look: Look } | { t: 'line'; p: [number, number][]; closed?: boolean; fill?: boolean; /** Only the area, without its border. */ soft?: boolean; look: Look; name?: string; arrow?: boolean })[]; /** What to show, as left, bottom, right, top. */ box?: [number, number, number, number]; stretch?: boolean; bare?: boolean; note?: string; /** The points that can be moved, and the box they were typed in. */ move?: { k: string; at: [number, number][]; names?: string[] } }
+export interface Drawing { title: string; shapes: ({ t: 'dot'; p: [number, number]; name?: string; look: Look; /** A pole is a cross, and a zero is a ring. */ mark?: 'cross' | 'ring' } | { t: 'line'; p: [number, number][]; closed?: boolean; fill?: boolean; /** Only the area, without its border. */ soft?: boolean; look: Look; name?: string; arrow?: boolean })[]; /** What to show, as left, bottom, right, top. */ box?: [number, number, number, number]; stretch?: boolean; bare?: boolean; note?: string; /** The points that can be moved, and the box they were typed in. */ move?: { k: string; at: [number, number][]; names?: string[] } }
 /** A complex function as colors: the hue is the angle of the value, and rings mark its size. Row j is y[j], from below. */
 export interface Hues { title: string; box: [number, number, number, number]; n: number; arg: number[]; size: number[]; marks: { at: [number, number]; name: string; kind: 'zero' | 'pole' | 'other' }[]; note?: string }
 /** A solution that changes with time, one list of values for each time. */
@@ -64,6 +66,8 @@ export interface NumAnswer {
   plots: Plot[]; tables: Table[]; field?: Field; film?: Film; region?: Region; proof?: Proof; pattern?: Pattern; diagram?: Diagram; drawings?: Drawing[]; hues?: Hues
   /** The tables of a method that works by hand, in their order. */
   steps?: Table[]
+  /** The formulas of the facts are part of the way, so they are not folded away. */
+  open?: boolean
   /** Expressions for the 2D graph. */
   graph: string[]
 }

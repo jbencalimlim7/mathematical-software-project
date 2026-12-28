@@ -137,13 +137,13 @@ function Answer({ a, old, move }: { a: NumAnswer; old: boolean; move: (k: string
     {e && <p className="num-error"><span className={`tag ${e.kind === 'known' ? 'exact' : 'approximate'}`}>{e.kind === 'known' ? 'Error' : 'Estimated error'}</span> <b className="num">{tiny(e.value)}</b>{e.relative !== null && Number.isFinite(e.relative) && e.value >= 2e-16 && <span className="dim num"> or {e.relative < 2e-16 ? 'less than 2e−14' : fmt(100 * e.relative, 2)}% of the value</span>}</p>}
     {a.proof && <p className="num-error"><span className={`tag ${SURE[a.proof.level][1]}`}>{a.proof.tag ?? SURE[a.proof.level][0]}</span> {a.proof.text}</p>}
     {a.warnings.map(w => <p key={w} className="warn">{w}</p>)}
-    {!!a.facts.length && <Facts wide rows={a.facts.filter(f => !f.tex).map(f => [f.name, typeof f.value === 'number' ? fmt(f.value, f.digits) : f.value, f.tip])} />}
-    {!a.steps && forms}
+    {a.facts.some(f => !f.tex) && <Facts wide rows={a.facts.filter(f => !f.tex).map(f => [f.name, typeof f.value === 'number' ? fmt(f.value, f.digits) : f.value, f.tip])} />}
+    {(!a.steps || a.open) && forms}
     {a.diagram && <DiagramChart d={a.diagram} />}
     <div className="charts">{a.pattern && <PatternChart p={a.pattern} />}{a.drawings?.map(d => <DrawingChart key={d.title} d={d} onMove={move} />)}{a.hues && <HuesChart h={a.hues} />}{a.region && <RegionChart r={a.region} />}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
     {a.notes.map(n => <p key={n} className="small dim">{n}</p>)}
     {[...a.tables].reverse().map((t, i) => i ? <details key={t.title} className="num-more"><summary>{t.title}</summary><Rows t={t} /></details> : <section key={t.title} className="stack"><h3>{t.title}</h3><Rows t={t} /></section>)}
-    {a.steps && forms.length > 0 && <details className="num-more"><summary>Other ways to write the problem</summary><div className="stack">{forms}</div></details>}
+    {a.steps && !a.open && forms.length > 0 && <details className="num-more"><summary>Other ways to write the problem</summary><div className="stack">{forms}</div></details>}
     {!!a.steps?.length && <details className="num-more"><summary>Every step of the method ({a.steps.length} {a.steps.length === 1 ? 'table' : 'tables'})</summary><div className="stack">{a.steps.map(t => <section key={t.title} className="stack"><h3>{t.title}</h3><Rows t={t} /></section>)}</div></details>}
     <div className="row wrap">
       {!!a.graph.length && <button className="btn s" onClick={() => showGraph({ items: a.graph, three: a.graph[0].startsWith('z') })}><Icon n="graph" size={15} />Graph</button>}

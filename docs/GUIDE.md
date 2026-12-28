@@ -54,6 +54,7 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Charts | Data visualization: bars, lines, shares, heat maps and more from your table | Advanced menu, or Home |
 | Units | Engineering units: convert, calculate and solve with units, check equations | Engineering menu |
 | Signals | Fourier transforms and series, spectra, spectrograms, convolution, filters and sampling | Engineering menu |
+| Laplace and Z | Laplace and Z-transforms, equations solved with them, and transfer functions | Engineering menu |
 | Modeling | Mathematical modeling: growth, motion, epidemics, waiting lines and your own equations, with sliders | Advanced menu |
 | Numbers | Number theory: primes, remainders, whole-number equations | Advanced menu |
 | Networks | Graph theory: draw nodes and edges, find paths, trees and flows | Advanced menu |
@@ -83,7 +84,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 |---|---|
 | Features | Every part of the app, and the page **All features** |
 | Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
-| Engineering | Engineering units, Fourier and signals |
+| Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -1135,6 +1136,78 @@ The FFT takes the signal as if it repeated for ever. When the signal does not en
 ### Sampling too slowly
 
 - Try: `alias of 900 Hz sampled at 1000 Hz`
+
+## Laplace and Z-transforms
+
+The Laplace transform turns a signal `f(t)` into a function `F(s)`, and the Z-transform turns a sequence `x(n)` into `X(z)`. Differential and difference equations become ordinary algebra on the way. Open the page from the **Engineering** menu.
+
+### Solve a differential equation with Laplace
+
+1. Open **Engineering**, then **Laplace and Z**, and choose **Solve equations**.
+2. Write the equation, such as `y'' + 3y' + 2y = e^(-t)`.
+3. Write the starting values at 0, such as `y(0) = 1, y'(0) = 0`. A value that you leave out counts as 0.
+4. Select **Solve**. You see the transformed equation, Y(s), its partial fractions and the solution.
+
+- Try: `solve y'' + 3y' + 2y = e^(-t), y(0) = 1, y'(0) = 0 using Laplace transforms`
+- Try: `solve y'' + 4y = u(t-2) using Laplace transforms`
+
+The page puts the solution back into the equation and says whether both sides agree.
+
+### Which transform topic?
+
+| You want to | Topic |
+|---|---|
+| Transform a signal, or go back from F(s) | Laplace transform |
+| Transform a sequence, or go back from X(z) | Z-transform |
+| Solve a differential or difference equation | Solve equations |
+| See if a system is stable, and how it answers | Transfer function |
+| Look up a pair, or check a law | Tables and laws |
+
+### Laplace transform
+
+- Try: `Laplace transform of t e^(-2t)`
+- Try: `inverse Laplace transform of (s+3)/((s+1)(s+2))`
+- Try: `two-sided Laplace transform of e^(-abs(t))`
+
+The **region of convergence** tells for which `s` the integral has a value. It is the shaded part of the drawing. A two-sided transform needs it, because two different signals can have the same formula. To choose a region for the way back, write one value of Re s that lies in it.
+
+- Try: `inverse Laplace transform of 1/((s+1)(s-2)) for -1 < Re(s) < 2`
+
+The page also gives the values at the start and at the end from the limit theorems. It says when a theorem does not apply. When no rule fits, it calculates with numbers and says so.
+
+### Z-transform
+
+Write a formula of `n`, or a list such as `1, 2, 3`. Here `u(n)` is 1 from n = 0 on, and `delta(n)` is 1 only at n = 0.
+
+- Try: `Z-transform of (1/2)^n`
+- Try: `inverse Z-transform of z/((z-1)(z-1/2))`
+- Try: `inverse Z-transform of z/((z-1/2)(z-3)) for 0.5 < |z| < 3`
+
+The first values are calculated in two ways: from the formula and by long division.
+
+### Difference equations
+
+A difference equation links neighbors of a sequence. Give the starting values from `y(0)` on, or the values before 0, such as `y(-1) = 2`.
+
+- Try: `solve the difference equation y(n+2) = y(n+1) + y(n), y(0) = 0, y(1) = 1`
+- Try: `solve y(n) - 0.5 y(n-1) = u(n) using Z-transforms`
+
+### Transfer function
+
+Write the equation with the output `y` and the input `x`. The answer shows the poles, the zeros, whether the system is stable, and how it answers to an impulse, a step and waves of any frequency.
+
+- Try: `transfer function of y'' + 2y' + 10y = 10x`
+- Try: `transfer function of y(n) - 0.5 y(n-1) = x(n)`
+- Try: `step response of 1/(s^2+s+1)`
+
+A system in `s` is stable when every pole has a real part below 0. A system in `z` is stable when every pole lies inside the circle with the radius 1.
+
+### Tables and laws
+
+- Try: `table of Laplace transforms`
+- Try: `properties of the Z-transform`
+
+The laws are tested with your own functions: once directly, and once by the law.
 
 ## Mathematical modeling
 

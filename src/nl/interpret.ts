@@ -22,6 +22,7 @@ import { shapes } from './shapes'
 import { special } from './special'
 import { charts } from './charts'
 import { modeling } from './modeling'
+import { laplace } from './laplace'
 import { signals } from './signals'
 import { conversion, measures } from './units'
 import { tensors } from './tensors'
@@ -63,7 +64,7 @@ const MATRIX_OPS: [RegExp, string][] = [
   [/\bmatrix\s+exponential\b|\bexponential\b/, 'expm'], [/\bmatrix\s+log(?:arithm)?\b/, 'logm'], [/\bmatrix\s+square\s+root\b/, 'sqrtm'],
 ]
 const LATER: [RegExp, string][] = [
-  [/\b(?:laplace|z)[\s-]transform\b/, 'Transforms come with the engineering and transforms phase'],
+  [/\bwavelets?\b/, 'Wavelets come with a later engineering part'],
 ]
 const FILLER = /^(?:(?:hey|hi|ok|okay|so|now|and|then|please|also|could you|can you|would you|will you|kindly|i want to|i want|i need to|i need|i'd like to|help me|let's|let us|show me|tell me|give me|find me)\b[\s,]*)+/i
 const REF = /\b(?:(?:this|that|the)\s+(?:result|answer|last (?:one|result|answer)|expression|function|equation|matrix)|it|that|this)\b/i
@@ -98,7 +99,7 @@ export function interpret(input: string, ctx: NlContext): Intent {
   if (best) return best
   const method = numerical(s, read)
   if (method) return method
-  const machine = automata(s) ?? graphs(s) ?? signals(s) ?? measures(s, Object.keys(ctx.scope.vars)) ?? numbers(s, read) ?? discrete(s, read) ?? shapes(s, read) ?? complex(s, read) ?? tensors(s, read) ?? abstract(s, read) ?? special(s, read) ?? modeling(s) ?? charts(s, ctx.columns ?? [])
+  const machine = automata(s) ?? graphs(s) ?? laplace(s) ?? signals(s) ?? measures(s, Object.keys(ctx.scope.vars)) ?? numbers(s, read) ?? discrete(s, read) ?? shapes(s, read) ?? complex(s, read) ?? tensors(s, read) ?? abstract(s, read) ?? special(s, read) ?? modeling(s) ?? charts(s, ctx.columns ?? [])
   if (machine) return machine
   const ode = odeIntent(s)
   if (ode) return ode

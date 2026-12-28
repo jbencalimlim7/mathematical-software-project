@@ -152,7 +152,7 @@ export function pieces(e: Expr, t: string): Piece[] | null {
   const s = split(e, t)
   if (!s) return null
   const out: Piece[] = []
-  for (const p of s) { const atoms = atomsOf(p.f, t); if (!atoms) return null; if (atoms.length) out.push({ from: p.from, to: p.to, f: p.f, atoms }) }
+  for (const p of s) { const atoms = atomsOf(p.f, t); if (!atoms) return null; if (atoms.some(a => !zero(a.c))) out.push({ from: p.from, to: p.to, f: p.f, atoms }) }
   return out
 }
 /** Whether the formula has parts that jump or bend, or an impulse. */
