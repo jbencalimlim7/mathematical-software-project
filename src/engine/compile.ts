@@ -25,6 +25,11 @@ const gcd = (...a: number[]) => a.reduce((x, y) => { x = Math.abs(x); y = Math.a
 /** Runtime for generated code. */
 const M = {
   gamma, erf, gcd,
+  step: (x: number) => (x > 0 ? 1 : x < 0 ? 0 : 0.5),
+  rect: (x: number) => { const a = Math.abs(x); return a < 0.5 ? 1 : a > 0.5 ? 0 : 0.5 },
+  sinc: (x: number) => (x ? Math.sin(Math.PI * x) / (Math.PI * x) : 1),
+  square: (x: number) => { const s = Math.sin(x); return Math.abs(s) < 1e-14 ? 0 : Math.sign(s) },
+  saw: (x: number) => { const q = x / (2 * Math.PI); return 2 * (q - Math.floor(q)) - 1 },
   lcm: (...a: number[]) => a.reduce((x, y) => (x && y ? Math.abs(x * y) / gcd(x, y) : 0)),
   beta: (a: number, b: number) => (gamma(a) * gamma(b)) / gamma(a + b),
   mod: (a: number, b: number) => a - b * Math.floor(a / b),

@@ -38,8 +38,9 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
     { id: 'charts', about: 'Import or type a table and draw bars, lines, areas, bubbles, shares, heat maps and more. Every chart can be saved as a picture.', try: 'bar chart of score' },
     { id: 'mathbox', about: 'Dice, coins, a number line, the unit circle and sequences.', try: 'roll 2 dice 500 times' },
   ] },
-  { name: 'Engineering', about: 'Calculations with units, for physics and engineering.', list: [
+  { name: 'Engineering', about: 'Units, signals and transforms, for physics and engineering.', list: [
     { id: 'units', about: 'Convert more than 150 units with every prefix, calculate and solve with units, and check that an equation fits. Numbers keep their units on the way.', try: 'convert 32 psi to kPa' },
+    { id: 'signals', about: 'Exact Fourier transforms and series, spectra with the FFT, spectrograms, convolution, digital filters and sampling, with a chart for every result.', try: 'Fourier transform of e^(-t) u(t)' },
   ] },
   { name: 'Advanced mathematics and programs', about: 'Workbenches for planning, theory and your own methods.', list: [
     { id: 'modeling', about: 'Growth, motion, springs, epidemics, species, tanks, medicine and waiting lines, or your own equations. Move a slider and watch the answer change.', try: 'epidemic with R0 = 3 and 10 days sick' },
@@ -64,7 +65,7 @@ const BOXES: { tone: string; list: [Workspace, string][] }[] = [
   { tone: 'var(--p0)', list: [['calculator', 'Calculator'], ['cas', 'Solver'], ['matrix', 'Linear algebra'], ['numerical', 'Step by step']] },
   { tone: 'var(--p2)', list: [['graph', 'Curves'], ['graph3d', 'Surfaces'], ['geometry', 'Figures']] },
   { tone: 'var(--p5)', list: [['stats', 'Data and tests'], ['charts', 'Pictures of data'], ['mathbox', 'Experiments']] },
-  { tone: 'var(--p3)', list: [['units', 'Convert and check']] },
+  { tone: 'var(--p3)', list: [['units', 'Convert and check'], ['signals', 'Spectra and filters']] },
   { tone: 'var(--p4)', list: [['modeling', 'Real situations'], ['optimize', 'Best values'], ['numbers', 'Primes and more'], ['networks', 'Graph theory'], ['discrete', 'Count and prove'], ['shapes', 'Points and solids'], ['complex', 'Residues and more'], ['tensors', 'Curvature and stress'], ['abstract', 'Groups and fields'], ['special', 'Finance, codes, control'], ['automata', 'Machines'], ['programs', 'Your own code']] },
 ]
 const LIVE = ['integral(x*e^x, x, 0, 1)', 'solve(x^2 = 5x - 6, x)', 'sqrt(8) + sqrt(18)', 'diff(x^2*sin(x), x)']

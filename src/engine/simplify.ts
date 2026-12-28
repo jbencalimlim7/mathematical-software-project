@@ -577,7 +577,13 @@ rules.abs = x => {
   const n = negated(x)
   return n ? sFn('abs', [n]) : undefined
 }
-rules.sign = x => { const v = rv(x); return v ? num(v.isZero() ? 0 : v.s) : undefined }
+rules.sign = x => { const v = rv(x); if (v) return num(v.isZero() ? 0 : v.s); const n = negated(x); return n ? sMul([MINUS1, sFn('sign', [n])]) : undefined }
+// A shape that is the same on both sides, or that changes only its sign
+for (const [name, odd] of [['rect', false], ['tri', false], ['sinc', false], ['square', true]] as const) rules[name] = x => { const n = negated(x); return n ? (odd ? sMul([MINUS1, sFn(name, [n])]) : sFn(name, [n])) : undefined }
+rules.tri = (old => (x: Expr) => (isZero(x) ? ONE : old(x)))(rules.tri); rules.sinc = (old => (x: Expr) => (isZero(x) ? ONE : isInt(x) ? ZERO : old(x)))(rules.sinc)
+rules.heaviside = x => { const v = rv(x); return v ? (v.isZero() ? HALF : v.gt(0) ? ONE : ZERO) : undefined }
+rules.rect = (old => (x: Expr) => { const v = rv(x); if (v) { const a = v.abs(); return a.eq(0.5) ? HALF : a.lt(0.5) ? ONE : ZERO } return old(x) })(rules.rect)
+rules.dirac = (x, k) => (k && isZero(k) ? sFn('dirac', [x]) : undefined)
 /** Applies a rational function to a constant, using enough digits to decide the integer part. */
 const viaRational = (x: Expr, f: (q: Q) => Q): Expr | undefined => {
   if (isNum(x)) return num(f(x.v))

@@ -1,9 +1,11 @@
 /** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
-export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId | SignalId
 /** The pages that are lists of topics, as in workbenches.ts. */
-export type BenchId = 'units' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
+export type BenchId = 'units' | 'signals' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
 /** The topics of the Engineering Units page. */
 export type UnitId = 'uconvert' | 'uwork' | 'ucheck' | 'usolve' | 'ugroups' | 'udigits' | 'ulist'
+/** The topics of the Fourier and Signals page. */
+export type SignalId = 'ftrans' | 'fseries' | 'spectrum' | 'psd' | 'stft' | 'convolve' | 'filter' | 'sampling'
 /** The topics of the Mathematical Modeling page. */
 export type ModelId = 'growth' | 'motion' | 'swing' | 'spread' | 'species' | 'flow' | 'stages' | 'queue' | 'ownmodel'
 /** The topics of the Optimization page. */
@@ -25,7 +27,7 @@ export type ComplexId = 'cderiv' | 'cpicture' | 'csingular' | 'cseries' | 'conto
 export interface NumQuery { topic: TopicId; fields: Record<string, string> }
 /** `main` is the chosen method, `other` the one it is compared with, and `true` a reference. */
 export interface Series { name: string; points: [number, number][]; look: 'main' | 'other' | 'true' | 'third'; dots?: boolean; line?: boolean; /** A color of the set for many series, from 0 to 7, in place of the one of its look. */ hue?: number }
-export interface Plot { title: string; xLabel: string; yLabel?: string; logX?: boolean; logY?: boolean; whole?: boolean; /** Shade between the first line and zero. */ area?: boolean; series: Series[]; note?: string }
+export interface Plot { title: string; xLabel: string; yLabel?: string; logX?: boolean; logY?: boolean; whole?: boolean; /** Show every height, also a single high peak. */ full?: boolean; /** Shade between the first line and zero. */ area?: boolean; series: Series[]; note?: string }
 /** A cell is text, or a number with the digits that make sense for its column. */
 export interface Table { title: string; head: string[]; digits: number[]; rows: (string | number)[][]; note?: string; /** The row of the chosen method. */ chosen?: number }
 /** Values of a function of two letters on a grid, `z[j][i]` at `x[i]`, `y[j]`, with the path of a search. */

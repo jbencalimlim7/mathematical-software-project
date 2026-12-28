@@ -151,7 +151,7 @@ class Tex {
         // The editor wraps names again, as in \operatorname{\mathrm{abs}}.
         const name = raw.replace(/\\(?:operatorname|math[a-z]+|text[a-z]*|boldsymbol)(?![a-zA-Z])\*?|[{}]/g, '').trim()
         if (!name) return out
-        const map: Record<string, string> = { Re: 're', Im: 'im', tr: 'trace', sgn: 'sign' }
+        const map: Record<string, string> = { Re: 're', Im: 'im', tr: 'trace', sgn: 'sign', u: 'heaviside' }
         return `${out} ${map[name] ?? name} `
       }
       case 'placeholder': { if (this.peek() === '[') this.optional(); const s = this.peek() === '{' ? this.group() : ''; if (!s.trim()) throw new MathError('Fill in the empty box', 'syntax'); return out + s }

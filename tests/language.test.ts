@@ -24,7 +24,7 @@ describe('requests', () => it.each([
 describe('intents', () => {
   it('settings', () => { expect(ask('use degrees', ctx).intent).toMatchObject({ op: 'setting', value: 'deg' }); expect(ask('switch to light mode', ctx).intent).toMatchObject({ key: 'theme', value: 'light' }) })
   it('3D', () => expect(ask('plot x^2 + y^2', ctx).graph?.three).toBe(true))
-  it('says what is planned', () => expect(ask('fourier series of x^2', ctx).intent.op).toBe('unsupported'))
+  it('says what is planned', () => expect(ask('laplace transform of t^2', ctx).intent.op).toBe('unsupported'))
   it('refuses nonsense instead of guessing', () => { expect(() => ask('what is the meaning of life', ctx)).toThrow(/understand/); expect(() => ask('determinant', { ...ctx, matrices: [], lastMatrix: undefined })).toThrow(/Which matrix/) })
   it('derivative steps', () => expect(ask('differentiate x sin x', ctx).steps!.map(s => s.title).join()).toMatch(/Product rule/))
 })

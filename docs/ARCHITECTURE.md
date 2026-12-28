@@ -153,6 +153,8 @@ The fields of the Statistics pages live in the store as one record of text (`for
 
 Units: [engine/units.ts](../src/engine/units.ts) holds the one list of units, each with an exact factor, a power of π and nine exponents, and reads and converts them. [engine/measure/quantity.ts](../src/engine/measure/quantity.ts) reads formulas with units, calculates in SI units, and follows the dimensions beside the value. A letter without a unit becomes an unknown, which the equations settle.
 
+Signals: [engine/signals](../src/engine/signals) holds the Fourier and Signals page. `pieces.ts` splits a formula with |t|, steps and pulses into smooth pieces, `transform.ts` has the rules for exact transforms, and `series.ts` integrates each piece for the coefficients of a series. `fft.ts` has the fast transform (powers of two directly, other lengths by Bluestein), windows and convolution, and `filters.ts` designs filters from poles and zeros and runs them in sections of order two. `formula.ts` and `work.ts` turn these into answers.
+
 A page that is a list of topics is entered once, in [engine/workbenches.ts](../src/engine/workbenches.ts). [engine/model/](../src/engine/model) is the newest example. A box with `slide` gets a slider, and `runLive` in [state/actions.ts](../src/state/actions.ts) solves again while it moves. The charts of the data table are prepared in [state/charts.ts](../src/state/charts.ts), without drawing, and drawn in [Dataviz.tsx](../src/ui/Dataviz.tsx).
 
 1. Add functions to the registry in [src/engine/functions.ts](../src/engine/functions.ts). They become available in the calculator, graphs, matrices and natural language.

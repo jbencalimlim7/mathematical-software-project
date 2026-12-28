@@ -8,7 +8,7 @@ import { WHOLE } from './integers/calc'
 
 export type Category =
   | 'Trigonometry' | 'Hyperbolic' | 'Powers and logs' | 'Rounding' | 'Integers' | 'Complex' | 'Special' | 'Probability'
-  | 'Statistics' | 'Algebra' | 'Calculus' | 'Matrix' | 'Vector' | 'Logic' | 'Conversion'
+  | 'Signals' | 'Statistics' | 'Algebra' | 'Calculus' | 'Matrix' | 'Vector' | 'Logic' | 'Conversion'
 
 export interface FnDef {
   /** Minimum and maximum number of arguments. */
@@ -195,6 +195,14 @@ export const FUNCTIONS: Record<string, FnDef> = {
   xor: { n: [2, 2], cat: 'Logic', doc: 'Bitwise exclusive OR', tex: (a, b) => `${a}\\;\\text{xor}\\;${b}` },
   xnor: { n: [2, 2], cat: 'Logic', doc: 'Bitwise XNOR in 32-bit two\'s complement', tex: (a, b) => `${a}\\;\\text{xnor}\\;${b}` },
   not: { n: [1, 1], cat: 'Logic', doc: 'Bitwise NOT in 32-bit two\'s complement', tex: a => `\\text{not}\\;${a}` },
+  // Signals
+  heaviside: { n: [1, 1], cat: 'Signals', doc: 'Unit step: 0 before 0, 1 after 0, and 1/2 at 0', eg: 'heaviside(2)', num: R(x => new D(x.isZero() ? 0.5 : x.s > 0 ? 1 : 0), 'heaviside'), js: x => `M.step(${x})`, tex: '\\operatorname{u}' },
+  dirac: { n: [1, 2], cat: 'Signals', doc: 'Unit impulse: 0 away from 0, with area 1. A second number gives its derivative', eg: 'dirac(3)', num: R(x => { if (x.isZero()) throw new MathError('The impulse has no value at 0, only an area'); return new D(0) }, 'dirac'), js: x => `(${x}===0?NaN:0)`, tex: (x, n) => `\\delta${n && n !== '0' ? `^{\\left(${n}\\right)}` : ''}\\left(${x}\\right)` },
+  rect: { n: [1, 1], cat: 'Signals', doc: 'Rectangular pulse: 1 from -1/2 to 1/2, and 0 outside', eg: 'rect(0.2)', num: R(x => { const a = x.abs(); return new D(a.eq(0.5) ? 0.5 : a.lt(0.5) ? 1 : 0) }, 'rect'), js: x => `M.rect(${x})`, tex: '\\operatorname{rect}' },
+  tri: { n: [1, 1], cat: 'Signals', doc: 'Triangular pulse: 1 - |x| from -1 to 1, and 0 outside', eg: 'tri(0.25)', num: R(x => D.max(0, new D(1).minus(x.abs())), 'tri'), js: x => `Math.max(0,1-Math.abs(${x}))`, tex: '\\operatorname{tri}' },
+  sinc: { n: [1, 1], cat: 'Signals', doc: 'sin(πx)/(πx), and 1 at 0', eg: 'sinc(0.5)', num: z => { if (z.isZero()) return C.of(1); const p = z.mul(new C(cPi())); return csin(p).div(p) }, js: x => `M.sinc(${x})`, tex: '\\operatorname{sinc}' },
+  square: { n: [1, 1], cat: 'Signals', doc: 'Square wave with period 2π: 1 for the first half, -1 for the second', eg: 'square(1)', num: R(x => { const s = csin(new C(x)).re; return new D(s.abs().lt(1e-14) ? 0 : s.s) }, 'square'), js: x => `M.square(${x})`, tex: '\\operatorname{square}' },
+  sawtooth: { n: [1, 1], cat: 'Signals', doc: 'Sawtooth wave with period 2π, rising from -1 to 1', eg: 'sawtooth(1)', num: R(x => { const p = cPi().times(2), q = x.div(p); return q.minus(q.floor()).times(2).minus(1) }, 'sawtooth'), js: x => `M.saw(${x})`, tex: '\\operatorname{sawtooth}' },
   // Conversion
   mixed: { n: [3, 3], cat: 'Conversion', doc: 'Mixed number: whole, numerator, denominator', eg: 'mixed(2, 1, 3)', tex: (w, a, b) => `${w}\\tfrac{${a}}{${b}}` },
   dms: { n: [1, 3], cat: 'Conversion', doc: 'Degrees, minutes, seconds as a decimal number', eg: `dms(12, 30, 15)`, tex: (d, m = '0', s = '0') => `${d}^{\\circ}${m}'${s}''` },

@@ -15,7 +15,9 @@ const steps = (a: number, b: number) => Array.from({ length: Math.floor(b) - Mat
 export const between = (v: number[], k = 0.05): [number, number] => { const a = Math.min(...v), b = Math.max(...v), m = (b - a || Math.abs(a) || 1) * k; return [a - m, b + m] }
 /** The heights to show. A pole would flatten everything else, so extreme values of long curves are cut off. */
 function heights(p: Plot): [number, number] {
-  const all = p.series.flatMap(s => s.points.map(q => q[1])).filter(Number.isFinite), sorted = [...all].sort((a, b) => a - b), at = (t: number) => sorted[Math.min(sorted.length - 1, Math.floor(t * sorted.length))], lo = at(0.04), hi = at(0.96), reach = (hi - lo || Math.abs(hi) || 1) * 4
+  const all = p.series.flatMap(s => s.points.map(q => q[1])).filter(Number.isFinite)
+  if (p.full) return between([Math.min(...all, ...(p.area ? [0] : [])), Math.max(...all, ...(p.area ? [0] : []))], 0.07)
+  const sorted = [...all].sort((a, b) => a - b), at = (t: number) => sorted[Math.min(sorted.length - 1, Math.floor(t * sorted.length))], lo = at(0.04), hi = at(0.96), reach = (hi - lo || Math.abs(hi) || 1) * 4
   return between([Math.max(sorted[0], lo - reach), Math.min(sorted[sorted.length - 1], hi + reach), ...(p.area ? [0] : [])], 0.07)
 }
 export function PlotChart({ p }: { p: Plot }) {
@@ -23,7 +25,7 @@ export function PlotChart({ p }: { p: Plot }) {
   if (!series.length) return null
   const x = between(series.flatMap(s => s.at.map(q => q[0])).filter(Number.isFinite), 0.02), y = p.logY ? between(series.flatMap(s => s.at.map(q => q[1])).filter(Number.isFinite), 0.06) : heights(p), clip = (v: number) => Math.max(y[0], Math.min(y[1], v))
   const path = (q: [number, number][], g: G) => { let s = '', on = false, off = 0; for (const [u, v] of q) { const side = v > y[1] ? 1 : v < y[0] ? -1 : 0; if (!Number.isFinite(v) || !Number.isFinite(u) || (side && off === -side)) { on = false; off = side; if (!Number.isFinite(v)) continue } s += `${on ? 'L' : 'M'}${g.X(u).toFixed(1)},${g.Y(clip(v)).toFixed(1)}`; on = true; off = side } return s }
-  return <Chart title={p.title} x={x} y={y} xLabel={p.xLabel} height={270} whole={p.whole} lines yTicks={p.logY ? decades(...y, 7) : undefined} xTicks={p.logX ? decades(...x, 6) : p.whole && x[1] - x[0] < 13 ? steps(...x) : undefined} yLabel={[p.yLabel && `Up: ${/^[A-Z][a-z]/.test(p.yLabel) ? p.yLabel[0].toLowerCase() : p.yLabel[0]}${p.yLabel.slice(1)}${p.logY ? ', on a logarithmic scale' : ''}.`, p.note].filter(Boolean).join(' ')}
+  return <Chart title={p.title} x={x} y={y} xLabel={p.xLabel} height={270} whole={p.whole} lines yTicks={p.logY ? decades(...y, 7) : undefined} xTicks={p.logX ? decades(...x, 6) : p.whole && x[1] - x[0] < 13 ? steps(...x) : undefined} yLabel={[p.yLabel && `Up: ${/^[A-Z][a-z]/.test(p.yLabel) && p.yLabel !== 'Hz' ? p.yLabel[0].toLowerCase() : p.yLabel[0]}${p.yLabel.slice(1)}${p.logY ? ', on a logarithmic scale' : ''}.`, p.note].filter(Boolean).join(' ')}
     legend={p.series.filter(s => s.points.length).map(s => [colorOf(s), s.name, s.line === false ? 'dot' : 'line'])}
     tip={(g, px, py) => { let b = 30, hit: { s: Series; q: [number, number]; v: [number, number] } | null = null; for (const s of series) s.at.forEach((q, i) => { const d = Math.hypot(g.X(q[0]) - px, g.Y(clip(q[1])) - py); if (d < b) { b = d; hit = { s, q, v: s.points[i] } } }); const h = hit as { s: Series; q: [number, number]; v: [number, number] } | null; return h && { px: g.X(h.q[0]), py: g.Y(clip(h.q[1])), lines: [h.s.name, `${p.xLabel}: ${fmt(h.v[0], 6)}`, fmt(h.v[1], p.logY ? 3 : 7)] } }}>
     {g => <>{p.area && series[0] && <path d={`M${g.X(series[0].at[0][0])},${g.Y(clip(0))}${path(series[0].at, g).replace(/M/g, 'L')}L${g.X(series[0].at[series[0].at.length - 1][0])},${g.Y(clip(0))}Z`} fill={colorOf(series[0])} fillOpacity={0.18} />}

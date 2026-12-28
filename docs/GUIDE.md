@@ -53,6 +53,7 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Optimize | The best value under limits: linear, whole-number and nonlinear programming, transport and assignment | Advanced menu |
 | Charts | Data visualization: bars, lines, shares, heat maps and more from your table | Advanced menu, or Home |
 | Units | Engineering units: convert, calculate and solve with units, check equations | Engineering menu |
+| Signals | Fourier transforms and series, spectra, spectrograms, convolution, filters and sampling | Engineering menu |
 | Modeling | Mathematical modeling: growth, motion, epidemics, waiting lines and your own equations, with sliders | Advanced menu |
 | Numbers | Number theory: primes, remainders, whole-number equations | Advanced menu |
 | Networks | Graph theory: draw nodes and edges, find paths, trees and flows | Advanced menu |
@@ -82,7 +83,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 |---|---|
 | Features | Every part of the app, and the page **All features** |
 | Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
-| Engineering | Engineering units |
+| Engineering | Engineering units, Fourier and signals |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -1045,6 +1046,95 @@ In **Calculate with units**, write a letter under **Draw against the letter**. T
 ### Your own units
 
 Open **More settings** and write a line such as `1 smoot = 1.7018 m`. It works in all topics of this page.
+
+## Fourier and signals
+
+A signal is a value that changes with time. This page finds the frequencies in it, changes it with filters, and shows what happens when it is sampled. Open it from the **Engineering** menu.
+
+### Find the frequencies in a signal
+
+1. Open **Engineering**, then **Fourier and Signals**, and choose **Spectrum (FFT)**.
+2. Write the signal as a formula of `t`, such as `2 sin(2 pi 50 t) + sin(2 pi 120 t)`.
+3. Set the sampling frequency and the duration. The highest frequency that can show is half the sampling frequency.
+4. Select **Calculate**. The peaks show the frequencies and their amplitudes.
+
+- Try: `fft of sin(2 pi 50 t) + sin(2 pi 120 t) sampled at 1000 Hz for 1 s`
+- Try: `FFT of 1, 2, 3, 4`
+- Try: `inverse FFT of 10, -2+2i, -2, -2-2i`
+
+### Which signals topic?
+
+| You want to | Topic |
+|---|---|
+| Transform a formula to a spectrum, or back | Fourier transform |
+| Write a repeated signal as a sum of waves | Fourier series |
+| Find the frequencies in samples | Spectrum (FFT) |
+| See how the power is spread, also in noise | Power spectrum |
+| See how the frequencies change with time | Spectrogram |
+| Combine two signals, or find a delay or a repeat | Convolution and correlation |
+| Remove or keep some frequencies | Filters |
+| See false frequencies, or change the sampling rate | Sampling |
+
+### Write a signal
+
+- **A formula** of `t`. The page reads it at even steps of time.
+- **Samples** with commas or spaces between them.
+- **Your own data:** open or paste a CSV file on the Statistics page, then write the name of the column here.
+- Under **More settings** you can add random noise.
+
+These signals have short names:
+
+| Short name | Meaning |
+|---|---|
+| `u(t)` | Step: 0 before 0, and 1 after it |
+| `rect(t)` | Pulse from −1/2 to 1/2 |
+| `tri(t)` | Triangle from −1 to 1 |
+| `sinc(t)` | sin(πt)/(πt) |
+| `delta(t)` | Unit impulse |
+| `square(t)` | Square wave with period 2π |
+| `saw(t)` | Sawtooth with period 2π |
+
+### Fourier transform
+
+The result is an exact formula when a rule fits, and the rules are listed below it. Steps, impulses and letters such as `a` work too. A letter without a value counts as positive. When no rule fits, the page calculates the spectrum with numbers and says so.
+
+- Try: `Fourier transform of e^(-t) u(t)`
+- Try: `Fourier transform of rect(t)`
+- Try: `inverse Fourier transform of 1/(1+i w)`
+
+Books put the factor 2π in different places. Choose yours under **Form of the integral**.
+
+### Fourier series
+
+- Try: `Fourier series of x^2 from -pi to pi`
+- Try: `Fourier series of abs(x) with period 2`
+- Try: `complex Fourier series of e^x from -1 to 1`
+
+### Convolution and correlation
+
+- Try: `convolve 1,2,3 with 0,1,0.5`
+- Try: `convolution of e^(-t) u(t) and e^(-2t) u(t)`
+- Try: `autocorrelation of 1,2,3`
+
+### Design a filter
+
+1. Choose **Filters** and a method. **Butterworth** is a good start.
+2. Choose what passes, and set the edge in Hz.
+3. Write a signal if you want to see it before and after.
+4. Select **Design and run**.
+
+- Try: `design a low-pass filter with cutoff 100 Hz sampled at 1000 Hz of order 4`
+- Try: `notch filter at 50 Hz sampled at 500 Hz`
+
+A filter delays the signal. **Remove the delay** runs it in both directions. A filter with a pole outside the unit circle is not stable, and the page warns you.
+
+### Windows
+
+The FFT takes the signal as if it repeated for ever. When the signal does not end on a whole number of periods, each peak gets wide feet. A window makes them smaller. **Hann** is a good choice for most signals, and **Flat top** reads amplitudes best.
+
+### Sampling too slowly
+
+- Try: `alias of 900 Hz sampled at 1000 Hz`
 
 ## Mathematical modeling
 
