@@ -29,6 +29,13 @@ describe('new names leave letters and variables alone', () => {
   it('a name without a bracket is a product or a variable', () => { expect(run('row')).toBe('o*r*w'); expect(run('count + 1', { count: '5' })).toBe('6') })
   it('a stored variable is still used', () => expect(run('dim + 1', { dim: '4' })).toBe('5'))
 })
+describe('mixed numbers', () => {
+  const rows = [...guideMd.split('### Mixed numbers')[1].split('###')[0].matchAll(/^\| `([^`]+)` \| [^|]+ \| `([^`]+)` \|$/gm)].map(m => [m[1], m[2]])
+  it('reads the table in the guide', () => expect(rows).toHaveLength(4))
+  it.each([...rows, ['3\\frac{5}{4}', '17/4'], ['3\\frac54', '17/4'], ['-3\\frac{5}{4}', '-17/4'], ['2+3\\frac{5}{4}', '25/4'], ['2\\times3\\frac{5}{4}', '17/2'], ['\\frac{3\\frac{5}{4}}{2}', '17/8'], ['3\\frac{5}{4}_{km}', '4.25 km'],
+    ['3\\left(\\frac{5}{4}\\right)', '15/4'], ['3\\times\\frac{5}{4}', '15/4'], ['3\\frac{x}{4}', '3*x/4'], ['x\\frac{5}{4}', '5*x/4'], ['10^{3}\\frac{5}{4}', '1250'],
+  ])('%s is %s', (src, want) => { const r = evaluate(src, scope()); expect(r.main.text).toBe(want); expect(run(fieldLatex(r.input.latex))).toBe(want) })
+})
 describe('units in the line', () => {
   it.each([
     ['60_km/h -> _m/s', '16.6666666667 m/s'], ['60_km/h to m/s', '16.6666666667 m/s'], ['5_km -> m', '5000 m'], ['5_km/h -> mi/h', '3.10685596119 mi/h'], ['5_ft + 3_in', '5.25 ft'], ['sqrt(2*1500_J/75_kg)', '6.32455532034 m/s'],

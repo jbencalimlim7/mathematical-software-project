@@ -4,7 +4,7 @@ export const TRANSPOSE = '#@^{T}'
 const T = (s: string) => `$${s}`
 // Each key: normal, after 2nd, after 3rd. "$" marks a label set as mathematics.
 export const FN: [Key, Key, Key][] = [
-  [[T('\\tfrac{□}{□}'), '\\frac{#@}{#?}', 'Fraction'], [T('□\\tfrac{□}{□}'), '#?\\frac{#?}{#?}', 'Mixed number'], ['gcd', '\\operatorname{gcd}\\left(#?,#?\\right)', 'Greatest common divisor']],
+  [[T('\\tfrac{□}{□}'), '\\frac{#@}{#?}', 'Fraction'], [T('□\\tfrac{□}{□}'), '#@\\frac{#?}{#?}', 'Mixed number'], ['gcd', '\\operatorname{gcd}\\left(#?,#?\\right)', 'Greatest common divisor']],
   [[T('\\sqrt{□}'), '\\sqrt{#0}', 'Square root'], [T('\\sqrt[n]{□}'), '\\sqrt[#?]{#0}', 'n-th root'], [T('\\sqrt[3]{□}'), '\\sqrt[3]{#0}', 'Cube root']],
   [[T('x^2'), '#@^2', 'Square'], [T('x^3'), '#@^3', 'Cube'], ['lcm', '\\operatorname{lcm}\\left(#?,#?\\right)', 'Least common multiple']],
   [[T('x^{□}'), '#@^{#?}', 'Power'], [T('10^{□}'), '10^{#?}', 'Power of ten'], [T('2^{□}'), '2^{#?}', 'Power of two']],

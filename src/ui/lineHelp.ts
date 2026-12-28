@@ -42,6 +42,20 @@ export function leaveUnit(f: MathfieldElement, key: string, changed: () => void)
   f.position = u.end
 }
 
+/** 3, a space, 5 and / make the mixed number 3 5/4. Without this the space is lost, and the line shows 35/4. `gap` is where the space was. */
+export function typeMixed(f: MathfieldElement, key: string, gap: number, changed: () => void): { gap: number; done: boolean } {
+  const digit = (i: number) => /^\d$/.test(f.getElementInfo(i)?.latex ?? ''), p = f.position, none = { gap: -1, done: false }
+  if (!f.selectionIsCollapsed || unitAround(f)) return none
+  if (key === ' ') { let s = p; while (s > 0 && digit(s)) s--; return digit(p) && !/^[.\\]?[.a-zA-Z]$/.test(f.getElementInfo(s)?.latex ?? '') ? { gap: p, done: false } : none }
+  if (gap < 0) return none
+  if (/^\d$/.test(key)) return { gap, done: false }
+  if (key !== '/' || p <= gap || !Array.from({ length: p - gap }, (_, i) => digit(gap + 1 + i)).every(Boolean)) return none
+  const top = f.getValue(gap, p, 'latex')
+  f.selection = { ranges: [[gap, p]], direction: 'forward' }
+  f.insert(`\\frac{${top}}{#?}`, { format: 'latex', insertionMode: 'replaceSelection', selectionMode: 'placeholder' }); changed()
+  return { gap: -1, done: true }
+}
+
 export interface Hint { name: string; eg?: string; doc: string; tex: string }
 export const insertion = (name: string) => `\\operatorname{${name}}\\left(${Array.from({ length: Math.max(1, Math.min(FUNCTIONS[name].n[0], 5)) }, () => '#?').join(',')}\\right)`
 const NAMES = Object.keys(FUNCTIONS).filter(n => FUNCTIONS[n].eg && n !== 'approx').sort((a, b) => a.length - b.length || (a < b ? -1 : 1))

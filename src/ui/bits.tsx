@@ -3,7 +3,7 @@ import katex from 'katex'
 import { MathfieldElement } from 'mathlive'
 import { useStore } from '../state/store'
 import { TRANSPOSE } from './keys'
-import { complete, type Hint, hintsAt, leaveUnit, namesInLine } from './lineHelp'
+import { complete, type Hint, hintsAt, leaveUnit, namesInLine, typeMixed } from './lineHelp'
 import { deleteLogBase, editLogBase, typeLogBase } from './logBase'
 import { Spin, stepKey } from './Spin'
 
@@ -90,11 +90,15 @@ export function MathField({ value, onChange, onEnter, onArrow, onTab, label, pla
     const key = (e: KeyboardEvent) => {
       if ((e.key === 'Backspace' || e.key === 'Delete') && !e.isComposing && deleteLogBase(f, e.key === 'Backspace', input)) { e.preventDefault(); e.stopPropagation(); return }
       if (e.key === '(' && !e.isComposing) typeLogBase(f, input)
-      if (!e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey) leaveUnit(f, e.key, input)
+      if (!e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.key !== 'Shift') { const m = typeMixed(f, e.key, gap, input); gap = m.gap; if (m.done) { e.preventDefault(); e.stopPropagation(); return } }
+        leaveUnit(f, e.key, input)
+      }
       if (e.key === 'Tab' && !e.shiftKey && cb.current.onTab?.()) { e.preventDefault(); e.stopPropagation(); return }
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); cb.current.onEnter?.() }
       if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && cb.current.onArrow && (f.value === '' || e.altKey || f.dataset.replay === f.value)) { e.preventDefault(); e.stopPropagation(); cb.current.onArrow(e.key === 'ArrowUp' ? -1 : 1) }
     }
+    let gap = -1
     // Keyboards on a phone send text without keys
     const before = (e: Event) => { const d = (e as InputEvent).data; if (d?.length === 1) leaveUnit(f, d, input) }
     const focus = () => cb.current.onFocus?.()

@@ -106,7 +106,7 @@ class Tex {
           return `${out} diff(${f},${dx[1]}${d[1] ? `,${d[1]}` : ''})`
         }
         const w = /(^|[^\d.)\w])(\d+)\s*$/.exec(out)
-        if (w && /^\d+$/.test(a) && /^\d+$/.test(b) && Number(a) < Number(b)) return `${out.slice(0, w.index + w[1].length)}mixed(${w[2]},${a},${b})`
+        if (w && /^\d+$/.test(a) && /^\d+$/.test(b)) return `${out.slice(0, w.index + w[1].length)}mixed(${w[2]},${a},${b})`
         return `${out}((${a})/(${b}))`
       }
       case 'sqrt': {

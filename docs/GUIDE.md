@@ -141,6 +141,20 @@ UltraCalc is the main calculator. Use the on-screen keys, your own keyboard, or 
 - **Ans** is the last answer. **M+**, **M−**, **MR** and **MC** work with the memory.
 - The up arrow key, in an empty line, brings back an earlier line. You can also select a line in the history to edit it.
 
+### Mixed numbers
+
+A whole number directly before a fraction of whole numbers is a mixed number, so the two are added. This also holds when the top is larger than the bottom.
+
+| Type | It means | Answer |
+|---|---|---|
+| `2 1/3` | 2 + 1/3 | `7/3` |
+| `3 5/4` | 3 + 5/4 | `17/4` |
+| `3(5/4)` | 3 × 5/4 | `15/4` |
+| `3*5/4` | 3 × 5/4 | `15/4` |
+
+- On the keyboard, type `3`, a space, then `5/4`. On screen, type 3, then press **2nd** and the key with a box beside a fraction.
+- To multiply, use × or brackets. A fraction with a letter in it, such as x/4, is multiplied too.
+
 ### More on the same line
 
 The line can use lists, units, matrices, equations and most of what the other pages know. Some examples:
