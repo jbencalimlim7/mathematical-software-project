@@ -1,16 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Box, type Choice, exampleOf, type Fields, type Topic, TOPICS } from '../engine/numerical/topics'
 import type { Field, Film, NumAnswer, Proof, Region, Table } from '../engine/numerical/types'
-import { calculate, copy, openNumerical, runNumerical, showGraph } from '../state/actions'
+import { calculate, copy, openNumerical, runLive, runNumerical, showGraph } from '../state/actions'
 import { homeOf, numericalFields, OPTIMA } from '../state/numerical'
 import { spaceOf } from '../state/pages'
-import { NUMBERS } from '../engine/integers/topics'
-import { DISCRETE } from '../engine/discrete/topics'
-import { ABSTRACT } from '../engine/abstract/topics'
-import { SPECIAL } from '../engine/special/topics'
-import { TENSORS } from '../engine/tensors/topics'
-import { COMPLEX } from '../engine/complex/topics'
-import { SHAPES } from '../engine/shapes/topics'
+import { BENCHES } from '../engine/workbenches'
 import { DiagramChart, DrawingChart, HuesChart, PatternChart } from './Figures'
 import { useStore } from '../state/store'
 import { GuideLink, Icon, IconBtn, MathField, type MathHandle, Tex } from './bits'
@@ -24,15 +18,10 @@ import { Spin, stepKey } from './Spin'
 export const Numerical = () => <Topics list={TOPICS} k="num" />
 /** The best value under limits. It has the same page, with other topics. */
 export const Optimize = () => <Topics list={OPTIMA} k="opt" />
-export const Numbers = () => <Topics list={NUMBERS} k="nums" />
-export const Discrete = () => <Topics list={DISCRETE} k="disc" />
-export const Shapes = () => <Topics list={SHAPES} k="shap" />
-export const Complex = () => <Topics list={COMPLEX} k="comp" />
-export const Tensors = () => <Topics list={TENSORS} k="tens" />
-export const Abstract = () => <Topics list={ABSTRACT} k="abst" />
-export const Special = () => <Topics list={SPECIAL} k="spec" />
-const THEORY = ['numbers', 'discrete', 'shapes', 'complex', 'tensors', 'abstract', 'special']
-function Topics({ list, k }: { list: Topic[]; k: 'num' | 'opt' | 'nums' | 'disc' | 'shap' | 'comp' | 'tens' | 'abst' | 'spec' }) {
+/** Any page of the list of workbenches. */
+export const BenchPage = ({ id }: { id: string }) => { const b = BENCHES.find(q => q.id === id)!; return <Topics key={id} list={b.list} k={b.k} /> }
+const THEORY: string[] = BENCHES.map(b => b.id)
+function Topics({ list, k }: { list: Topic[]; k: string }) {
   const id = useStore(s => s.form[k]), fill = useStore(s => s.fill), topic = list.find(t => t.id === id) ?? list[0]
   return <div className="cas num-page">
     <nav className="card cas-nav" aria-label="Topics"><div>{list.map(t => <button key={t.id} aria-current={t === topic ? 'page' : undefined} title={t.hint} onClick={() => fill({ [k]: t.id })}>{t.name}</button>)}</div></nav>
@@ -44,11 +33,15 @@ function Page({ topic }: { topic: Topic }) {
   const id = topic.id, q = numericalFields(form, id), active = useRef<MathHandle | null>(null), first = useRef<MathHandle | null>(null), shown = last?.topic === id ? last : null, methods = topic.methods(q), method = methods.find(m => m.id === q.method)!
   const typed = useRef<[string, HTMLInputElement | HTMLTextAreaElement] | null>(null)
   const out = useRef<HTMLDivElement>(null), seen = useRef(last)
-  useEffect(() => { if (shown && !shown.busy && shown !== seen.current) out.current?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, [shown])
-  const go = () => { if (!useStore.getState().busy) void runNumerical(id) }, put = (k: string, v: string) => fill({ [`num.${id}.${k}`]: v })
+  useEffect(() => { if (shown && !shown.busy && shown !== seen.current && !shown.live) out.current?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, [shown])
+  const go = () => { if (!useStore.getState().busy) void runNumerical(id) }, put = (k: string, v: string) => { fill({ [`num.${id}.${k}`]: v }); if (last?.live) set({ numerical: { ...last, live: undefined } }) }
+  // A page with sliders shows its answer at once
+  useEffect(() => { if (dials && !shown && !useStore.getState().busy) void runLive(id) }, [id])
+  // A slider changes the answer while it moves
+  const slide = (k: string, v: string) => { fill({ [`num.${id}.${k}`]: v }); void runLive(id) }, dials = topic.boxes.some(b => b.slide || b.dials)
   // Another method answers the same question at once, so that methods are easy to compare
   const change = (k: string, v: string) => { put(k, v); if (shown?.answer && !shown.busy && k !== 'kind') go() }
-  const old = !!shown && !shown.busy && shown.asked !== JSON.stringify(q)
+  const old = !!shown && !shown.busy && !shown.live && shown.asked !== JSON.stringify(q)
   const boxes = topic.boxes.filter(b => !b.when || b.when(q)), home = homeOf(id).workspace, plan = home !== 'numerical', now = useStore(s => s.workspace), here = spaceOf(now === 'optimize' ? now : home), theory = THEORY.includes(home), wide = (b: Box) => !!b.full || b.kind === 'lines' || b.kind === 'grid' || b.kind === 'area' || (b.kind === 'math' && (b.k === 'f' || b.k === 'g' || (theory && 'tFs'.includes(b.k)))), more = boxes.filter(b => b.more), maths = boxes.some(b => b.kind === 'math' || b.kind === 'lines')
   const draw = (b: Box) => {
     const v = q[b.k]
@@ -58,13 +51,16 @@ function Page({ topic }: { topic: Topic }) {
     if (b.kind === 'area') return <label className="lab" key={b.k}>{b.label}<textarea className="field grid-in" rows={Math.max(2, Math.min(10, v.split('\n').length + 1))} value={v} spellCheck={false} autoComplete="off" autoCapitalize="off" onFocus={e => { typed.current = [b.k, e.target] }} onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go() } }} />{b.hint && <span className="small dim">{b.hint}</span>}</label>
     if (b.kind === 'choice') return <label className="lab" key={b.k}>{b.label}<select className="field" value={v} onChange={e => change(b.k, e.target.value)}>{b.options!.map(([o, t]) => <option key={o} value={o}>{t}</option>)}</select></label>
     const input = <input className="field" value={v} placeholder={b.hint} inputMode={b.kind === 'whole' ? 'numeric' : undefined} spellCheck={false} autoComplete="off" autoCapitalize="off" onFocus={e => { typed.current = b.kind === 'text' ? [b.k, e.target] : null }} onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (b.kind === 'whole') stepKey(e, x => put(b.k, x), b.min, b.max) }} />
-    return <label className={b.full || b.kind === 'text' && (b.k === 'x' || b.k === 'y' || b.k === 'supply' || b.k === 'demand' || (id === 'ode' && b.k === 'start')) ? 'lab full' : 'lab'} key={b.k}>{b.k === 'n' && id === 'integral' ? COUNT[q.method] ?? b.label : b.label}{b.kind === 'whole' ? <Spin value={v} onChange={x => put(b.k, x)} min={b.min} max={b.max}>{input}</Spin> : input}</label>
+    const under = b.dials ? <Dials text={v} set={x => slide(b.k, x)} /> : null
+    const box = <label className={b.full || b.kind === 'text' && (b.k === 'x' || b.k === 'y' || b.k === 'supply' || b.k === 'demand' || (id === 'ode' && b.k === 'start')) ? 'lab full' : 'lab'} key={b.k}>{b.k === 'n' && id === 'integral' ? COUNT[q.method] ?? b.label : b.label}{b.kind === 'whole' ? <Spin value={v} onChange={x => put(b.k, x)} min={b.min} max={b.max}>{input}</Spin> : input}</label>
+    if (b.slide) return <div className="dial" key={b.k}>{box}<Dial label={b.label} value={v} range={b.slide} set={x => slide(b.k, x)} /></div>
+    return under ? <div className="lab full" key={b.k}>{box}{under}</div> : box
   }
   // Puts a sign where the cursor is, or at the end of the first text box
   const sign = (c: string) => { const f = typed.current, k = f?.[0] ?? boxes.find(b => b.kind === 'text' || b.kind === 'area')?.k; if (!k) return; const t = q[k], el = f?.[1], a = el?.selectionStart ?? t.length, z = el?.selectionEnd ?? a; put(k, t.slice(0, a) + c + t.slice(z)); if (el) requestAnimationFrame(() => { el.focus(); el.setSelectionRange(a + c.length, a + c.length) }) }
   // On most pages the boxes keep their order, with small ones side by side
   const rows = boxes.filter(b => !b.more).reduce<Box[][]>((l, b) => { const last = l[l.length - 1]; if (!wide(b) && last && !wide(last[0])) last.push(b); else l.push([b]); return l }, []), name = here.title, rivals = id === 'nonlinear' || id === 'global' || (!plan && methods.length > 1 && !(id === 'pde' && q.kind === 'bvp'))
-  return <section className="cas-page" aria-label={name}>
+  return <section className={dials ? 'cas-page beside' : 'cas-page'} aria-label={name}>
     <div className="card panel-body stack">
       <header className="row wrap"><div className="grow"><h2 className="cas-title">{topic.name}</h2><p className="dim">{topic.hint}</p></div>
         <a className="btn quiet s wide-only" href={`#${here.id}`} target="_blank" rel="noopener" title={`Open ${name} in its own window or tab`}><Icon n="window" size={15} />New window</a><GuideLink to={here.guide} /></header>
@@ -77,7 +73,7 @@ function Page({ topic }: { topic: Topic }) {
         {keyboard && maths && <Keyboard three={false} enter={topic.button} press={f => { const h = active.current ?? first.current; if (h) f(h) }} onEnter={go} />}
         <div className="row wrap"><button className="btn main-btn" disabled={!!busy}>{topic.button}</button>{maths && <button type="button" className="btn" aria-pressed={keyboard} onClick={() => set({ keyboard: !keyboard })}><Icon n="keyboard" size={17} />Keyboard</button>}</div>
       </form>
-      <div className="row wrap cas-try"><span className="small dim">Examples</span>{topic.examples.map((x, i) => <button key={i} className="btn s" onClick={() => openNumerical(id, exampleOf(topic, i))}>{describe(topic, x)}</button>)}</div>
+      <div className="row wrap cas-try"><span className="small dim">Examples</span>{topic.examples.map((x, i) => <button key={i} className="btn s" onClick={() => openNumerical(id, exampleOf(topic, i))}>{topic.tags?.[i] ?? describe(topic, x)}</button>)}</div>
     </div>
     <div aria-live="polite" className="cas-out" ref={out}>{shown && (shown.busy ? <p className="card panel-body dim" aria-busy>Working on it…</p> : shown.error ? <p className="card panel-body bad" role="alert">{shown.error}</p> : shown.answer && <Answer a={shown.answer} old={old} move={(k, v) => { put(k, v); go() }} />)}</div>
   </section>
@@ -97,6 +93,24 @@ export function describe(t: Topic, x: Fields): string {
   if (x.cost) { const l = x.cost.split('\n'); return `${t.id === 'assign' ? (x.goal === 'max' ? 'Highest total' : 'Lowest total') : t.methods(x).find(q => q.id === x.method)!.name.replace(/, then.*/, '')}, ${l.length} × ${l[0].split(',').length}` }
   const m = t.methods({ ...x })?.find(q => q.id === x.method)?.name ?? '', what = x.f ? x.f.split('\n').join(', ') : x.x ? `points (${x.x.split(', ').map((v, i) => `${v}, ${x.y.split(', ')[i]}`).join('), (')})` : t.boxes[0].options?.find(o => o[0] === x.kind)?.[1] ?? ''
   return `${m}: ${what}`
+}
+/** A slider for one number. It grows when a number outside its range is typed, and hides for a formula. */
+function Dial({ label, value, range: [a, b, step], set }: { label: string; value: string; range: [number, number, number]; set: (v: string) => void }) {
+  const v = Number(value.replace('−', '-')), ends = useRef([a, b])
+  if (!value.trim() || !Number.isFinite(v)) return null
+  ends.current = [Math.min(ends.current[0], v), Math.max(ends.current[1], v)]
+  const places = (String(step).split('.')[1] ?? '').length
+  return <input type="range" min={ends.current[0]} max={ends.current[1]} step={step} value={v} aria-label={label} onChange={e => set(String(+(+e.target.value).toFixed(places)))} />
+}
+/** Sliders for the letters of a text such as r = 0.5, K = 100. Each one reaches from 0 to about twice its value. */
+function Dials({ text, set }: { text: string; set: (v: string) => void }) {
+  const ends = useRef<Record<string, [number, number]>>({}), found = [...text.matchAll(/([A-Za-z]\w*)\s*=\s*([-−]?(?:\d+\.?\d*|\.\d+))\s*(?=[,;\n]|$)/g)]
+  if (!found.length) return null
+  return <div className="dials">{found.map(m => {
+    const k = m[1], v = Number(m[2].replace('−', '-')), size = 10 ** Math.floor(Math.log10(Math.abs(v) || 0.5)), top = [2, 5, 10, 20].map(q => q * size).find(q => q >= 1.6 * Math.abs(v))!, old = ends.current[k], [lo, hi] = old && v >= old[0] && v <= old[1] ? old : [v < 0 ? -top : 0, top]
+    ends.current[k] = [lo, hi]
+    return <label key={k} className="slider"><b className="num">{k}</b><input type="range" min={lo} max={hi} step={(hi - lo) / 200} value={v} onChange={e => set(text.slice(0, m.index) + m[0].replace(m[2], String(+(+e.target.value).toPrecision(6))) + text.slice(m.index + m[0].length))} /><span className="num small dim">{m[2]}</span></label>
+  })}</div>
 }
 function MathLine({ first, onActive, ...p }: { label: string; value: string; onChange: (v: string) => void; onEnter: () => void; onActive: (h: MathHandle | null) => void; first?: { current: MathHandle | null } }) {
   const own = useRef<MathHandle>(null)

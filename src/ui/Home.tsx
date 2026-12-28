@@ -35,9 +35,11 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
   { name: 'Data and chance', about: 'Results in plain words, from a table that you type or import.', list: [
     { id: 'stats', about: 'Averages, spread, charts, ten tests and twelve distributions.', try: 'histogram of score' },
     { id: 'stats', name: 'Curve fitting', about: 'Thirteen shapes or your own formula, robust and weighted fits, ridge and lasso, and a fair comparison of all shapes.', go: () => { S().fill({ tab: 'fit' }); S().set({ workspace: 'stats' }) }, try: 'compare linear and nonlinear regression' },
+    { id: 'charts', about: 'Import or type a table and draw bars, lines, areas, bubbles, shares, heat maps and more. Every chart can be saved as a picture.', try: 'bar chart of score' },
     { id: 'mathbox', about: 'Dice, coins, a number line, the unit circle and sequences.', try: 'roll 2 dice 500 times' },
   ] },
   { name: 'Advanced mathematics and programs', about: 'Workbenches for planning, theory and your own methods.', list: [
+    { id: 'modeling', about: 'Growth, motion, springs, epidemics, species, tanks, medicine and waiting lines, or your own equations. Move a slider and watch the answer change.', try: 'epidemic with R0 = 3 and 10 days sick' },
     { id: 'optimize', name: 'Linear programming', about: 'The best value under straight limits, with the region, every tableau and shadow prices.', go: () => openNumerical('linear'), try: 'maximize 3x + 5y subject to x <= 4, 2y <= 12, 3x + 2y <= 18' },
     { id: 'optimize', name: 'Whole-number programming', about: 'Whole numbers and yes-or-no choices, solved by branch and bound.', go: () => openNumerical('integer'), try: 'maximize 8x + 11y subject to 5x + 7y <= 17 and x, y are whole numbers' },
     { id: 'optimize', name: 'Nonlinear programming', about: 'Curved formulas and limits. It says whether the best value is proved or only the best nearby.', go: () => openNumerical('nonlinear'), try: 'minimize x^2 + y^2 subject to x + y = 1' },
@@ -58,8 +60,8 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
 const BOXES: { tone: string; list: [Workspace, string][] }[] = [
   { tone: 'var(--p0)', list: [['calculator', 'Calculator'], ['cas', 'Solver'], ['matrix', 'Linear algebra'], ['numerical', 'Step by step']] },
   { tone: 'var(--p2)', list: [['graph', 'Curves'], ['graph3d', 'Surfaces'], ['geometry', 'Figures']] },
-  { tone: 'var(--p5)', list: [['stats', 'Data and tests'], ['mathbox', 'Experiments']] },
-  { tone: 'var(--p4)', list: [['optimize', 'Best values'], ['numbers', 'Primes and more'], ['networks', 'Graph theory'], ['discrete', 'Count and prove'], ['shapes', 'Points and solids'], ['complex', 'Residues and more'], ['tensors', 'Curvature and stress'], ['abstract', 'Groups and fields'], ['special', 'Finance, codes, control'], ['automata', 'Machines'], ['programs', 'Your own code']] },
+  { tone: 'var(--p5)', list: [['stats', 'Data and tests'], ['charts', 'Pictures of data'], ['mathbox', 'Experiments']] },
+  { tone: 'var(--p4)', list: [['modeling', 'Real situations'], ['optimize', 'Best values'], ['numbers', 'Primes and more'], ['networks', 'Graph theory'], ['discrete', 'Count and prove'], ['shapes', 'Points and solids'], ['complex', 'Residues and more'], ['tensors', 'Curvature and stress'], ['abstract', 'Groups and fields'], ['special', 'Finance, codes, control'], ['automata', 'Machines'], ['programs', 'Your own code']] },
 ]
 const LIVE = ['integral(x*e^x, x, 0, 1)', 'solve(x^2 = 5x - 6, x)', 'sqrt(8) + sqrt(18)', 'diff(x^2*sin(x), x)']
 const WORDS = ['what is 15% of 240', 'derivative of x^2 sin x', 'solve x + y = 3 and x - y = 1', 'area between x^2 and x + 2', 'convert 5 miles to km']
@@ -70,7 +72,7 @@ export function Home() {
   return <div className="home"><div className="home-in">
     <section className="hero" aria-labelledby="hero"><div className="stack">
       <h2 id="hero">One place for all your mathematics</h2>
-      <p>A scientific calculator, a computer algebra system, 2D and 3D graphs, a matrix workbench, statistics, optimization, number theory, graph theory, geometry, complex analysis, tensors, abstract algebra, programs and more. Type mathematics as in a textbook, or ask in words.</p>
+      <p>A scientific calculator, a computer algebra system, 2D and 3D graphs, a matrix workbench, statistics, charts, mathematical modeling, optimization, number theory, graph theory, geometry, complex analysis, tensors, abstract algebra, programs and more. Type mathematics as in a textbook, or ask in words.</p>
       <div className="row wrap"><Open id="calculator" main /><a className="btn" href="#features">See all features</a><button className="btn quiet" onClick={() => set({ guide: 'Start here' })}><Icon n="help" size={17} />Read the guide</button></div>
     </div><Live /></section>
 

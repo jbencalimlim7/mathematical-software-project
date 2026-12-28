@@ -2,7 +2,7 @@
 
 by JB Calimlim
 
-A mathematical software package: a scientific calculator (UltraCalc), a computer algebra system, numerical methods, 2D and 3D graphs, a matrix workbench, statistics, probability and curve fitting, optimization, number theory, graph theory, discrete mathematics, interactive and computational geometry, complex analysis, tensors, abstract algebra, specialized solvers, programs, automata, and a Math Box for experiments with chance, all on one engine. Type mathematics in textbook notation, or ask in words.
+A mathematical software package: a scientific calculator (UltraCalc), a computer algebra system, numerical methods, 2D and 3D graphs, a matrix workbench, statistics, probability and curve fitting, data visualization, mathematical modeling, optimization, number theory, graph theory, discrete mathematics, interactive and computational geometry, complex analysis, tensors, abstract algebra, specialized solvers, programs, automata, and a Math Box for experiments with chance, all on one engine. Type mathematics in textbook notation, or ask in words.
 
 ## Run it
 

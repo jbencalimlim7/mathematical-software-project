@@ -20,10 +20,12 @@ import { complex } from './complex'
 import { discrete } from './discrete'
 import { shapes } from './shapes'
 import { special } from './special'
+import { charts } from './charts'
+import { modeling } from './modeling'
 import { tensors } from './tensors'
 import { graphs } from './graphs'
 import { numbers } from './numbers'
-import type { TopicId } from '../engine/numerical/types'
+import type { BenchId, TopicId } from '../engine/numerical/types'
 
 /**
  * What a sentence asks for. An Intent never carries a computed value, only the
@@ -41,7 +43,7 @@ export type Intent =
   | { op: 'currency'; value: string; from: string; to: string; rate?: Exchange; say: string }
   | { op: 'base'; expr: string; base: number; say: string }
   | { op: 'setting'; key: 'angle' | 'theme' | 'digits'; value: string; say: string }
-  | { op: 'open'; workspace: 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'automata' | 'optimize' | 'numbers' | 'networks' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special' | 'features'; set?: Record<string, string>; say: string }
+  | { op: 'open'; workspace: 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'automata' | 'optimize' | 'networks' | 'charts' | 'features' | BenchId; set?: Record<string, string>; say: string }
   /** Opens a solver of the Computer Algebra System, for a question that has no form in the calculator. */
   | { op: 'solver'; id: SolverId; fields: { f: string; g?: string; v?: string; a?: string; b?: string; n?: string; c?: string }; say: string }
   /** Fills in a topic of the Numerical page or the Optimization page, and runs it when the question is complete. */
@@ -95,7 +97,7 @@ export function interpret(input: string, ctx: NlContext): Intent {
   if (best) return best
   const method = numerical(s, read)
   if (method) return method
-  const machine = automata(s) ?? graphs(s) ?? numbers(s, read) ?? discrete(s, read) ?? shapes(s, read) ?? complex(s, read) ?? tensors(s, read) ?? abstract(s, read) ?? special(s, read)
+  const machine = automata(s) ?? graphs(s) ?? numbers(s, read) ?? discrete(s, read) ?? shapes(s, read) ?? complex(s, read) ?? tensors(s, read) ?? abstract(s, read) ?? special(s, read) ?? modeling(s) ?? charts(s, ctx.columns ?? [])
   if (machine) return machine
   const ode = odeIntent(s)
   if (ode) return ode

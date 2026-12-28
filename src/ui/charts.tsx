@@ -8,29 +8,30 @@ import { IconBtn } from './bits'
 /** Statistical charts, drawn as SVG. One axis each, one colour per meaning, and a tooltip for every mark. */
 export const fmt = (v: number, d = 5) => { if (!Number.isFinite(v)) return v === Infinity ? '∞' : v === -Infinity ? '−∞' : '–'; const r = Number(v.toPrecision(d)); return (r !== 0 && (Math.abs(r) < 1e-4 || Math.abs(r) >= 1e9) ? r.toExponential().replace('e+', 'e') : String(Object.is(r, -0) ? 0 : r)).replace(/-/g, '−') }
 export interface G { X: (v: number) => number; Y: (v: number) => number; ux: (p: number) => number; w: number; h: number; x0: number; y0: number }
-interface Tip { px: number; py?: number; lines: string[] }
-interface Props { title: string; x: [number, number]; y: [number, number]; xLabel?: string; yLabel?: string; height?: number; yTicks?: { v: number; t: string }[]; xTicks?: { v: number; t: string }[]; /** Lines across the chart at the given marks too. */ lines?: boolean; whole?: boolean; legend?: [string, string, ('line' | 'box' | 'dot')?][]; tip?: (g: G, px: number, py: number) => Tip | null; children: (g: G) => ReactNode }
+interface Tip { px: number; py?: number; /** No ring around the place. */ plain?: boolean; lines: string[] }
+interface Props { title: string; x: [number, number]; y: [number, number]; xLabel?: string; yLabel?: string; height?: number; yTicks?: { v: number; t: string }[]; xTicks?: { v: number; t: string }[] | ((width: number) => { v: number; t: string }[]); /** Leaves out marks of the bottom axis that would touch. */ thin?: boolean; /** Lines from the bottom to the top. */ upright?: boolean; /** No axes at all. */ bare?: boolean; /** Lines across the chart at the given marks too. */ lines?: boolean; whole?: boolean; legend?: [string, string, ('line' | 'box' | 'dot')?][]; tip?: (g: G, px: number, py: number) => Tip | null; children: (g: G) => ReactNode }
 
-export function Chart({ title, x, y, xLabel, yLabel, height = 250, yTicks, xTicks, lines, whole, legend, tip, children }: Props) {
+export function Chart({ title, x, y, xLabel, yLabel, height = 250, yTicks, xTicks, thin, upright, bare, lines, whole, legend, tip, children }: Props) {
   const box = useRef<HTMLDivElement>(null), svg = useRef<SVGSVGElement>(null), [w, setW] = useState(0), [at, setAt] = useState<[number, number] | null>(null)
   useEffect(() => { const o = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width))); o.observe(box.current!); return () => o.disconnect() }, [])
   const st = Math.max(step(y[0], y[1], Math.max(2, Math.round(height / 55))), whole ? 1 : 0), ticks = yTicks ?? Array.from({ length: Math.max(0, Math.floor(y[1] / st + 1e-9) - Math.ceil(y[0] / st - 1e-9) + 1) }, (_, i) => { const v = (Math.ceil(y[0] / st - 1e-9) + i) * st; return { v, t: fmt(Math.abs(v) < st * 1e-6 ? 0 : v) } })
-  const left = Math.min(w * 0.36, 14 + Math.max(...ticks.map(t => t.t.length), 1) * 7.4), top = 12, bottom = height - (xLabel ? 44 : 26), right = w - 14
+  const left = bare ? 14 : Math.min(w * 0.36, 14 + Math.max(...ticks.map(t => t.t.length), 1) * 7.4), top = 12, bottom = height - (xLabel ? 44 : bare ? 12 : 26), right = w - 14
   const g: G = { X: v => left + ((v - x[0]) / (x[1] - x[0])) * (right - left), Y: v => bottom - ((v - y[0]) / (y[1] - y[0])) * (bottom - top), ux: p => x[0] + ((p - left) / (right - left)) * (x[1] - x[0]), w: right - left, h: bottom - top, x0: left, y0: bottom }
   const sx = step(x[0], x[1], Math.max(2, Math.floor((right - left) / 80))), xs = Array.from({ length: Math.max(0, Math.floor(x[1] / sx + 1e-9) - Math.ceil(x[0] / sx - 1e-9) + 1) }, (_, i) => { const v = (Math.ceil(x[0] / sx - 1e-9) + i) * sx; return Math.abs(v) < sx * 1e-6 ? 0 : v })
+  const all = typeof xTicks === 'function' ? xTicks(right - left) : xTicks ?? xs.map(v => ({ v, t: fmt(v) })), size = Math.max(0, ...all.map(q => q.t.length)) * 6.5 + 7, every = thin && all.length > 1 ? Math.max(1, Math.ceil(size / ((right - left) / all.length))) : 1, below = every > 1 ? all.filter((_, i) => i % every === 0) : all
   const t = at && tip && w ? tip(g, ...at) : null
   return <figure className="chart" aria-label={title}>
     <figcaption className="row"><b className="grow">{title}</b><IconBtn small n="download" label={`Save "${title}" as a picture`} onClick={() => savePicture(svg.current!, title)} /></figcaption>
     {!!legend?.length && <ul className="keys">{legend.map(([c, name, kind]) => <li key={name}><i className={kind ?? 'box'} style={{ '--c': c } as React.CSSProperties} />{name}</li>)}</ul>}
     <div ref={box} style={{ position: 'relative' }}>
       {w > 60 && <svg ref={svg} width={w} height={height} viewBox={`0 0 ${w} ${height}`} role="img" aria-label={title} onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); setAt([e.clientX - r.left, e.clientY - r.top]) }} onPointerLeave={() => setAt(null)}>
-        {ticks.map(q => <g key={q.v}>{(!yTicks || lines) && <line x1={left} x2={right} y1={g.Y(q.v)} y2={g.Y(q.v)} stroke="var(--line)" />}<text x={left - 7} y={g.Y(q.v) + 4} textAnchor="end">{q.t}</text></g>)}
-        {(xTicks ?? xs.map(v => ({ v, t: fmt(v) }))).map(({ v, t }) => <g key={v}><line x1={g.X(v)} x2={g.X(v)} y1={bottom} y2={bottom + 4} stroke="var(--line2)" /><text x={g.X(v)} y={bottom + 17} textAnchor="middle">{t}</text></g>)}
-        <line x1={left} x2={right} y1={bottom} y2={bottom} stroke="var(--line2)" />
+        {!bare && ticks.map(q => <g key={q.v}>{(!yTicks || lines) && <line x1={left} x2={right} y1={g.Y(q.v)} y2={g.Y(q.v)} stroke="var(--line)" />}<text x={left - 7} y={g.Y(q.v) + 4} textAnchor="end">{q.t}</text></g>)}
+        {!bare && below.map(({ v, t }) => <g key={v}>{upright && <line x1={g.X(v)} x2={g.X(v)} y1={top} y2={bottom} stroke="var(--line)" />}<line x1={g.X(v)} x2={g.X(v)} y1={bottom} y2={bottom + 4} stroke="var(--line2)" /><text x={g.X(v)} y={bottom + 17} textAnchor="middle">{t}</text></g>)}
+        {!bare && <line x1={left} x2={right} y1={bottom} y2={bottom} stroke="var(--line2)" />}
         {children(g)}
         {xLabel && <text x={(left + right) / 2} y={height - 6} textAnchor="middle">{xLabel}</text>}
         {t && t.py === undefined && <line x1={t.px} x2={t.px} y1={top} y2={bottom} stroke="var(--text2)" strokeDasharray="3 4" />}
-        {t?.py !== undefined && <circle cx={t.px} cy={t.py} r={6} fill="none" stroke="var(--text)" strokeWidth={2} />}
+        {t?.py !== undefined && !t.plain && <circle cx={t.px} cy={t.py} r={6} fill="none" stroke="var(--text)" strokeWidth={2} />}
       </svg>}
       {t && <div className="tip" style={{ left: Math.max(0, Math.min(w - 170, t.px + 12)), top: Math.max(0, (t.py ?? at![1]) - 14 - t.lines.length * 18) }}>{t.lines.map((l, i) => <div key={i} className={i ? 'dim' : ''}>{l}</div>)}</div>}
     </div>

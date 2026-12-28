@@ -51,6 +51,8 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Math Box | Dice, coins, number line, unit circle and clock | Alt+9 |
 | Numerical | Methods that work step by step, with their errors and convergence charts | Features menu |
 | Optimize | The best value under limits: linear, whole-number and nonlinear programming, transport and assignment | Advanced menu |
+| Charts | Data visualization: bars, lines, shares, heat maps and more from your table | Advanced menu, or Home |
+| Modeling | Mathematical modeling: growth, motion, epidemics, waiting lines and your own equations, with sliders | Advanced menu |
 | Numbers | Number theory: primes, remainders, whole-number equations | Advanced menu |
 | Networks | Graph theory: draw nodes and edges, find paths, trees and flows | Advanced menu |
 | Discrete | Counting, recurrences, proofs, logic, sets and orders | Advanced menu |
@@ -78,7 +80,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 | Menu | What is in it |
 |---|---|
 | Features | Every part of the app, and the page **All features** |
-| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
+| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -348,6 +350,8 @@ Type in the cells of A and B. An entry can be a number, a fraction, a root, a le
 3. Give each column a name by selecting its title.
 
 Each column is one kind of measurement, and each row is one person or thing. Empty cells count as missing. No data yet? Choose a set under **Example data**. These sets are invented, for practice only.
+
+A column can also hold names or dates. Statistics leaves such a column out, and [Data visualization](#data-visualization) uses it for the labels.
 
 ### Describe it
 
@@ -968,6 +972,86 @@ Programs that you saved before, with `end` and `repeat`, still run and can be ch
 - **A red line number** marks the line with the problem, and the output says what is wrong.
 - **"The program was stopped after 10 seconds":** a loop probably never ends. What was printed before stays visible.
 - **"These fractions have become too long":** write `decimals()` on the first line.
+
+## Mathematical modeling
+
+A model turns a real situation into equations. Here you set the numbers with sliders, and the answer, the pictures and the tables follow at once. Open it from the **Advanced** menu.
+
+### Run your first model
+
+1. Open **Advanced**, then **Mathematical Modeling**. A model of growth is already running.
+2. Move the slider for the growth rate and watch the curve.
+3. Choose another **Method**, or select an example such as **Fishing too much**.
+4. Choose another topic on the left. Every topic has its own examples.
+
+You can also type a number in the box above a slider. The slider grows when the number is outside its range.
+
+- Try: `epidemic with R0 = 3 and 10 days sick`
+- Try: `projectile at 20 m/s and 45 degrees`
+- Try: `logistic growth with r = 0.5, K = 100, start 5`
+- Try: `cooling from 90 to 60 in a room at 20`
+- Try: `waiting line with 20 arrivals, served 12 and 2 counters`
+
+### Which model?
+
+| You want to know | Topic |
+|---|---|
+| How a population, a debt or a radioactive material changes, or how coffee cools | Growth and cooling |
+| How far a ball flies, or how fast a skydiver falls | Throwing and falling |
+| How a spring swings, when resonance starts, or the true time of a pendulum | Springs and pendulums |
+| How many people are sick at the worst moment | Epidemics |
+| Whether two kinds of animals can live together | Two species |
+| How salty a tank becomes, or the level of a medicine after many doses | Tanks and medicine |
+| Where customers or the weather end up in the long run | Steps and states |
+| How long people wait, how many counters it takes, how much to order | Waiting lines and stock |
+| Anything else | Your own model |
+
+These are models for learning. The epidemic and medicine models are too simple for decisions about health.
+
+### Write your own model
+
+1. Choose **Your own model**.
+2. Write one equation on each line. `x' = r x (1 - x/K)` says how fast x changes. For a model in steps, choose the other method and write `x(n+1) = r x (1 - x)`.
+3. Give the start values, such as `x = 10`, and the letters, such as `r = 0.5, K = 100`. Every letter gets a slider.
+4. To see the effect of one letter, write several values under **Compare values of a letter**, such as `r = 0.2, 0.5, 0.8`.
+5. To fit the model to measurements, paste them under **Data to compare with**, and name the letters to find.
+
+The table **What matters most** says how much the result moves when a letter grows by 1%. The search for letters starts from the values that you typed, so start near a sensible value.
+
+## Data visualization
+
+Type or import a table and turn it into a chart. The table is the same one that Statistics uses. Open it from Home or from the **Advanced** menu.
+
+### Draw your first chart
+
+1. Open **Data Visualization** and choose **Products** under **Example data**. A bar chart appears.
+2. Choose another kind of chart at the top.
+3. Choose the column with the names, and the columns with the numbers.
+4. Select the arrow at the top right of the chart to save it as a picture.
+
+Your own data: paste cells from a spreadsheet, or use **Import CSV**. A column can hold numbers, names or dates. Write dates as `2025-03-01`, `2025-03` or `1 Mar 2025`. A date such as 3/4/2025 is not read as a date, because it means different days in different countries.
+
+- Try: `bar chart of score`
+- Try: `line chart of score by hours`
+- Try: `scatter chart of hours and score`
+
+### Which chart?
+
+| You want to | Chart |
+|---|---|
+| Compare amounts | Bars. With two kinds of names at once, the heat map |
+| See a change over time | Lines. For a total and its parts, areas. For gains and losses, ups and downs |
+| See the parts of a whole | Shares with few parts, or Pareto to find the few that matter most |
+| Find a connection | Points, or bubbles for three measurements. With many columns, correlations |
+| See the spread of values | Histogram, or box plots to compare groups |
+
+### Rows with the same name
+
+When a name occurs in several rows, the rows become one bar or one point. Choose whether to add them, take the average, or count them. **One color for each** splits the numbers by another column.
+
+A chart shows at most eight colors, and a cloud of points at most three, because more are hard to tell apart. The smaller groups then go together as "Other". Bars always start at 0. When the axis of a line chart does not, a note says so.
+
+**The numbers in this chart** opens a table of what is drawn, which you can copy into a spreadsheet.
 
 ## Number theory
 

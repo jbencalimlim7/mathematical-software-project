@@ -1,0 +1,39 @@
+import { ABSTRACT, solveAbstract } from './abstract/topics'
+import { COMPLEX, solveComplex } from './complex/topics'
+import { DISCRETE, solveDiscrete } from './discrete/topics'
+import { NUMBERS, solveNumber } from './integers/topics'
+import { MODELS, solveModel } from './model/topics'
+import type { Reader } from './numerical/read'
+import type { Topic } from './numerical/topics'
+import type { AbstractId, BenchId, ComplexId, ModelId, NumAnswer, NumberId, ShapeId, SpecialId, TensorId, TopicId } from './numerical/types'
+import { SHAPES, solveShape } from './shapes/topics'
+import { solveSpecial, SPECIAL } from './special/topics'
+import { solveTensor, TENSORS } from './tensors/topics'
+
+/**
+ * The pages that are made only of topics. This list is the one place where such a page is entered:
+ * the engine, the menus, the search and the page itself all read it.
+ */
+export interface Bench {
+  /** The workspace of the page. */
+  id: BenchId
+  /** The form entry that remembers which topic is open. */
+  k: string
+  /** How a search names it. */
+  name: string
+  list: Topic[]
+  solve: (id: TopicId, r: Reader) => NumAnswer
+  /** Angles are in radians here, whatever the setting is. */
+  radians?: boolean
+}
+export const BENCHES: Bench[] = [
+  { id: 'modeling', k: 'model', name: 'Mathematical modeling', list: MODELS, solve: (id, r) => solveModel(id as ModelId, r), radians: true },
+  { id: 'numbers', k: 'nums', name: 'Number theory', list: NUMBERS, solve: (id, r) => solveNumber(id as NumberId, r) },
+  { id: 'discrete', k: 'disc', name: 'Discrete mathematics', list: DISCRETE, solve: solveDiscrete },
+  { id: 'shapes', k: 'shap', name: 'Computational geometry', list: SHAPES, solve: (id, r) => solveShape(id as ShapeId, r) },
+  { id: 'complex', k: 'comp', name: 'Complex analysis', list: COMPLEX, solve: (id, r) => solveComplex(id as ComplexId, r), radians: true },
+  { id: 'tensors', k: 'tens', name: 'Tensors', list: TENSORS, solve: (id, r) => solveTensor(id as TensorId, r), radians: true },
+  { id: 'abstract', k: 'abst', name: 'Abstract algebra', list: ABSTRACT, solve: (id, r) => solveAbstract(id as AbstractId, r) },
+  { id: 'special', k: 'spec', name: 'Specialized solvers', list: SPECIAL, solve: (id, r) => solveSpecial(id as SpecialId, r), radians: true },
+]
+export const benchOf = (topic: string): Bench | undefined => BENCHES.find(b => b.list.some(t => t.id === topic))

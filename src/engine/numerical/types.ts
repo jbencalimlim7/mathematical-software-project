@@ -1,5 +1,9 @@
 /** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
-export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId
+/** The pages that are lists of topics, as in workbenches.ts. */
+export type BenchId = 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
+/** The topics of the Mathematical Modeling page. */
+export type ModelId = 'growth' | 'motion' | 'swing' | 'spread' | 'species' | 'flow' | 'stages' | 'queue' | 'ownmodel'
 /** The topics of the Optimization page. */
 export type OptId = 'linear' | 'integer' | 'nonlinear' | 'global' | 'goals' | 'transport' | 'assign'
 /** The topics of the Number Theory page. */
@@ -18,7 +22,7 @@ export type SpecialId = 'variation' | 'lqr' | 'dynprog' | 'separate' | 'entropy'
 export type ComplexId = 'cderiv' | 'cpicture' | 'csingular' | 'cseries' | 'contour' | 'czeros' | 'mobius' | 'realint'
 export interface NumQuery { topic: TopicId; fields: Record<string, string> }
 /** `main` is the chosen method, `other` the one it is compared with, and `true` a reference. */
-export interface Series { name: string; points: [number, number][]; look: 'main' | 'other' | 'true' | 'third'; dots?: boolean; line?: boolean }
+export interface Series { name: string; points: [number, number][]; look: 'main' | 'other' | 'true' | 'third'; dots?: boolean; line?: boolean; /** A color of the set for many series, from 0 to 7, in place of the one of its look. */ hue?: number }
 export interface Plot { title: string; xLabel: string; yLabel?: string; logX?: boolean; logY?: boolean; whole?: boolean; /** Shade between the first line and zero. */ area?: boolean; series: Series[]; note?: string }
 /** A cell is text, or a number with the digits that make sense for its column. */
 export interface Table { title: string; head: string[]; digits: number[]; rows: (string | number)[][]; note?: string; /** The row of the chosen method. */ chosen?: number }

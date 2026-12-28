@@ -10,7 +10,7 @@ The long-term goal is one mathematical environment in which every tool shares th
 | **2. 3D graphing, statistics and probability** | A 3D Graph section and a Statistics section | Done |
 | **3. Algebra, calculus, geometry and programs** | Interactive geometry, programs and a Math Box, and a Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, vector calculus, differential equations | Done |
 | **4. Numerical methods** | Root finders, interpolation, differentiation, quadrature, optimisation, ODE and PDE solvers, nonlinear least squares | Done |
-| **5. Engineering, transforms and specialized mathematics** | Subphases 5.1 to 5.21. Done: curve fitting, linear and nonlinear programming, the first part of advanced optimization, automata, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra and specialized solvers | Started |
+| **5. Engineering, transforms and specialized mathematics** | Subphases 5.1 to 5.23. Done: curve fitting, linear and nonlinear programming, the first part of advanced optimization, automata, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, specialized solvers, mathematical modeling and data visualization | Started |
 | **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
 | **7. Workspace, export and public launch** | Sessions, panels, notebooks, reports, desktop packaging, search engine optimisation (SEO) | Planned |
 
@@ -43,7 +43,7 @@ Shared expression engine, scientific calculator, graphing calculator, matrix wor
 - The page opens from the Features menu. It is not in the side bar at first, so that the side bar stays short.
 
 ### Phase 5: Engineering, transforms and specialized mathematics (started)
-The project owner set out this phase as subphases 5.1 to 5.21. They are workbenches on the existing engine, not separate calculators: each one uses the shared expressions, variables, data table, graphs and words bar. The simpler ones come first, and what already exists is not built again. **The others start when the project owner asks for them.**
+The project owner set out this phase as subphases 5.1 to 5.21, and added 5.22 and 5.23 later. They are workbenches on the existing engine, not separate calculators: each one uses the shared expressions, variables, data table, graphs and words bar. The simpler ones come first, and what already exists is not built again. **The others start when the project owner asks for them.**
 
 | Subphase | State | What exists | What is left |
 | --- | --- | --- | --- |
@@ -68,6 +68,8 @@ The project owner set out this phase as subphases 5.1 to 5.21. They are workbenc
 | **5.19** Tensors and multivariable systems | **Done** | See below, and the Computer Algebra System | Sparse and very large arrays, tensors with symbols in general relativity beyond a given metric, partial differential equations with sensitivities |
 | **5.20** Advanced and specialized solvers | **Done** | See below | Hamilton-Jacobi equations, control with limits, dynamic programming with your own rule, theorem proving, partial differential equations in general; notebooks and LaTeX export are phase 7 |
 | **5.21** Integration, verification and final audit | Last | A gate after every phase | Workflows across all modules, export of every result, performance, audit report |
+| **5.22** Mathematical modeling | **Done** | See below | Models with chance (simulation of many runs), units in models |
+| **5.23** Data visualization | **Done** | See below | Maps, several charts on one sheet, reading spreadsheet files |
 
 **What was built first** (5.2, 5.4, 5.5 and part of 5.6):
 - **Curve fitting**, on the Fit page of Statistics: eleven curves beside the line and the polynomial, among them Gaussian, rational and two lines that meet; weights, two robust methods, errors in x, limits on letters; ridge, lasso and elastic net with cross-validation; confidence and prediction bands; four tests of the residuals; sliders for the letters; and a comparison of all shapes that never rests on R² alone.
@@ -92,6 +94,10 @@ The project owner set out this phase as subphases 5.1 to 5.21. They are workbenc
 - **Abstract algebra**, eight topics: groups with all subgroups, permutations, the rings Z_n, polynomials modulo a prime, finite fields, Gröbner bases, finite topology, and homology of shapes made of triangles.
 - **Specialized solvers**, ten topics: calculus of variations, linear-quadratic control, four problems of dynamic programming, heat, waves and plates by separation of variables, information, codes, payments and bonds, options, portfolio and risk, and checks of statements.
 - Checks of statements say **true** only after an exact proof by rewriting, **not always true** only with a counterexample that was confirmed with many digits or exact numbers, and **not decided** otherwise. This is help with a proof, not a theorem prover.
+
+**What was built fifth** (5.22 and 5.23):
+- **Mathematical modeling**, nine topics with sliders that change the answer while they move: growth and cooling, throwing and falling, springs and pendulums, epidemics, two species, tanks and medicine, Markov chains and age groups, waiting lines and stock, and a model of your own with a comparison of values, a table of what matters most, and a fit to data.
+- **Data visualization**, twelve kinds of chart from the shared data table, which now takes names and dates as well: bars, lines, areas, points, bubbles, shares, histograms, box plots, correlations, heat maps, Pareto and waterfall. Every chart has a table of its numbers and can be saved as a picture.
 
 ### Phase 6: Tutor and richer input
 An optional language model that emits `Intent` objects, hints, practice problems, answer checking, handwriting, image and voice input.

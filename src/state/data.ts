@@ -16,7 +16,9 @@ export function cellNumber(t: string): number | null {
 }
 export const numbers = (c: Column): number[] => c.cells.map(cellNumber).filter((v): v is number => v !== null)
 /** Cells that are neither empty nor a number. */
-export const badCells = (c: Column) => c.cells.filter(t => t.trim() && cellNumber(t) === null).length
+/** A column of names or dates. It has no numbers at all, so its cells are not mistakes. */
+export const isText = (c: Column) => c.cells.some(t => t.trim()) && !c.cells.some(t => cellNumber(t) !== null)
+export const badCells = (c: Column) => isText(c) ? 0 : c.cells.filter(t => t.trim() && cellNumber(t) === null).length
 /** The rows in which every given column has a number, as one list per column. */
 export function together(cols: Column[]): { lists: number[][]; rows: number[]; left: number } {
   const n = Math.max(0, ...cols.map(c => c.cells.length)), rows: number[] = [], lists: number[][] = cols.map(() => [])
@@ -72,4 +74,6 @@ export const SAMPLES: { name: string; about: string; columns: Column[] }[] = [
   { name: 'House prices', about: 'Several inputs, one result', columns: [S('area', '80 95 110 120 135 150 160 175 190 210'), S('age', '30 22 25 12 18 9 14 5 8 2'), S('price', '152 185 199 238 246 291 296 338 352 401')] },
   { name: 'Rolls of a die', about: 'Counts in groups, for a chi-square test', columns: [S('face', '1 2 3 4 5 6'), S('count', '8 9 12 11 6 14')] },
   { name: 'Waiting times', about: 'A long tail and an outlier', columns: [S('minutes', '1.2 0.8 3.1 2.2 0.4 5.6 1.9 2.8 0.9 4.1 1.1 2.5 7.4 0.6 3.3 1.5 2.0 14.2 1.7 3.9')] },
+  { name: 'Sales of three shops', about: 'Dates, for lines and areas', columns: [S('month', '2025-01 2025-02 2025-03 2025-04 2025-05 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12'), S('North', '42 45 51 49 56 61 64 60 58 66 74 88'), S('South', '30 28 35 39 44 52 57 55 47 41 43 56'), S('Online', '12 15 19 24 27 33 38 45 49 57 71 92')] },
+  { name: 'Products', about: 'Names, groups and several numbers', columns: [S('product', 'Pen Notebook Eraser Backpack Lamp Chair Desk Clock Vase Rug Mug Plate'), S('group', 'School School School School Office Office Office Home Home Home Kitchen Kitchen'), S('price', '2 5 1 38 24 85 160 19 22 70 8 11'), S('sold', '940 610 720 150 210 95 48 180 130 64 420 350'), S('rating', '4.1 4.4 3.9 4.6 4.2 4.5 4.7 3.8 4.0 4.3 4.5 4.1')] },
 ]

@@ -151,6 +151,8 @@ The fields of the Statistics pages live in the store as one record of text (`for
 
 ## Adding a module
 
+A page that is a list of topics is entered once, in [engine/workbenches.ts](../src/engine/workbenches.ts). [engine/model/](../src/engine/model) is the newest example. A box with `slide` gets a slider, and `runLive` in [state/actions.ts](../src/state/actions.ts) solves again while it moves. The charts of the data table are prepared in [state/charts.ts](../src/state/charts.ts), without drawing, and drawn in [Dataviz.tsx](../src/ui/Dataviz.tsx).
+
 1. Add functions to the registry in [src/engine/functions.ts](../src/engine/functions.ts). They become available in the calculator, graphs, matrices and natural language.
 2. Add a workspace in `src/ui/`, reading shared objects from the store.
 3. Add phrases to [src/nl/interpret.ts](../src/nl/interpret.ts).

@@ -1,7 +1,7 @@
 import type { Plot, Series } from '../engine/numerical/types'
 import { Chart, fmt, type G } from './charts'
 
-const COLOR: Record<Series['look'], string> = { main: 'var(--c1)', other: 'var(--c2)', true: 'var(--text2)', third: 'var(--p2)' }, SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+const COLOR: Record<Series['look'], string> = { main: 'var(--c1)', other: 'var(--c2)', true: 'var(--text2)', third: 'var(--p2)' }, colorOf = (s: Series) => (s.hue === undefined ? COLOR[s.look] : `var(--s${(s.hue % 8) + 1})`), SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 const power = (k: number) => (k >= -2 && k <= 4 ? fmt(10 ** k) : `10${k < 0 ? '⁻' : ''}${[...String(Math.abs(k))].map(c => SUP[+c]).join('')}`)
 /** Marks for a logarithmic axis, in powers of ten. Where few powers fit, 2 and 5 are marked as well. */
 function decades(a: number, b: number, most: number) {
@@ -23,11 +23,11 @@ export function PlotChart({ p }: { p: Plot }) {
   if (!series.length) return null
   const x = between(series.flatMap(s => s.at.map(q => q[0])).filter(Number.isFinite), 0.02), y = p.logY ? between(series.flatMap(s => s.at.map(q => q[1])).filter(Number.isFinite), 0.06) : heights(p), clip = (v: number) => Math.max(y[0], Math.min(y[1], v))
   const path = (q: [number, number][], g: G) => { let s = '', on = false, off = 0; for (const [u, v] of q) { const side = v > y[1] ? 1 : v < y[0] ? -1 : 0; if (!Number.isFinite(v) || !Number.isFinite(u) || (side && off === -side)) { on = false; off = side; if (!Number.isFinite(v)) continue } s += `${on ? 'L' : 'M'}${g.X(u).toFixed(1)},${g.Y(clip(v)).toFixed(1)}`; on = true; off = side } return s }
-  return <Chart title={p.title} x={x} y={y} xLabel={p.xLabel} height={270} whole={p.whole} lines yTicks={p.logY ? decades(...y, 7) : undefined} xTicks={p.logX ? decades(...x, 6) : p.whole && x[1] - x[0] < 13 ? steps(...x) : undefined} yLabel={[p.yLabel && `Up: ${p.yLabel[0].toLowerCase()}${p.yLabel.slice(1)}${p.logY ? ', on a logarithmic scale' : ''}.`, p.note].filter(Boolean).join(' ')}
-    legend={p.series.filter(s => s.points.length).map(s => [COLOR[s.look], s.name, s.line === false ? 'dot' : 'line'])}
+  return <Chart title={p.title} x={x} y={y} xLabel={p.xLabel} height={270} whole={p.whole} lines yTicks={p.logY ? decades(...y, 7) : undefined} xTicks={p.logX ? decades(...x, 6) : p.whole && x[1] - x[0] < 13 ? steps(...x) : undefined} yLabel={[p.yLabel && `Up: ${/^[A-Z][a-z]/.test(p.yLabel) ? p.yLabel[0].toLowerCase() : p.yLabel[0]}${p.yLabel.slice(1)}${p.logY ? ', on a logarithmic scale' : ''}.`, p.note].filter(Boolean).join(' ')}
+    legend={p.series.filter(s => s.points.length).map(s => [colorOf(s), s.name, s.line === false ? 'dot' : 'line'])}
     tip={(g, px, py) => { let b = 30, hit: { s: Series; q: [number, number]; v: [number, number] } | null = null; for (const s of series) s.at.forEach((q, i) => { const d = Math.hypot(g.X(q[0]) - px, g.Y(clip(q[1])) - py); if (d < b) { b = d; hit = { s, q, v: s.points[i] } } }); const h = hit as { s: Series; q: [number, number]; v: [number, number] } | null; return h && { px: g.X(h.q[0]), py: g.Y(clip(h.q[1])), lines: [h.s.name, `${p.xLabel}: ${fmt(h.v[0], 6)}`, fmt(h.v[1], p.logY ? 3 : 7)] } }}>
-    {g => <>{p.area && series[0] && <path d={`M${g.X(series[0].at[0][0])},${g.Y(clip(0))}${path(series[0].at, g).replace(/M/g, 'L')}L${g.X(series[0].at[series[0].at.length - 1][0])},${g.Y(clip(0))}Z`} fill="var(--c1)" fillOpacity={0.18} />}
+    {g => <>{p.area && series[0] && <path d={`M${g.X(series[0].at[0][0])},${g.Y(clip(0))}${path(series[0].at, g).replace(/M/g, 'L')}L${g.X(series[0].at[series[0].at.length - 1][0])},${g.Y(clip(0))}Z`} fill={colorOf(series[0])} fillOpacity={0.18} />}
       {!p.logY && y[0] < 0 && y[1] > 0 && <line x1={g.x0} x2={g.x0 + g.w} y1={g.Y(0)} y2={g.Y(0)} stroke="var(--text2)" strokeWidth={1} />}
-      {series.map((s, i) => <g key={i}>{s.line !== false && <path d={path(s.at, g)} fill="none" stroke={COLOR[s.look]} strokeWidth={2} strokeLinejoin="round" strokeDasharray={s.look === 'true' ? '5 5' : undefined} />}{s.dots && s.at.filter(q => Number.isFinite(q[0]) && q[1] >= y[0] && q[1] <= y[1]).map((q, k) => <circle key={k} cx={g.X(q[0])} cy={g.Y(q[1])} r={s.line === false ? 4.5 : 3.2} fill={COLOR[s.look]} stroke="var(--surface)" strokeWidth={1.2} />)}</g>)}</>}
+      {series.map((s, i) => <g key={i}>{s.line !== false && <path d={path(s.at, g)} fill="none" stroke={colorOf(s)} strokeWidth={2} strokeLinejoin="round" strokeDasharray={s.look === 'true' ? '5 5' : undefined} />}{s.dots && s.at.filter(q => Number.isFinite(q[0]) && q[1] >= y[0] && q[1] <= y[1]).map((q, k) => <circle key={k} cx={g.X(q[0])} cy={g.Y(q[1])} r={s.line === false ? 4.5 : 3.2} fill={colorOf(s)} stroke="var(--surface)" strokeWidth={1.2} />)}</g>)}</>}
   </Chart>
 }

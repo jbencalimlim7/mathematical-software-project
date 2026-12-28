@@ -6,7 +6,7 @@ import { DEFAULT_SETTINGS, type Result, type Scope, type Settings } from '../eng
 import type { OpResult } from '../engine/linalg/index'
 import type { Answer } from '../nl/run'
 import type { CasAnswer, SolverId } from '../engine/cas'
-import type { NumAnswer, TopicId } from '../engine/numerical/types'
+import type { BenchId, NumAnswer, TopicId } from '../engine/numerical/types'
 import type { Obj } from '../engine/geometry'
 import type { Machine } from '../engine/automata/machine'
 import { type Column, lists, SAMPLES } from './data'
@@ -14,7 +14,7 @@ import { migrate } from './migrate'
 import { RAIL } from './pages'
 
 import type { Net } from '../engine/graphs/graph'
-export type Workspace = 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'automata' | 'optimize' | 'numbers' | 'networks' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special' | 'features'
+export type Workspace = 'home' | 'cas' | 'calculator' | 'graph' | 'graph3d' | 'matrix' | 'stats' | 'geometry' | 'programs' | 'mathbox' | 'numerical' | 'automata' | 'optimize' | 'networks' | 'charts' | 'features' | BenchId
 export interface Entry {
   id: number
   /** What was typed: LaTeX from the textbook editor, or text. */
@@ -52,7 +52,7 @@ export interface State extends Data {
   /** The last question to the Computer Algebra System. `asked` is what was filled in then. */
   cas: { id: SolverId; asked: string; answer?: CasAnswer; error?: string; busy?: boolean } | null
   /** The last question of the Numerical page or the Optimization page. */
-  numerical: { topic: TopicId; asked: string; answer?: NumAnswer; error?: string; busy?: boolean } | null
+  numerical: { topic: TopicId; asked: string; answer?: NumAnswer; error?: string; busy?: boolean; /** It follows a slider. */ live?: boolean } | null
   /** What is filled in on the pages with forms, such as Statistics and the Computer Algebra System. */
   form: Record<string, string>
   set: (p: Partial<State>) => void

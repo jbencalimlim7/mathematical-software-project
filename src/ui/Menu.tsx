@@ -34,7 +34,7 @@ export function MenuBar() {
       { name: 'Curve fitting', icon: 'stats', run: () => { s.fill({ tab: 'fit' }); s.set({ workspace: 'stats' }) } },
       ...['interpolate', 'roots'].map(topicOf).map(t => ({ name: t.name, icon: 'numerical', on: (s.workspace === 'numerical' && topicOf(s.form.num) === t) || undefined, run: () => openNumerical(t.id) })), null,
       ...OPTIMA.map(t => ({ name: t.name, icon: 'optimize', on: (s.workspace === 'optimize' && topicOf(s.form.opt ?? OPTIMA[0].id) === t) || undefined, run: () => { s.fill({ opt: t.id }); s.set({ workspace: 'optimize' }) } })), null,
-      ...(['numbers', 'networks', 'discrete', 'shapes', 'complex', 'tensors', 'abstract', 'special', 'automata'] as const).map(id => ({ name: spaceOf(id).title, icon: id, on: s.workspace === id || undefined, run: () => s.set({ workspace: id }) })),
+      ...(['modeling', 'charts', 'numbers', 'networks', 'discrete', 'shapes', 'complex', 'tensors', 'abstract', 'special', 'automata'] as const).map(id => ({ name: spaceOf(id).title, icon: id, on: s.workspace === id || undefined, run: () => s.set({ workspace: id }) })),
     ] },
     { name: 'Edit', items: [
       { name: 'Undo', key: 'Ctrl Z', off: !s.past.length, run: s.undo }, { name: 'Redo', key: 'Ctrl Y', off: !s.future.length, run: s.redo }, null,

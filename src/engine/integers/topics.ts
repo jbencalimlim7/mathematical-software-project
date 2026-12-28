@@ -1,6 +1,8 @@
 import type { Box, Fields, Topic } from '../numerical/topics'
-import { CONGRUENCES, GCDS, MODS, PRIMES, SPLITS, SQUARES } from './basic'
-import { ARITHS, CFS, CIPHERS, EXPLORE, FAMOUS, WHOLES } from './more'
+import type { Reader } from '../numerical/read'
+import type { NumAnswer, NumberId } from '../numerical/types'
+import { CONGRUENCES, GCDS, MODS, PRIMES, solveCongruence, solveDivisor, solveFactor, solveModular, solvePrime, solveSquares, SPLITS, SQUARES } from './basic'
+import { ARITHS, CFS, CIPHERS, EXPLORE, FAMOUS, solveArith, solveCf, solveCipher, solveDioph, solveExplore, solveFamous, WHOLES } from './more'
 
 /** The topics of the Number Theory page, in the same form as those of the Numerical page. */
 const is = (k: string, ...v: string[]) => (f: Fields) => v.includes(f[k])
@@ -45,3 +47,7 @@ export const NUMBERS: Topic[] = [
     boxes: [math('p', 'Prime p', '61'), math('q', 'Prime q', '53', is('method', 'rsa')), whole('e', 'Public exponent e', '17', 2, undefined, is('method', 'rsa')), whole('msg', 'Message, as a number', '65', 0, undefined, is('method', 'rsa')), whole('g', 'Base g', '5', 2, undefined, is('method', 'dh')), whole('a', 'Secret of the first person', '6', 1, undefined, is('method', 'dh')), whole('b', 'Secret of the second person', '15', 1, undefined, is('method', 'dh'))],
     examples: [{ method: 'rsa', p: '61', q: '53', e: '17', msg: '65' }, { method: 'dh', p: '23', g: '5', a: '6', b: '15' }] },
 ]
+export function solveNumber(id: NumberId, r: Reader): NumAnswer {
+  const go: Record<NumberId, (r: Reader) => NumAnswer> = { divisor: solveDivisor, factor: solveFactor, prime: solvePrime, explore: solveExplore, modular: solveModular, congruence: solveCongruence, dioph: solveDioph, residue: solveSquares, cfrac: solveCf, arith: solveArith, famous: solveFamous, cipher: solveCipher }
+  return go[id](r)
+}

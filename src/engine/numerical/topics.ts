@@ -5,13 +5,7 @@ import { GRIDS, PDES } from './pde'
 import { ROOTS } from './roots'
 import { STEPPERS } from './steppers'
 import { PLANS } from '../optimize/topics'
-import { NUMBERS } from '../integers/topics'
-import { DISCRETE } from '../discrete/topics'
-import { ABSTRACT } from '../abstract/topics'
-import { SPECIAL } from '../special/topics'
-import { TENSORS } from '../tensors/topics'
-import { COMPLEX } from '../complex/topics'
-import { SHAPES } from '../shapes/topics'
+import { BENCHES } from '../workbenches'
 import type { TopicId } from './types'
 
 /** What each topic of the Numerical page asks for. The page draws its boxes from this list, and the engine takes its defaults from it. */
@@ -29,9 +23,13 @@ export interface Box {
   each?: string; most?: number
   /** A text box as wide as the form. */
   full?: boolean
+  /** A slider under the box, as smallest value, largest value and step. */
+  slide?: [number, number, number]
+  /** A slider for every letter of a text such as r = 0.5, K = 100. */
+  dials?: boolean
 }
 export interface Choice { id: string; name: string; about: string; /** The heading in the list of methods. */ group?: string }
-export interface Topic { id: TopicId; name: string; hint: string; button: string; methods: (f: Fields) => Choice[]; boxes: Box[]; examples: Fields[]; /** Signs that are hard to type, as keys under the boxes. */ keys?: string[] }
+export interface Topic { id: TopicId; name: string; hint: string; button: string; methods: (f: Fields) => Choice[]; boxes: Box[]; examples: Fields[]; /** Short names for the examples. */ tags?: string[]; /** Signs that are hard to type, as keys under the boxes. */ keys?: string[] }
 
 const TOL: Box = { k: 'tol', label: 'Tolerance', kind: 'number', or: '1e-10', more: true }
 const steps = (or = '50', max = 1000): Box => ({ k: 'max', label: 'Most steps', kind: 'whole', or, min: 1, max, more: true })
@@ -108,7 +106,7 @@ export const TOPICS: Topic[] = [
       { kind: 'poisson', method: 'sor', s2: '0', top: 'sin(pi x)', nx: '24', ny: '24', exact: 'sin(pi x) sinh(pi y)/sinh(pi)' },
       { kind: 'bvp', method: 'fem', f: "y'' + y = x", a: '0', b: '1', left: '0', right: '0', nx: '10', exact: 'x - sin(x)/sin(1)' }] },
 ]
-export const topicOf = (id: string | undefined): Topic => [...TOPICS, ...PLANS, ...NUMBERS, ...DISCRETE, ...SHAPES, ...COMPLEX, ...TENSORS, ...ABSTRACT, ...SPECIAL].find(t => t.id === id) ?? TOPICS[0]
+export const topicOf = (id: string | undefined): Topic => [...TOPICS, ...PLANS, ...BENCHES.flatMap(b => b.list)].find(t => t.id === id) ?? TOPICS[0]
 /** All boxes with their values. Empty entries stay empty, and entries that were never made get the default. */
 export function filled(t: Topic, f: Fields): Fields {
   const out: Fields = Object.fromEntries(t.boxes.map(b => [b.k, f[b.k] ?? b.or])), all = t.methods(out)

@@ -7,6 +7,8 @@
   --orb: 0.16; --dots: rgba(255, 255, 255, 0.035);
   --p0: #5b9cf6; --p1: #f472b6; --p2: #34d399; --p3: #fbbf24; --p4: #a78bfa; --p5: #fb923c; --p6: #22d3ee; --p7: #e8eaf0;
   --c1: #4a8ae8; --c2: #d9569b; /* chart series, checked for colour blindness on --surface */
+  /* Up to eight series in one chart, in this order. Checked for colour blindness; they always come with a legend. */
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
   --display: 'Syne Variable', system-ui, sans-serif; --body: 'DM Sans Variable', system-ui, sans-serif;
   --r: 16px; --r2: 8px; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   color-scheme: dark;
@@ -18,5 +20,6 @@
   --shadow: 0 12px 32px rgba(30, 40, 80, 0.12); --key-shadow: 0 1px 2px rgba(30, 40, 80, 0.14), 0 0 0 1px rgba(15, 18, 30, 0.05);
   --orb: 0.1; --dots: rgba(15, 18, 30, 0.045);
   --p0: #1f5fd0; --p1: #c0267e; --p2: #0a7a53; --p3: #a16207; --p4: #6b4bd6; --p5: #c2410c; --p6: #0e7490; --p7: #14161d; --c1: #1f5fd0; --c2: #c0267e;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #4a3aa7; --s8: #e34948;
   color-scheme: light;
 }

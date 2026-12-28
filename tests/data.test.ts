@@ -4,7 +4,7 @@ import { correlationTest } from '../src/engine/inference'
 import { latexToText } from '../src/engine/latexInput'
 import { itemLatex } from '../src/graph/text'
 import { ask } from '../src/nl/run'
-import { badCells, calcName, cellNumber, lists, numbers, readTable, SAMPLES, together, uniqueNames } from '../src/state/data'
+import { badCells, calcName, cellNumber, isText, lists, numbers, readTable, SAMPLES, together, uniqueNames } from '../src/state/data'
 import { migrate } from '../src/state/migrate'
 import { ev, scope, value } from './helpers'
 
@@ -19,7 +19,7 @@ describe('data table', () => {
   it('reads a CSV file with a header, and one without', () => {
     expect(readTable('a,b\n1,2\n3,')).toEqual([{ name: 'a', cells: ['1', '3'] }, { name: 'b', cells: ['2', ''] }]); expect(readTable('1\t2\n3\t4').map(c => c.name)).toEqual(['column1', 'column2']); expect(() => readTable('')).toThrow(/no data/)
   })
-  it('has clean examples', () => { for (const t of SAMPLES) for (const c of t.columns) { expect(badCells(c)).toBe(0); expect(calcName(c.name)).toBeTruthy(); expect(c.cells.length).toBe(t.columns[0].cells.length) } })
+  it('has clean examples', () => { for (const t of SAMPLES) for (const c of t.columns) { expect(badCells(c)).toBe(0); if (!isText(c)) expect(calcName(c.name)).toBeTruthy(); expect(c.cells.length).toBe(t.columns[0].cells.length) } })
 })
 it('moves a saved session to the new sections', () => {
   const p = migrate({ workspace: 'graph', three: true, items: [{ id: 1, src: 'y = x' }, { id: 2, src: 'x^2 + y^2 + z^2 = 9' }], opts: { box: 4 }, vars: { a: '2' } } as never) as unknown as Record<string, any>

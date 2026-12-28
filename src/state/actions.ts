@@ -97,6 +97,11 @@ export async function runNumerical(topic: TopicId) {
   const answer = await guard('Calculating', () => compute({ t: 'numerical', q: { topic, fields }, scope: scopeOf() }, 'main', 30000), m => { error = m })
   if (mine()) S().set({ numerical: answer || error ? { topic, asked, answer, error } : null })
 }
+/** Runs a topic again while a slider moves. The answer before stays on the page until the new one is there. */
+export async function runLive(topic: TopicId) {
+  const fields = numericalFields(S().form, topic), asked = JSON.stringify(fields), same = () => JSON.stringify(numericalFields(S().form, topic)) === asked
+  try { const answer = await compute({ t: 'numerical', q: { topic, fields }, scope: scopeOf() }, 'preview', 15000); S().set({ numerical: { topic, asked, answer, live: true } }) } catch (e) { if (!(e instanceof Cancelled) && same()) S().set({ numerical: { topic, asked, error: e instanceof Error ? e.message : String(e), live: true } }) }
+}
 /** Opens a topic of either page, and fills it in and runs it when fields (calculator text) are given. */
 export function openNumerical(topic: TopicId, fields?: Fields) {
   S().fill(fields ? numericalForm(topic, fields, scopeOf()) : { [homeOf(topic).k]: topic })
