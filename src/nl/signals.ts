@@ -37,7 +37,7 @@ export function signals(s0: string): Intent | null {
   }
   const fs = kilo(take(new RegExp(String.raw`(?:\s*,)?\s+(?:sampled\s+)?(?:at|with\s+(?:a\s+)?(?:sampling\s+(?:rate|frequency)|sample\s+rate)(?:\s+of)?)\s+(${N})\s*k?hz`, 'i')), s0), dur = take(new RegExp(String.raw`(?:\s*,)?\s+(?:for|over|during)\s+(${N})\s*(?:s|sec|seconds?)$`, 'i')), base: Fields = { ...(fs && { fs }), ...(dur && { dur }) }
   // A formula without a sampling frequency gets one from its fastest wave
-  const fill = (x: string): Fields => { const f: Fields = { ...base, x }; if (/\bt\b/.test(x)) { const hz = [...x.matchAll(/2\s*\*?\s*(?:pi|π)\s*\*?\s*\(?\s*(\d+(?:\.\d+)?)/gi)].map(q => Number(q[1])), top = Math.max(1, ...hz); f.fs ??= String(10 * top); f.dur ??= String(+(Math.max(1, 10 / Math.min(...(hz.length ? hz : [1])))).toPrecision(4)) } else f.fs ??= '1'; return f }
+  const fill = (x: string): Fields => { const f: Fields = { ...base, x }; if (/(?<![a-z])t(?![a-z(])/i.test(x)) { const hz = [...x.matchAll(/2\s*\*?\s*(?:pi|π)\s*\*?\s*\(?\s*(\d+(?:\.\d+)?)/gi)].map(q => Number(q[1])), top = Math.max(1, ...hz); f.fs ??= String(10 * top); f.dur ??= String(+(Math.max(1, 10 / Math.min(...(hz.length ? hz : [1])))).toPrecision(4)) } else f.fs ??= '1'; return f }
   if ((m = /^(?:(?:the\s+)?(inverse)\s+)?(?:(?:fast|discrete)\s+fourier\s+transform|i?fft|i?dft|dtft|(?:frequency|amplitude)\s+spectrum|spectrum)(?:\s+(?:of|for)\s+(.+))?$/i.exec(s))) {
     if (!m[2]) return /^spectrum$/i.test(s) ? null : go('spectrum', {}, 'Spectrum', false)
     if (/^(?:matrix\s+)?[A-Z]$/.test(m[2]) || /\bmatrix\b/i.test(m[2])) return null

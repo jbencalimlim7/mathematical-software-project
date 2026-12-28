@@ -55,6 +55,7 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Units | Engineering units: convert, calculate and solve with units, check equations | Engineering menu |
 | Signals | Fourier transforms and series, spectra, spectrograms, convolution, filters and sampling | Engineering menu |
 | Laplace and Z | Laplace and Z-transforms, equations solved with them, and transfer functions | Engineering menu |
+| Wavelets | Wavelets, noise removal, compression, and the Hilbert, Mellin, Hankel, Radon and cosine transforms | Engineering menu |
 | Modeling | Mathematical modeling: growth, motion, epidemics, waiting lines and your own equations, with sliders | Advanced menu |
 | Numbers | Number theory: primes, remainders, whole-number equations | Advanced menu |
 | Networks | Graph theory: draw nodes and edges, find paths, trees and flows | Advanced menu |
@@ -84,7 +85,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 |---|---|
 | Features | Every part of the app, and the page **All features** |
 | Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
-| Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms |
+| Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -1208,6 +1209,97 @@ A system in `s` is stable when every pole has a real part below 0. A system in `
 - Try: `properties of the Z-transform`
 
 The laws are tested with your own functions: once directly, and once by the law.
+
+## Wavelets and other transforms
+
+A Fourier transform tells which waves a signal has. A wavelet transform also tells **when** they are there. It splits a signal into one slow part and details of several sizes, called levels. Open the page from the **Engineering** menu.
+
+### Remove noise from a signal
+
+1. Open **Engineering**, then **Wavelets**, and choose **Clean and compress**.
+2. Write a formula of `t` such as `sin(2 pi 2 t) + u(t - 1)`, a list of values, or the name of a column on the Statistics page.
+3. For your own data, set **Noise to add** to 0. For a formula, the added noise lets you see how well the method works.
+4. Select **Go**. You see the signal before and after, and what was removed.
+
+- Try: `denoise sin(2 pi 2 t) with noise 0.2`
+
+The page estimates the noise from the finest details. Every detail below the limit is removed. You can type your own limit.
+
+### Which wavelet topic?
+
+| You want to | Topic |
+|---|---|
+| Split a signal by scale, or go back from the coefficients | Wavelet transform |
+| See which frequencies are there at which time | Time and frequency |
+| Remove noise, compress, or find sudden jumps | Clean and compress |
+| Find a Hilbert transform, or the envelope of a wave | Hilbert transform |
+| Transform a list with cosines, sines or signs | Cosine, sine and more |
+| Find a Mellin or Hankel transform | Mellin and Hankel |
+| Work with a picture, as in a CT scan | Pictures |
+
+### Split a signal by scale
+
+- Try: `wavelet transform of 4, 6, 10, 12`
+- Try: `wavelet transform of sin(2 pi 5 t) + u(t - 0.5) using db4 with 3 levels`
+- Try: `inverse Haar transform of 16; -6; -1.4, -1.4`
+
+**Parts by scale** draws every part on the same time axis. The parts add up to the signal. **Coefficients** shows the numbers of the transform itself. `d1` holds the finest details, and each next level is half as fast.
+
+| Wavelet | Good for |
+|---|---|
+| Haar | Steps and short lists |
+| Daubechies | Smooth signals. A higher number is smoother and longer. |
+| Symlet | The same, with a more even shape |
+| Coiflet | Smooth signals, when the slow part should follow the samples closely |
+
+At its two ends a signal has no neighbors. You choose whether it repeats, is mirrored, or is zero outside. A mirror avoids false details when the two ends have different heights.
+
+**Wavelet packets** also split the fast parts, and keep the split that needs the fewest numbers.
+
+- Try: `wavelet packets of sin(2 pi 10 t)`
+
+### Time and frequency together
+
+- Try: `scalogram of sin(2 pi (5 t + 10 t^2)) for 2 seconds`
+
+Strong color means a strong wave at that time and frequency. High frequencies are placed well in time, and low frequencies are placed well in frequency. Near both ends the values are too small, and the page tells how far this reaches.
+
+### Compress a signal and find jumps
+
+- Try: `compress sin(2 pi 3 t) to 5%`
+- Try: `find jumps in u(t - 0.3) - u(t - 0.7)`
+
+### Hilbert transform
+
+The Hilbert transform turns every wave by a quarter of its period, so `cos` becomes `sin`.
+
+- Try: `Hilbert transform of 1/(t^2+1)`
+- Try: `inverse Hilbert transform of sin(t)`
+- Try: `envelope of e^(-t) cos(2 pi 20 t)`
+
+### Transforms of a list
+
+- Try: `cosine transform of 1, 2, 3, 4`
+- Try: `inverse DCT of 5, -2, 0, 0`
+- Try: `Walsh-Hadamard transform of 1, 1, -1, 1`
+- Try: `chirp Z-transform of sin(2 pi 10.3 t) from 8 to 12 Hz`
+
+**Keeps the energy** puts a factor in front, so that the squares add up to the same number before and after. **Plain sums** leaves the factor out, as many textbooks do. Books differ here, so compare the formula at the top of the answer with yours.
+
+### Mellin and Hankel transforms
+
+- Try: `Mellin transform of e^(-x)`
+- Try: `inverse Mellin transform of gamma(s) at Re s = 1`
+- Try: `Hankel transform of e^(-r^2)`
+- Try: `Hankel transform of order 1 of r e^(-r)`
+
+A Mellin transform holds only in a strip of values of `s`, which the answer names. The same formula in another strip belongs to another function.
+
+### Pictures
+
+- Try: `Radon transform of x^2 + y^2 < 1/4 with 40 views`
+
+The Radon transform adds up a picture along all lines, as a CT scanner does. The page then draws the picture again from these sums. With fewer views you see more streaks. You can also split a picture into wavelets, compress it, or find its edges. A picture is a formula of `x` and `y`, an area such as `x^2 + y^2 < 1/4`, or rows of numbers.
 
 ## Mathematical modeling
 

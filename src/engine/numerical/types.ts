@@ -1,9 +1,11 @@
 /** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
-export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId | SignalId | LaplaceId
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId | SignalId | LaplaceId | WaveletId
 /** The pages that are lists of topics, as in workbenches.ts. */
-export type BenchId = 'units' | 'signals' | 'transforms' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
+export type BenchId = 'units' | 'signals' | 'transforms' | 'wavelets' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
 /** The topics of the Engineering Units page. */
 export type UnitId = 'uconvert' | 'uwork' | 'ucheck' | 'usolve' | 'ugroups' | 'udigits' | 'ulist'
+/** The topics of the Wavelets page. */
+export type WaveletId = 'dwt' | 'cwt' | 'denoise' | 'hilbert' | 'lists' | 'integrals' | 'pictures'
 /** The topics of the Laplace and Z page. */
 export type LaplaceId = 'laplace' | 'ztrans' | 'solvewith' | 'transfer' | 'laws'
 /** The topics of the Fourier and Signals page. */
@@ -33,7 +35,7 @@ export interface Plot { title: string; xLabel: string; yLabel?: string; logX?: b
 /** A cell is text, or a number with the digits that make sense for its column. */
 export interface Table { title: string; head: string[]; digits: number[]; rows: (string | number)[][]; note?: string; /** The row of the chosen method. */ chosen?: number }
 /** Values of a function of two letters on a grid, `z[j][i]` at `x[i]`, `y[j]`, with the path of a search. */
-export interface Field { title: string; x: number[]; y: number[]; z: number[][]; path?: [number, number][]; names: [string, string]; note?: string; /** Border lines of limits, as x1, y1, x2, y2. Places outside the limits have no height. */ edges?: [number, number, number, number][] }
+export interface Field { title: string; x: number[]; y: number[]; z: number[][]; path?: [number, number][]; names: [string, string]; note?: string; /** The steps of y are even on a logarithmic scale. */ logY?: boolean; /** Border lines of limits, as x1, y1, x2, y2. Places outside the limits have no height. */ edges?: [number, number, number, number][] }
 /** The places that satisfy limits on two letters: the shaded area, the border of each limit, and lines of equal value. */
 export interface Region { title: string; names: [string, string]; x: [number, number]; y: [number, number]; area: [number, number][]; borders: { name: string; from: [number, number]; to: [number, number] }[]; levels: [number, number][][]; corners: { at: [number, number]; value: number; best: boolean }[]; path?: [number, number][]; whole?: [number, number][]; best?: [number, number]; note?: string }
 /** How sure a result is: proved by the method, the best one nearby, or only the best one that was found. */
@@ -63,7 +65,7 @@ export interface NumAnswer {
   /** How far off the result is. `known` compares with an exact value, and `estimated` does not. */
   error: { value: number; relative: number | null; kind: 'known' | 'estimated' } | null
   facts: Fact[]; notes: string[]; warnings: string[]
-  plots: Plot[]; tables: Table[]; field?: Field; film?: Film; region?: Region; proof?: Proof; pattern?: Pattern; diagram?: Diagram; drawings?: Drawing[]; hues?: Hues
+  plots: Plot[]; tables: Table[]; field?: Field; /** More pictures, such as a signal before and after. */ fields?: Field[]; film?: Film; region?: Region; proof?: Proof; pattern?: Pattern; diagram?: Diagram; drawings?: Drawing[]; hues?: Hues
   /** The tables of a method that works by hand, in their order. */
   steps?: Table[]
   /** The formulas of the facts are part of the way, so they are not folded away. */

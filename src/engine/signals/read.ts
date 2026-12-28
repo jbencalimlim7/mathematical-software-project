@@ -20,7 +20,7 @@ export const rate = (r: Reader) => above(r, 'fs', 'the sampling frequency')
 export function letterIn(r: Reader, k: string): string | null {
   const t = r.text(k)
   if (!t) throw new MathError('Enter a signal, such as sin(2 pi 5 t), or samples such as 1, 2, 3', 'syntax')
-  if (/[\n;]/.test(t) || (split(t).length > 1 && !/[a-z]\s*\(/i.test(t) && !/\bt\b/.test(t))) return null
+  if (/[\n;]/.test(t) || (split(t).length > 1 && !/[a-z]\s*\(/i.test(t) && !/(?<![a-z])t(?![a-z(])/i.test(t))) return null
   const e = quiet(() => r.expr(k, 'the signal'))
   if (!e) { r.expr(k, 'the signal'); return null }
   const all = r.letters(e)

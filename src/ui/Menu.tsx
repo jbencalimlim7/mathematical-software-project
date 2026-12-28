@@ -15,7 +15,7 @@ const SETTINGS = 'Settings'
 
 /** The menu bar. On a narrow screen all menus are behind one button. */
 /** The pages of the Engineering menu. */
-const ENGINEERING = ['units', 'signals', 'transforms'] as const
+const ENGINEERING = ['units', 'signals', 'transforms', 'wavelets'] as const
 export function MenuBar() {
   const s = useStore(), [open, setOpen] = useState<string | null>(null), box = useRef<HTMLElement>(null)
   const [narrow, setNarrow] = useState(() => matchMedia(NARROW).matches)

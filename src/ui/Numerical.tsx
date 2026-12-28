@@ -9,7 +9,7 @@ import { DiagramChart, DrawingChart, HuesChart, PatternChart } from './Figures'
 import { useStore } from '../state/store'
 import { GuideLink, Icon, IconBtn, MathField, type MathHandle, Tex } from './bits'
 import { Chart, fmt, type G } from './charts'
-import { between, PlotChart } from './Plot'
+import { between, decades, PlotChart } from './Plot'
 import { Facts } from './form'
 import { Keyboard } from './GraphKeyboard'
 import { Spin, stepKey } from './Spin'
@@ -140,7 +140,7 @@ function Answer({ a, old, move }: { a: NumAnswer; old: boolean; move: (k: string
     {a.facts.some(f => !f.tex) && <Facts wide rows={a.facts.filter(f => !f.tex).map(f => [f.name, typeof f.value === 'number' ? fmt(f.value, f.digits) : f.value, f.tip])} />}
     {(!a.steps || a.open) && forms}
     {a.diagram && <DiagramChart d={a.diagram} />}
-    <div className="charts">{a.pattern && <PatternChart p={a.pattern} />}{a.drawings?.map(d => <DrawingChart key={d.title} d={d} onMove={move} />)}{a.hues && <HuesChart h={a.hues} />}{a.region && <RegionChart r={a.region} />}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
+    <div className="charts">{a.pattern && <PatternChart p={a.pattern} />}{a.drawings?.map(d => <DrawingChart key={d.title} d={d} onMove={move} />)}{a.hues && <HuesChart h={a.hues} />}{a.region && <RegionChart r={a.region} />}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.fields?.map(f => <FieldChart key={f.title} f={f} />)}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
     {a.notes.map(n => <p key={n} className="small dim">{n}</p>)}
     {[...a.tables].reverse().map((t, i) => i ? <details key={t.title} className="num-more"><summary>{t.title}</summary><Rows t={t} /></details> : <section key={t.title} className="stack"><h3>{t.title}</h3><Rows t={t} /></section>)}
     {a.steps && !a.open && forms.length > 0 && <details className="num-more"><summary>Other ways to write the problem</summary><div className="stack">{forms}</div></details>}
@@ -202,9 +202,9 @@ function FieldChart({ f }: { f: Field }) {
     }
     g.putImageData(img, 0, 0); setSrc(c.toDataURL())
   }, [f, theme, all, lo, hi, nx, ny])
-  const x: [number, number] = [f.x[0], f.x[nx - 1]], y: [number, number] = [f.y[0], f.y[ny - 1]], path = f.path
-  return <Chart title={f.title} x={x} y={y} xLabel={f.names[0]} height={330} legend={path ? [['var(--c2)', 'Steps', 'line']] : undefined} yLabel={`Up: ${f.names[1]}. Faint is low (${fmt(lo, 4)}), and strong is high (${fmt(hi, 4)}). ${f.note ?? ''}`}
-    tip={(g, px, py) => { const i = Math.round(((g.ux(px) - x[0]) / (x[1] - x[0])) * (nx - 1)), j = Math.round(((g.y0 - py) / g.h) * (ny - 1)); return f.z[j]?.[i] === undefined ? null : { px: g.X(f.x[i]), py: g.Y(f.y[j]), lines: [fmt(f.z[j][i], 6), `${f.names[0]} = ${fmt(f.x[i], 4)}`, `${f.names[1]} = ${fmt(f.y[j], 4)}`] } }}>
+  const up = (v: number) => (f.logY ? Math.log10(v) : v), x: [number, number] = [f.x[0], f.x[nx - 1]], y: [number, number] = [up(f.y[0]), up(f.y[ny - 1])], path = f.path
+  return <Chart title={f.title} x={x} y={y} xLabel={f.names[0]} height={330} yTicks={f.logY ? decades(...y, 6) : undefined} legend={path ? [['var(--c2)', 'Steps', 'line']] : undefined} yLabel={`Up: ${f.names[1]}. Faint is low (${fmt(lo, 4)}), and strong is high (${fmt(hi, 4)}). ${f.note ?? ''}`}
+    tip={(g, px, py) => { const i = Math.round(((g.ux(px) - x[0]) / (x[1] - x[0])) * (nx - 1)), j = Math.round(((g.y0 - py) / g.h) * (ny - 1)); return f.z[j]?.[i] === undefined ? null : { px: g.X(f.x[i]), py: g.Y(up(f.y[j])), lines: [fmt(f.z[j][i], 6), `${f.names[0]} = ${fmt(f.x[i], 4)}`, `${f.names[1]} = ${fmt(f.y[j], 4)}`] } }}>
     {g => <>{src && <image href={src} x={g.x0} y={g.y0 - g.h} width={g.w} height={g.h} preserveAspectRatio="none" />}{f.edges && <path d={f.edges.map(q => `M${g.X(q[0]).toFixed(1)},${g.Y(q[1]).toFixed(1)}L${g.X(q[2]).toFixed(1)},${g.Y(q[3]).toFixed(1)}`).join('')} fill="none" stroke="var(--text)" strokeWidth={1.7} />}{path && <><path d={path.map((q, i) => `${i ? 'L' : 'M'}${g.X(q[0]).toFixed(1)},${g.Y(q[1]).toFixed(1)}`).join('')} fill="none" stroke="var(--c2)" strokeWidth={2} />{path.length < 80 && path.map((q, i) => <circle key={i} cx={g.X(q[0])} cy={g.Y(q[1])} r={3} fill="var(--c2)" stroke="var(--surface)" strokeWidth={1} />)}<circle cx={g.X(path[path.length - 1][0])} cy={g.Y(path[path.length - 1][1])} r={6} fill="none" stroke="var(--text)" strokeWidth={2.5} /></>}</>}
   </Chart>
 }

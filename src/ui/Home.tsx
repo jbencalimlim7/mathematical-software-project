@@ -42,6 +42,7 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
     { id: 'units', about: 'Convert more than 150 units with every prefix, calculate and solve with units, and check that an equation fits. Numbers keep their units on the way.', try: 'convert 32 psi to kPa' },
     { id: 'signals', about: 'Exact Fourier transforms and series, spectra with the FFT, spectrograms, convolution, digital filters and sampling, with a chart for every result.', try: 'Fourier transform of e^(-t) u(t)' },
     { id: 'transforms', about: 'Laplace and Z-transforms and their inverses with regions of convergence, differential and difference equations, transfer functions, poles and zeros.', try: 'Laplace transform of t e^(-2t)' },
+    { id: 'wavelets', about: 'Split signals and pictures by scale, remove noise, compress, find jumps, and see frequencies over time. With Hilbert, Mellin, Hankel, Radon, cosine and Walsh transforms.', try: 'Hilbert transform of 1/(t^2+1)' },
   ] },
   { name: 'Advanced mathematics and programs', about: 'Workbenches for planning, theory and your own methods.', list: [
     { id: 'modeling', about: 'Growth, motion, springs, epidemics, species, tanks, medicine and waiting lines, or your own equations. Move a slider and watch the answer change.', try: 'epidemic with R0 = 3 and 10 days sick' },
@@ -66,7 +67,7 @@ const BOXES: { tone: string; list: [Workspace, string][] }[] = [
   { tone: 'var(--p0)', list: [['calculator', 'Calculator'], ['cas', 'Solver'], ['matrix', 'Linear algebra'], ['numerical', 'Step by step']] },
   { tone: 'var(--p2)', list: [['graph', 'Curves'], ['graph3d', 'Surfaces'], ['geometry', 'Figures']] },
   { tone: 'var(--p5)', list: [['stats', 'Data and tests'], ['charts', 'Pictures of data'], ['mathbox', 'Experiments']] },
-  { tone: 'var(--p3)', list: [['units', 'Convert and check'], ['signals', 'Spectra and filters'], ['transforms', 'Poles and zeros']] },
+  { tone: 'var(--p3)', list: [['units', 'Convert and check'], ['signals', 'Spectra and filters'], ['transforms', 'Poles and zeros'], ['wavelets', 'Scales and pictures']] },
   { tone: 'var(--p4)', list: [['modeling', 'Real situations'], ['optimize', 'Best values'], ['numbers', 'Primes and more'], ['networks', 'Graph theory'], ['discrete', 'Count and prove'], ['shapes', 'Points and solids'], ['complex', 'Residues and more'], ['tensors', 'Curvature and stress'], ['abstract', 'Groups and fields'], ['special', 'Finance, codes, control'], ['automata', 'Machines'], ['programs', 'Your own code']] },
 ]
 const LIVE = ['integral(x*e^x, x, 0, 1)', 'solve(x^2 = 5x - 6, x)', 'sqrt(8) + sqrt(18)', 'diff(x^2*sin(x), x)']

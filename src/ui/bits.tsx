@@ -18,7 +18,7 @@ export const Tex = memo(function Tex({ s, block, label }: { s: string; block?: b
 export const KeyLabel = ({ s }: { s: string }) => (s[0] === '$' ? <Tex s={s.slice(1)} /> : <>{s}</>)
 
 const PATHS: Record<string, string> = {
-  transforms: 'M4 4v16h16M8 7.5l3 3M11 7.5l-3 3M8 14l3 3M11 14l-3 3M17 9.5a1.6 1.6 0 1 0 .01 0', signals: 'M3 12h2.5l2-7 4 14 3.5-11 2 4H21', units: 'M3 8h18v8H3zM7 8v3M11 8v4.5M15 8v3M19 8v0', modeling: 'M4 4v16h16M7 17c3 0 4-9 8-9h5M15.5 12.5v5M13.5 15.5h4M18.5 6.5 20 8l-1.5 1.5', charts: 'M4 20h16M5.5 17v-5h3v5M10.5 17V5h3v12M15.5 17V9h3v8',
+  wavelets: 'M2 12h4c1.5 0 1.5-3 2.5-3s1.2 9 2.2 9S11.5 4 12.5 4s1 13 2.2 13 1.3-7 2.3-7 1 2 2.5 2H22', transforms: 'M4 4v16h16M8 7.5l3 3M11 7.5l-3 3M8 14l3 3M11 14l-3 3M17 9.5a1.6 1.6 0 1 0 .01 0', signals: 'M3 12h2.5l2-7 4 14 3.5-11 2 4H21', units: 'M3 8h18v8H3zM7 8v3M11 8v4.5M15 8v3M19 8v0', modeling: 'M4 4v16h16M7 17c3 0 4-9 8-9h5M15.5 12.5v5M13.5 15.5h4M18.5 6.5 20 8l-1.5 1.5', charts: 'M4 20h16M5.5 17v-5h3v5M10.5 17V5h3v12M15.5 17V9h3v8',
   features: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', menu: 'M4 7h16M4 12h16M4 17h16', check: 'M5 12.5l4.5 4.5L19 7',
   calculator: 'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01',
   graph: 'M4 3v17h17M7 16c4 0 4-10 7-10s3 6 6 6', matrix: 'M7 4H4v16h3M17 4h3v16h-3M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01',

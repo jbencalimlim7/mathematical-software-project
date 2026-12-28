@@ -46,6 +46,7 @@ const EXAMPLES: Record<Workspace, string> = {
   numerical: "Ask in words: newton's method for x^3 - 2x - 5 starting at 2, simpson's rule for e^(-x^2) from 0 to 1",
   optimize: 'Ask in words: maximize 3x + 5y subject to x <= 4, 2y <= 12, 3x + 2y <= 18',
   transforms: 'Ask in words: Laplace transform of t e^(-2t), inverse Laplace transform of 1/(s^2+4), transfer function of y\'\' + 3y\' + 2y = x',
+  wavelets: 'Ask in words: wavelet transform of 4, 6, 10, 12, Hilbert transform of 1/(t^2+1), Mellin transform of e^(-x), cosine transform of 1, 2, 3, 4',
   signals: 'Ask in words: Fourier transform of e^(-t) u(t), Fourier series of x^2 from -pi to pi, FFT of 1, 2, 3, 4',
   units: 'Ask in words: convert 100 km/h to m/s, 1/2 m v^2 with m = 3 kg and v = 4 m/s, is F = m a dimensionally consistent',
   modeling: 'Ask in words: epidemic with R0 = 3 and 10 days sick, projectile at 20 m/s and 45 degrees, logistic growth with r = 0.5, K = 100, start 5',

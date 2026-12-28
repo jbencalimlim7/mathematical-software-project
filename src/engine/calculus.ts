@@ -81,9 +81,9 @@ const XGK = [0.991455371120812639206854697526329, 0.9491079123427585245261896840
 const WGK = [0.022935322010529224963732008058970, 0.063092092629978553290700663189204, 0.104790010322250183839876322541518, 0.140653259715525918745189590510238, 0.16900472663926790282829543337, 0.190350578064785409913256402421014, 0.204432940075298892414161999234649, 0.209482141084727828012999174891714]
 const WG = [0.129484966168869693270611432679082, 0.27970539148927666790146777142378, 0.381830050505118944950369775488975, 0.417959183673469387755102040816327]
 /** Adaptive Gauss-Kronrod (7, 15). Infinite limits are mapped to a finite interval. */
-export function quad(f: (x: number) => number, a: number, b: number, tol = 1e-12): { value: number; error: number } {
+export function quad(f: (x: number) => number, a: number, b: number, tol = 1e-12, most = 4000): { value: number; error: number } {
   if (a === b) return { value: 0, error: 0 }
-  if (a > b) { const r = quad(f, b, a, tol); return { value: -r.value, error: r.error } }
+  if (a > b) { const r = quad(f, b, a, tol, most); return { value: -r.value, error: r.error } }
   let g = f, lo = a, hi = b
   if (!Number.isFinite(a) || !Number.isFinite(b)) {
     if (!Number.isFinite(a) && !Number.isFinite(b)) { g = t => { const c = 1 - t * t; return (f(t / c) * (1 + t * t)) / (c * c) }; lo = -1; hi = 1 }
@@ -100,7 +100,7 @@ export function quad(f: (x: number) => number, a: number, b: number, tol = 1e-12
   }
   // Start from several pieces so that a narrow feature is not missed.
   let parts = Array.from({ length: 10 }, (_, i) => rule(lo + ((hi - lo) * i) / 10, lo + ((hi - lo) * (i + 1)) / 10))
-  for (let n = 0; n < 4000; n++) {
+  for (let n = 0; n < most; n++) {
     const total = parts.reduce((s, p) => s + p.v, 0), err = parts.reduce((s, p) => s + p.e, 0)
     if (err <= Math.max(1e-15, tol * Math.abs(total))) break
     let w = 0

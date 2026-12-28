@@ -4,7 +4,7 @@ import { Chart, fmt, type G } from './charts'
 const COLOR: Record<Series['look'], string> = { main: 'var(--c1)', other: 'var(--c2)', true: 'var(--text2)', third: 'var(--p2)' }, colorOf = (s: Series) => (s.hue === undefined ? COLOR[s.look] : `var(--s${(s.hue % 8) + 1})`), SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 const power = (k: number) => (k >= -2 && k <= 4 ? fmt(10 ** k) : `10${k < 0 ? '⁻' : ''}${[...String(Math.abs(k))].map(c => SUP[+c]).join('')}`)
 /** Marks for a logarithmic axis, in powers of ten. Where few powers fit, 2 and 5 are marked as well. */
-function decades(a: number, b: number, most: number) {
+export function decades(a: number, b: number, most: number) {
   const lo = Math.ceil(a - 1e-9), hi = Math.floor(b + 1e-9), every = Math.max(1, Math.ceil((hi - lo + 1) / most)), out: { v: number; t: string }[] = []
   for (let k = Math.ceil(lo / every) * every; k <= hi; k += every) out.push({ v: k, t: power(k) })
   if (hi - lo < 2) for (let k = Math.floor(a); k <= hi; k++) for (const m of [2, 5]) { const v = k + Math.log10(m); if (v >= a && v <= b) out.push({ v, t: fmt(m * 10 ** k) }) }
