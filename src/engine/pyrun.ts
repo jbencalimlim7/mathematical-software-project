@@ -1,4 +1,4 @@
-import { ALIASES, FUNCTIONS } from './functions'
+import { ALIASES, FUNCTIONS, reserved } from './functions'
 import { MathError, trace } from './errors'
 import { compileReal } from './compile'
 import { D } from './numeric'
@@ -491,8 +491,9 @@ export function runPython(src: string, inputs: Record<string, string>, s: Scope,
     if (Object.hasOwn(CORES, n)) return core(n)
     if (known.has(n)) return solveFor(resolve(sym(n), s))
     if (Object.hasOwn(s.fns, n)) return calc(n)
-    if (Object.hasOwn(FUNCTIONS, n)) return calc(n)
+    if (reserved(n)) return calc(n)
     if (Object.hasOwn(HOME, n)) return fromModule(HOME[n], n)
+    if (Object.hasOwn(FUNCTIONS, n)) return calc(n)
     if (Object.hasOwn(ALIASES, n)) return calc(ALIASES[n])
     if (['pi', 'e', 'i', 'phi', 'inf'].includes(n)) return solveFor(resolve(sym(n), s))
     return undefined
@@ -535,7 +536,7 @@ export function runPython(src: string, inputs: Record<string, string>, s: Scope,
       const v = x.a[0]?.x, as = x.a[1]?.x
       if (!plain || v?.k !== 'name' || x.a.length > 2 || (as && as.k !== 'str')) return fail('Write the name of a variable: save(total), or save(total, "T")')
       const to = as?.k === 'str' ? as.s : v.n, get = load(v.n, c)
-      if (!/^[A-Za-z]+(?:_?[A-Za-z0-9]+)?$/.test(to) || to in FUNCTIONS || Object.hasOwn(CORES, to) || ['e', 'i', 'pi', 'inf', 'Ans', 'PreAns'].includes(to)) fail(`${to} already has a meaning in the calculator or is not a simple name. Choose another one: save(${v.n}, "my${v.n[0].toUpperCase()}${v.n.slice(1).replace(/_/g, '')}")`)
+      if (!/^[A-Za-z]+(?:_?[A-Za-z0-9]+)?$/.test(to) || reserved(to) || Object.hasOwn(CORES, to) || ['e', 'i', 'pi', 'inf', 'Ans', 'PreAns'].includes(to)) fail(`${to} already has a meaning in the calculator or is not a simple name. Choose another one: save(${v.n}, "my${v.n[0].toUpperCase()}${v.n.slice(1).replace(/_/g, '')}")`)
       return f => { const w = get(f); if (typeof w === 'string') fail('Text cannot be saved in the calculator'); const text = toStore(toExpr(w)); run.saved = [...run.saved.filter(q => q.name !== to), { name: to, text }]; return null }
     }
     if (name === 'plot') {
@@ -557,7 +558,7 @@ export function runPython(src: string, inputs: Record<string, string>, s: Scope,
     let g: Get, inner = c
     // sum(L) and prod(L) are Python's, sum(k**2, k, 1, 10) is the calculator's
     const real = name && (Object.hasOwn(ALIASES, name) && !Object.hasOwn(CORES, name) ? ALIASES[name] : name)
-    if (real && BINDERS.has(real) && x.a.length > 1 && !(real === 'sum' && x.a.length === 2) && !Object.hasOwn(s.fns, name)) { const b = calc(real); g = () => b; inner = hold(c, x.a[1].x) } else if (x.f.k === 'attr') { const o = make(x.f.o, c), n = x.f.n, a = many(x.a, c); return f => { const w = o(f), [v, kw] = a(f); return method(w, n, v, kw) } } else g = make(x.f, c)
+    if (real && BINDERS.has(real) && !(Object.hasOwn(CORES, real) && FUNCTIONS[real]?.soft) && x.a.length > 1 && !(real === 'sum' && x.a.length === 2) && !Object.hasOwn(s.fns, name)) { const b = calc(real); g = () => b; inner = hold(c, x.a[1].x) } else if (x.f.k === 'attr') { const o = make(x.f.o, c), n = x.f.n, a = many(x.a, c); return f => { const w = o(f), [v, kw] = a(f); return method(w, n, v, kw) } } else g = make(x.f, c)
     const a = many(x.a, inner)
     return f => { const h = g(f), [v, kw] = a(f); return invoke(h, v, kw) }
   }

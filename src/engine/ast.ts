@@ -21,7 +21,7 @@ export type Expr =
   | { readonly k: 'mat'; readonly rows: readonly (readonly Expr[])[] }
   | { readonly k: 'list'; readonly a: readonly Expr[] }
   | { readonly k: 'rel'; readonly op: RelOp; readonly l: Expr; readonly r: Expr }
-  | { readonly k: 'assign'; readonly name: string; readonly params: readonly string[] | null; readonly value: Expr }
+  | { readonly k: 'assign'; readonly name: string; readonly params: readonly string[] | null; readonly value: Expr; /** Written as value -> name. */ readonly arrow?: true }
 export type Of<K extends Expr['k']> = Extract<Expr, { k: K }>
 
 export const num = (v: Q | number | bigint, d: number | bigint = 1): Of<'num'> =>
@@ -53,7 +53,8 @@ export const intOf = (e: Expr): number | null =>
   e.k === 'num' && e.v.isInt() && e.v.n < 9007199254740991n && e.v.n > -9007199254740991n ? Number(e.v.n) : null
 
 /** Functions whose second argument is a bound variable. */
-export const BINDERS = new Set(['sum', 'prod', 'integral', 'diff', 'diffat', 'solve', 'nsolve', 'limit', 'series', 'apart'])
+export const BINDERS = new Set(['sum', 'prod', 'integral', 'diff', 'diffat', 'solve', 'nsolve', 'limit', 'series', 'apart',
+  'seq', 'filter', 'map', 'coeff', 'coeffs', 'degree', 'collect', 'completesquare', 'discriminant', 'numint', 'arclen', 'avgvalue', 'volrev', 'arearev', 'curvature', 'tangentline', 'normalline', 'fmin', 'fmax', 'gradient', 'hessian', 'laplacian', 'jacobian', 'laplace', 'invlaplace', 'fourier', 'invfourier', 'ztrans', 'invztrans'])
 
 export function children(e: Expr): readonly Expr[] {
   switch (e.k) {

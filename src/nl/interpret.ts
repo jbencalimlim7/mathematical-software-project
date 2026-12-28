@@ -1,5 +1,5 @@
 import { MathError } from '../engine/errors'
-import { FUNCTIONS } from '../engine/functions'
+import { FUNCTIONS, reserved } from '../engine/functions'
 import { latexToText, looksLikeLatex } from '../engine/latexInput'
 import { GREEK, parse } from '../engine/parser'
 import { findUnit } from '../engine/units'
@@ -229,7 +229,7 @@ export function interpret(input: string, ctx: NlContext): Intent {
 
   // everything else: a spoken formula
   try { const e = read(s); return { op: 'evaluate', expr: e, domain: 'arithmetic', say: 'Calculate' } } catch (err) {
-    const w = /[a-z]{4,}/i.exec(s.replace(new RegExp(Object.keys(FUNCTIONS).join('|'), 'g'), ''))
+    const w = /[a-z]{4,}/i.exec(s.replace(new RegExp(Object.keys(FUNCTIONS).filter(reserved).join('|'), 'g'), ''))
     if (w) throw new MathError(`I didn't understand "${input.trim()}". Try something like "derivative of x^2 sin x", "plot x^2 from -3 to 3", or "determinant of A".`, 'syntax')
     throw err
   }
@@ -271,9 +271,9 @@ function odeIntent(s: string): Intent | null {
 }
 /** Ordinary words must not be read as products of letters. */
 function checkWords(t: string, n: { vars: string[]; fns: string[] }) {
-  const fnsRe = new RegExp(`^(?:[a-z]?(?:${Object.keys(FUNCTIONS).sort((a, b) => b.length - a.length).join('|')}))`)
+  const fnsRe = new RegExp(`^(?:[a-z]?(?:${Object.keys(FUNCTIONS).filter(reserved).sort((a, b) => b.length - a.length).join('|')}))`)
   for (const w of t.match(/[A-Za-z]{4,}/g) ?? []) {
-    if (n.vars.includes(w) || n.fns.includes(w) || w in FUNCTIONS || GREEK.includes(w)) continue
+    if (n.vars.includes(w) || n.fns.includes(w) || reserved(w) || GREEK.includes(w) || Object.hasOwn(FUNCTIONS, w) && new RegExp(`\\b${w}\\s*\\(`).test(t)) continue
     if (w.replace(fnsRe, '').length <= 1) continue
     throw new MathError(`I don't know the word "${w}" here`, 'syntax')
   }
@@ -310,7 +310,7 @@ function tryMath(s: string, ctx: NlContext): Intent | null {
   if (!looksLikeLatex(s)) {
     const known = new Set([...names(ctx.scope).vars, ...names(ctx.scope).fns])
     for (const w of s.match(/[A-Za-z]{2,}/g) ?? []) {
-      if (known.has(w) || w in FUNCTIONS && !['mode', 'total', 'factor', 'solve', 'expand', 'simplify', 'round', 'sum', 'mean', 'not', 'angle', 'unit', 'norm'].includes(w)) continue
+      if (known.has(w) || reserved(w) && !['mode', 'total', 'factor', 'solve', 'expand', 'simplify', 'round', 'sum', 'mean', 'not', 'angle', 'unit', 'norm'].includes(w)) continue
       if (w in FUNCTIONS && new RegExp(`\\b${w}\\(`).test(s)) continue
       if (/^(?:pi|Ans|PreAns|mod|theta|inf|phi|alpha|lambda|arc(?:sin|cos|tan))$/.test(w)) continue
       if (/^(?:and|or|xor|xnor)$/.test(w) && /\d/.test(s)) { if (/[=<>]|^\s*(?:0[xbo])?[\da-f]+\s+(?:and|or|xor|xnor)\s+(?:0[xbo])?[\da-f]+\s*$/i.test(s) && !/=.*\band\b.*=/.test(s)) continue; return null }

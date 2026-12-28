@@ -3,6 +3,7 @@ import katex from 'katex'
 import { MathfieldElement } from 'mathlive'
 import { useStore } from '../state/store'
 import { TRANSPOSE } from './keys'
+import { complete, type Hint, hintsAt, leaveUnit, namesInLine } from './lineHelp'
 import { deleteLogBase, editLogBase, typeLogBase } from './logBase'
 import { Spin, stepKey } from './Spin'
 
@@ -55,7 +56,7 @@ export const Field = ({ label, value, onChange, onEnter, steps, tight, ...rest }
   return <label className="lab">{label}{steps ? <Spin value={value} onChange={onChange} min={steps[0]} max={steps[1]} tight={tight}>{input}</Spin> : input}</label>
 }
 
-export interface MathHandle { insert: (tex: string) => void; command: (c: 'deleteBackward' | 'moveToPreviousChar' | 'moveToNextChar' | 'moveToPreviousPlaceholder' | 'moveToNextPlaceholder') => void; set: (tex: string) => void; get: () => string; focus: () => void }
+export interface MathHandle { insert: (tex: string) => void; command: (c: 'deleteBackward' | 'moveToPreviousChar' | 'moveToNextChar' | 'moveToPreviousPlaceholder' | 'moveToNextPlaceholder') => void; set: (tex: string) => void; get: () => string; focus: () => void; hints: () => Hint[]; complete: (h: Hint) => void }
 /** The textbook editor. Value goes in and out as LaTeX. */
 /** Where the matrix that ends at the cursor starts, or -1. */
 function matrixBefore(f: MathfieldElement): number {
@@ -71,29 +72,33 @@ function takeMatrix(f: MathfieldElement, leaveCell: boolean) {
   if (s < 0) f.position = start
   else f.selection = { ranges: [[s, f.position]], direction: 'forward' }
 }
-export function MathField({ value, onChange, onEnter, onArrow, label, placeholder, autoFocus, handle, onFocus }: {
-  value: string; onChange: (tex: string) => void; onEnter?: () => void; onArrow?: (d: -1 | 1) => void; label: string; placeholder?: string; autoFocus?: boolean; handle?: Ref<MathHandle>; onFocus?: () => void
+export function MathField({ value, onChange, onEnter, onArrow, onTab, label, placeholder, autoFocus, handle, onFocus }: {
+  value: string; onChange: (tex: string) => void; onEnter?: () => void; onArrow?: (d: -1 | 1) => void; /** Says whether the key was used. */ onTab?: () => boolean; label: string; placeholder?: string; autoFocus?: boolean; handle?: Ref<MathHandle>; onFocus?: () => void
 }) {
-  const host = useRef<HTMLDivElement>(null), field = useRef<MathfieldElement>(null), cb = useRef({ onChange, onEnter, onArrow, onFocus })
-  cb.current = { onChange, onEnter, onArrow, onFocus }
+  const host = useRef<HTMLDivElement>(null), field = useRef<MathfieldElement>(null), cb = useRef({ onChange, onEnter, onArrow, onTab, onFocus })
+  cb.current = { onChange, onEnter, onArrow, onTab, onFocus }
   useEffect(() => {
     const f = new MathfieldElement()
     f.setAttribute('aria-label', label)
     host.current!.append(f)
     field.current = f
     f.mathVirtualKeyboardPolicy = 'manual'; f.smartFence = true; f.smartMode = false; f.smartSuperscript = true; f.removeExtraneousParentheses = false; f.menuItems = []
-    f.inlineShortcuts = { ...f.inlineShortcuts, log: '\\log', asin: '\\arcsin', acos: '\\arccos', atan: '\\arctan', cbrt: '\\sqrt[3]{#?}', sqrt: '\\sqrt{#?}', theta: '\\theta', inf: '\\infty', dx: 'dx', dt: 'dt', dy: 'dy', '*': '\\times', '**': '^' }
+    f.inlineShortcuts = { ...namesInLine(f.inlineShortcuts), ...f.inlineShortcuts, mean: '\\operatorname{mean}', median: '\\operatorname{median}', fft: '\\operatorname{fft}', log: '\\log', asin: '\\arcsin', acos: '\\arccos', atan: '\\arctan', cbrt: '\\sqrt[3]{#?}', sqrt: '\\sqrt{#?}', theta: '\\theta', inf: '\\infty', dx: 'dx', dt: 'dt', dy: 'dy', '*': '\\times', '**': '^' }
     if (placeholder) f.setAttribute('placeholder', `\\text{${placeholder}}`)
     f.value = value
     const input = () => cb.current.onChange(f.getValue('latex'))
     const key = (e: KeyboardEvent) => {
       if ((e.key === 'Backspace' || e.key === 'Delete') && !e.isComposing && deleteLogBase(f, e.key === 'Backspace', input)) { e.preventDefault(); e.stopPropagation(); return }
       if (e.key === '(' && !e.isComposing) typeLogBase(f, input)
+      if (!e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey) leaveUnit(f, e.key, input)
+      if (e.key === 'Tab' && !e.shiftKey && cb.current.onTab?.()) { e.preventDefault(); e.stopPropagation(); return }
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); cb.current.onEnter?.() }
       if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && cb.current.onArrow && (f.value === '' || e.altKey || f.dataset.replay === f.value)) { e.preventDefault(); e.stopPropagation(); cb.current.onArrow(e.key === 'ArrowUp' ? -1 : 1) }
     }
+    // Keyboards on a phone send text without keys
+    const before = (e: Event) => { const d = (e as InputEvent).data; if (d?.length === 1) leaveUnit(f, d, input) }
     const focus = () => cb.current.onFocus?.()
-    f.addEventListener('input', input); f.addEventListener('keydown', key, { capture: true }); f.addEventListener('focusin', focus); editLogBase(f, input)
+    f.addEventListener('input', input); f.addEventListener('keydown', key, { capture: true }); f.addEventListener('focusin', focus); f.addEventListener('beforeinput', before, { capture: true }); editLogBase(f, input)
     if (autoFocus) requestAnimationFrame(() => f.focus())
     return () => { f.remove(); field.current = null }
     // The element is created once; later values arrive through the effect below.
@@ -105,6 +110,7 @@ export function MathField({ value, onChange, onEnter, onArrow, label, placeholde
     command: c => { const f = field.current!; if (c !== 'deleteBackward' || !deleteLogBase(f, true, () => {})) f.executeCommand(c); f.focus(); cb.current.onChange(f.getValue('latex')) },
     set: t => { const f = field.current!; f.setValue(t, { silenceNotifications: true }); f.dataset.replay = f.value; f.executeCommand('moveToMathfieldEnd'); cb.current.onChange(f.getValue('latex')) },
     get: () => field.current!.getValue('latex'), focus: () => field.current?.focus(),
+    hints: () => (field.current ? hintsAt(field.current) : []), complete: h => { const f = field.current!; complete(f, h, () => cb.current.onChange(f.getValue('latex'))) },
   }), [])
   return <div ref={host} />
 }

@@ -13,7 +13,7 @@ export const FN: [Key, Key, Key][] = [
   [['cos', '\\cos\\left(#0\\right)', 'Cosine'], [T('\\cos^{-1}'), '\\arccos\\left(#0\\right)', 'Inverse cosine'], ['sec', '\\sec\\left(#0\\right)', 'Secant']],
   [['tan', '\\tan\\left(#0\\right)', 'Tangent'], [T('\\tan^{-1}'), '\\arctan\\left(#0\\right)', 'Inverse tangent'], ['cot', '\\cot\\left(#0\\right)', 'Cotangent']],
   [['log', '\\log\\left(#0\\right)', 'Logarithm base 10'], [T('\\log_n'), '\\log_{#?}\\left(#0\\right)', 'Logarithm with any base'], [T('\\log_2'), '\\log_{2}\\left(#0\\right)', 'Logarithm base 2']],
-  [['ln', '\\ln\\left(#0\\right)', 'Natural logarithm'], ['sinh', '\\sinh\\left(#0\\right)', 'Hyperbolic sine'], ['ln', '\\ln\\left(#0\\right)', 'Natural logarithm']],
+  [['ln', '\\ln\\left(#0\\right)', 'Natural logarithm'], ['sinh', '\\sinh\\left(#0\\right)', 'Hyperbolic sine'], ['unit', '#@_{#?}', 'Unit behind a number, such as 5 km']],
   [[T('e^{□}'), 'e^{#?}', 'Exponential'], ['cosh', '\\cosh\\left(#0\\right)', 'Hyperbolic cosine'], [T('\\sinh^{-1}'), '\\operatorname{asinh}\\left(#0\\right)', 'Inverse hyperbolic sine']],
   [['=', '=', 'Equals sign, for equations'], ['tanh', '\\tanh\\left(#0\\right)', 'Hyperbolic tangent'], [T('\\cosh^{-1}'), '\\operatorname{acosh}\\left(#0\\right)', 'Inverse hyperbolic cosine']],
   [['<', '<', 'Less than'], ['≤', '\\le', 'Less than or equal to'], [T('\\tanh^{-1}'), '\\operatorname{atanh}\\left(#0\\right)', 'Inverse hyperbolic tangent']],
@@ -41,6 +41,12 @@ export const LOGS: [Key, string, string][] = [
   [from('Logarithm base 2'), 'log2(8)', 'Logarithm base 2'],
   [from('Logarithm with any base'), 'log5(125)', 'Logarithm base n, with any base you fill in'],
 ]
+/** The roots in the same list. */
+export const ROOTS: Record<string, [Key, string, string]> = {
+  sqrt: [from('Square root'), 'sqrt(16)', 'Square root'],
+  cbrt: [from('Cube root'), 'root3(8)', 'Cube root'],
+  root: [from('n-th root'), 'root4(16)', 'Root n, with any number you fill in'],
+}
 /** The graph keyboard. Each page is a grid seven keys wide; the digits sit where a calculator has them. */
 export const GRAPH_KEYS = (three: boolean): Record<'main' | 'functions' | 'letters', Key[]> => ({
   main: [

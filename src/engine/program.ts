@@ -1,5 +1,5 @@
 import { MathError, trace } from './errors'
-import { FUNCTIONS } from './functions'
+import { FUNCTIONS, reserved } from './functions'
 import { compileReal } from './compile'
 import { D } from './numeric'
 import { hasNumericForm, realValue } from './evalnum'
@@ -76,11 +76,11 @@ function assigned(lines: Line[]): { main: Set<string>; fns: Map<string, { params
   const main = new Set<string>(), fns = new Map<string, { params: string[]; locals: Set<string> }>()
   let into = main, depth = 0, start = 0
   for (const { n, s } of lines) {
-    const add = (name: string) => { if (name in FUNCTIONS) throw new ProgramError(`${name} is a function of the calculator. Choose another name, such as my${name[0].toUpperCase()}${name.slice(1)}`, n); if (!NAME.test(name) || TAKEN.has(name)) throw new ProgramError(TAKEN.has(name) ? `${name} has a fixed meaning, so it cannot be a name` : `"${name}" cannot be a name. Use letters, then digits if you like, such as total or x2.`, n); into.add(name) }
+    const add = (name: string) => { if (reserved(name)) throw new ProgramError(`${name} is a function of the calculator. Choose another name, such as my${name[0].toUpperCase()}${name.slice(1)}`, n); if (!NAME.test(name) || TAKEN.has(name)) throw new ProgramError(TAKEN.has(name) ? `${name} has a fixed meaning, so it cannot be a name` : `"${name}" cannot be a name. Use letters, then digits if you like, such as total or x2.`, n); into.add(name) }
     let m: RegExpExecArray | null
     if ((m = /^function\s+(\w+)\s*\(([^)]*)\)$/i.exec(s))) {
       if (depth) throw new ProgramError('A function must stand on its own, not inside another block', n)
-      if (m[1] in FUNCTIONS || TAKEN.has(m[1]) || !NAME.test(m[1])) throw new ProgramError(`${m[1]} cannot be the name of a function, because it already has a meaning`, n)
+      if (reserved(m[1]) || TAKEN.has(m[1]) || !NAME.test(m[1])) throw new ProgramError(`${m[1]} cannot be the name of a function, because it already has a meaning`, n)
       if (fns.has(m[1])) throw new ProgramError(`There are two functions called ${m[1]}`, n)
       const params = m[2].split(',').map(p => p.trim()).filter(Boolean)
       into = new Set(); fns.set(m[1], { params, locals: into }); params.forEach(add); depth = 1; start = 1
@@ -247,7 +247,7 @@ export function readProgram(src: string, s: Scope): Program {
       case 'save': {
         if (!(m = /^(\w+)(?:\s+as\s+(\w+))?$/i.exec(rest)) || !r.mine.has(m[1])) throw new MathError('Write the name of a variable of this program: save total, or save total as T')
         const as = m[2] ?? m[1]
-        if (!NAME.test(as) || TAKEN.has(as) || as in FUNCTIONS || ['e', 'i'].includes(as)) throw new MathError(`${as} already has a meaning in the calculator. Choose another name: save ${m[1]} as my${m[1][0].toUpperCase()}${m[1].slice(1)}`)
+        if (!NAME.test(as) || TAKEN.has(as) || reserved(as) || ['e', 'i'].includes(as)) throw new MathError(`${as} already has a meaning in the calculator. Choose another name: save ${m[1]} as my${m[1][0].toUpperCase()}${m[1].slice(1)}`)
         return [{ t: 'save', line, name: m[1], as }]
       }
     }

@@ -52,6 +52,7 @@ const CONST: Record<string, string> = { pi: 'Math.PI', e: 'Math.E', phi: '1.6180
 const CALCULUS = new Set(['diff', 'diffat', 'integral', 'sum', 'prod'])
 /** Derivatives and integrals use the exact form where there is one. Otherwise an integral is computed for every point. */
 function calculus(name: string, a: readonly Expr[], params: readonly string[]): string {
+  if ((name === 'sum' || name === 'prod') && a.length < 4) return code(simplify({ k: 'fn', name, a }), params)
   const v = a[1]?.k === 'sym' ? a[1].name : 'x', inner = [...params.map(p => (p === v ? '' : p)), v], p = `p${params.length}`
   if (name === 'sum' || name === 'prod') return `M.loop(${p}=>${code(a[0], inner)},${code(a[2], params)},${code(a[3], params)},${name === 'prod'})`
   let exact: Expr | null = null

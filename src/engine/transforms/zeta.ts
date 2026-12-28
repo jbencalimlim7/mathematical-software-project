@@ -4,7 +4,7 @@ import { MathError } from '../errors'
 import { add_, div_, fn_, mul_, neg_, pow_, simplify, sub_ } from '../simplify'
 import { atomsOf, linearIn, split, valueOf, zero } from '../signals/pieces'
 import { type Term, together } from '../signals/transform'
-import { choose } from '../discrete/count'
+import { choose } from '../integers/core'
 import { decimal, factorial, fractions, type Split } from './fractions'
 
 const N = 'n', z = sym('z'), n = sym(N)

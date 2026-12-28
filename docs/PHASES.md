@@ -21,6 +21,8 @@ Commit messages use these numbers: `phase 2: activity description`.
 ### Phase 1: Base (done)
 Shared expression engine, scientific calculator, graphing calculator, matrix workbench, and natural language input over all of them.
 
+- **UltraCalc, extended later**: units in the line, more than 330 functions (lists, algebra, calculus, transforms, matrices, geometry, money, special functions), suggestions while typing, and the functions list in groups.
+
 ### Phase 2: 3D graphing, statistics and probability (done)
 - **3D Graph** is its own section with its own list of expressions. It draws surfaces of every listed kind, space curves, points and vector fields. It also studies them: slopes, tangent planes, critical points, volume, surface area, arc length, curvature, and cuts that open in the 2D graph.
 - **Statistics** is a section with one data table. It covers descriptive statistics, regression with several inputs, residuals, ten tests with confidence intervals, twelve distributions, counting, events, Bayes' theorem and expected value.

@@ -1,14 +1,23 @@
 import { MathError } from './errors'
+import { tryUnit } from './units'
 
 const SYMBOLS: Record<string, string> = {
   times: '*', cdot: '*', ast: '*', div: '/', le: '<=', leq: '<=', leqslant: '<=', ge: '>=', geq: '>=', geqslant: '>=', ne: '!=', neq: '!=', lt: '<', gt: '>',
   infty: ' inf ', exponentialE: ' e ', imaginaryI: ' i ', imaginaryJ: ' i ', degree: '°', prime: "'", doubleprime: '"', '%': '%', angle: '∠', colon: ':', land: ' and ',
   wedge: ' and ', lor: ' or ', vee: ' or ', bmod: ' mod ', mod: ' mod ', to: '->', rightarrow: '->', lbrace: '{', rbrace: '}', '{': '{', '}': '}', lbrack: '[', rbrack: ']',
-  coloneq: ':=', odot: '.*', lvert: '|', rvert: '|', vert: '|', varphi: ' phi ', vartheta: ' theta ', varepsilon: ' epsilon ',
+  in: ' in ', relax: '', coloneq: ':=', odot: '.*', lvert: '|', rvert: '|', vert: '|', varphi: ' phi ', vartheta: ' theta ', varepsilon: ' epsilon ',
   quad: ' ', qquad: ' ', ',': ' ', ';': ' ', ':': ' ', '!': '', ' ': ' ', displaystyle: '', textstyle: '', limits: '', nolimits: '', placeholder: '',
 }
 const NAMES = new Set(['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'arcsin', 'arccos', 'arctan', 'arcsec', 'arccsc', 'arccot', 'sinh', 'cosh', 'tanh', 'coth', 'arsinh', 'arcosh', 'artanh', 'sech', 'csch', 'ln', 'log', 'exp', 'det', 'gcd', 'lcm', 'max', 'min', 'arg', 'pi', 'theta', 'alpha', 'beta', 'gamma', 'delta', 'epsilon', 'lambda', 'mu', 'nu', 'rho', 'sigma', 'tau', 'phi', 'psi', 'omega', 'Gamma'])
 
+/** The LaTeX of a unit as text: \frac{km}{h} is (km)/(h). */
+function unitText(tex: string): string {
+  let t = tex
+  for (let k = 0; k < 3; k++) t = t.replace(/\\(?:mathrm|operatorname|text|mathit)\s*\*?\s*\{([^{}\\]*)\}/g, '$1')
+  t = t.replace(/\^\s*\{\s*\\circ\s*\}|\^\s*\\circ|\\degree/g, '°').replace(/\\(?:mathrm|operatorname|text|mathit)\s*\*?/g, '').replace(/\\_/g, '_').replace(/\\%/g, '%').replace(/\\(?:cdot|times|ast)(?![a-zA-Z])/g, '*').replace(/\\,/g, '*').replace(/\\mu\s*/g, 'µ').replace(/\\Omega/g, 'Ω').replace(/\{\s*\}/g, '')
+  for (let k = 0; k < 9 && /\\[dt]?frac/.test(t); k++) t = t.replace(/\\[dt]?frac\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|(\w))\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|(\w))/, (_, a, b, c, d) => `(${a ?? b})/(${c ?? d})`)
+  return t.replace(/\^\s*\{([^{}]*)\}/g, '^($1)').replace(/\\(?:left|right)/g, '').replace(/\\lor(?![a-zA-Z])/g, 'or').replace(/\\land(?![a-zA-Z])/g, 'and').replace(/\\(?=[a-zA-Z])/g, '').replace(/[{}\s]/g, '').replace(/\((1)\)/g, '$1').replace(/\(([A-Za-zµΩ°]+)\)/g, '$1')
+}
 function tokenize(s: string): string[] {
   return s.match(/\\[a-zA-Z]+|\\.|\s+|[\s\S]/g) ?? []
 }
@@ -73,6 +82,15 @@ class Tex {
       if (s === 'T' || s === '\\top') return `${out}^T `
       if (!s) throw new MathError('Fill in the empty exponent', 'syntax')
       return `${out}^(${s})`
+    }
+    if (tok === '_' && /(?:^|[\d.)\]}+\-*/(,=>:])\s*$|(?:^|[^a-zA-Z])(?:to|in)\s*$/.test(out) || tok === '\\relax' && this.peek() === '{') {
+      const raw = this.peek() === '{' ? (this.i++, this.collectRaw()) : this.t[this.i++] ?? ''
+      if (/^\s*\d+\s*$/.test(raw)) return `${out.trimEnd()}_${raw.trim()} `
+      // What was typed after the unit without leaving the subscript goes on as usual: 5_{km+300_{m}}
+      const cut = raw.search(/(?<!\^\{?)[-+=<>,]|\\(?:times|cdot|to|rightarrow|div)(?![a-zA-Z])|\/(?=\d)/)
+      if (cut > 0 && !tryUnit(unitText(raw))) { const head = unitText(raw.slice(0, cut)); if (tryUnit(head)) { this.t.splice(this.i, 0, ...tokenize(raw.slice(cut))); return `${out.trimEnd()}_(${head})` } }
+      const u = unitText(raw); if (!u) throw new MathError('Write a unit after the underscore, such as 5_km', 'syntax')
+      return `${out.trimEnd()}_(${u})`
     }
     if (tok === '_') return `${out}_${this.group().replace(/\W/g, '')} `
     if (tok[0] !== '\\' || tok.length < 2) return out + tok
@@ -141,7 +159,7 @@ class Tex {
       }
       case 'lim': {
         const { lo } = this.scripts()
-        const m = /^\s*([a-zA-Z])\s*->([\s\S]+)$/.exec(lo ?? '')
+        const m = /^\s*([a-zA-Z])\s*(?:->|to\s)([\s\S]+)$/.exec(lo ?? '')
         if (!m) throw new MathError('Write the limit as x → a', 'syntax')
         const side = /^([\s\S]*?)\^\s*\(?\s*([+-])\s*\)?\s*$/.exec(m[2])
         return `${out} limit(${this.term()},${m[1]},${side ? `${side[1]},${side[2]}1` : m[2]})`

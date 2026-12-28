@@ -132,7 +132,7 @@ Write what you want. The app shows how it understood you above each answer. If i
 UltraCalc is the main calculator. Use the on-screen keys, your own keyboard, or both. Mathematics appears as in a textbook while you type.
 
 - **2nd** changes the function keys to their second meaning, for example sin to its inverse.
-- **3rd** gives a third set: ln, log₂, cube root, sec, csc, cot, gcd, lcm, factor, second derivative, min, max, round, solve, i and more. After you press one of these keys, the main keys come back.
+- **3rd** gives a third set: unit, log₂, cube root, sec, csc, cot, gcd, lcm, factor, second derivative, min, max, round, solve, i and more. After you press one of these keys, the main keys come back.
 - **Logarithms:** `log` has base 10. For another base, type it straight after the name: `log2(8)` gives 3 and `log5(125)` gives 3. When you type the bracket, the base moves to its small place. With a letter or a decimal as the base, type `log_` first, as in `log_n(8)`. For a longer base, such as a fraction, press the right arrow key before the bracket. **Functions** in the tools lists log, log₂ and logₙ too.
 - **Base of a logarithm:** select the small number under log₂ and type another base. For **log**, select the spot at its lower right. It shows 10, ready to change. If you delete the base, the logarithm stays and its base goes back to 10. This works in every line where mathematics looks like a textbook, also in the graphs.
 - **/** starts a fraction and **^** starts a power. Press the right arrow key to leave the fraction or power.
@@ -140,6 +140,52 @@ UltraCalc is the main calculator. Use the on-screen keys, your own keyboard, or 
 - **=** or Enter calculates. **S⇔D** swaps exact and decimal answers.
 - **Ans** is the last answer. **M+**, **M−**, **MR** and **MC** work with the memory.
 - The up arrow key, in an empty line, brings back an earlier line. You can also select a line in the history to edit it.
+
+### More on the same line
+
+The line can use lists, units, matrices, equations and most of what the other pages know. Some examples:
+
+| To find | Type | Answer |
+|---|---|---|
+| A sum of lengths | `5_km + 300_m` | `5.3 km` |
+| A speed | `100_km / 2_h` | `50 km/h` |
+| Ohm's law | `12_V / 4_kΩ` | `3 mA` |
+| Another unit | `20_°C -> _°F` | `68 °F` |
+| Any root | `root4(16)` | `2` |
+| A binary number | `1011_2 + 1` | `12` |
+| Another base | `tobase(255, 16)` | `FF (base 16)` |
+| A choice | `if(2 < 3, 1, 0)` | `1` |
+| Sort a list | `sort({3, 1, 2})` | `{1, 2, 3}` |
+| Make a list | `seq(k^2, k, 1, 5)` | `{1, 4, 9, 16, 25}` |
+| Keep a part of a list | `filter(x > 2, x, {1, 2, 3, 4})` | `{3, 4}` |
+| A line through points | `lagrange({0, 1, 2}, {1, 2, 5})` | `x^2 + 1` |
+| Complete the square | `completesquare(x^2 + 6x + 1)` | `(x + 3)^2 - 8` |
+| Roots from coefficients | `polyroots({1, -3, 2})` | `{2, 1}` |
+| A tangent line | `tangentline(x^2, x, 3)` | `6*x - 9` |
+| A slope from an equation | `implicitdiff(x^2 + y^2 = 25, x, y)` | `-x/y` |
+| A differential equation | `dsolve(y' = 2x y, y(0) = 3)` | `y = 3*e^(x^2)` |
+| A Laplace transform | `laplace(sin(2t), t, s)` | `2/(s^2 + 4)` |
+| Eigenvectors, as columns | `eigenvectors([2, 1; 1, 2])` | `[-1, 1; 1, 1]` |
+| Solve Ax = 0 | `nullspace([1, 2; 2, 4])` | `[-2; 1]` |
+| Area from three sides | `heron(3, 4, 5)` | `6` |
+| A change in percent | `pctchange(80, 100)` | `25` |
+| Name a decimal | `identify(1.41421356237)` | `sqrt(2)` |
+| Count the primes | `primepi(100)` | `25` |
+
+- **Suggestions:** type the first letters of a function, and its name shows under the line. Press Tab or select the name to fill it in.
+- **Functions**, in the tools, holds the whole list in groups. Select a group to open it, or search. Select a function to put it in the line, or select **Try** to calculate its example.
+- **Roots:** type a number straight after `root`, as in `root3(8)` and `root4(16)`. **Functions** lists √, ∛ and ⁿ√ too.
+- Curly brackets make a list, as in `{3, 1, 2}`. Arithmetic works on each number in it.
+- If a name is wrong, the message shows the nearest one that exists.
+
+### Units in the line
+
+- Type `_` after a number, then the unit: `5_km`. Or press **3rd** and **unit**. The unit appears small, below the number.
+- Signs such as `+`, `-` and `=`, and the space bar, leave the unit. The right arrow key does this too.
+- `/` stays in the unit, as in `60_km/h`. When a number follows, as in `100_km/2_h`, the whole quantity is divided.
+- For another unit, type `to` between spaces, or `->`: `60_km/h to mi/h`. After `to`, the unit needs no `_`.
+- Units that do not fit together, such as `5_km + 3_s`, give a message.
+- A small number after a whole number is a base, so `1011_2` is binary.
 
 ### Comparison signs
 
@@ -179,7 +225,7 @@ The panel beside the keys holds the tools. On a phone it is below them. Choose a
 | Tool | Use it to |
 |---|---|
 | Variables | See, insert or delete stored values |
-| Functions | Search every function the calculator knows |
+| Functions | Browse or search every function the calculator knows, and try its example |
 | Units | Change units, such as miles to km or °F to °C |
 | Currency | Change money, such as dollars to pesos |
 | Loans and savings | Find a payment, an interest rate, a time or a goal |

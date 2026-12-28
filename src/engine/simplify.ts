@@ -358,11 +358,14 @@ export function fromC(z: C): Expr {
   const im = sMul([dec(z.im), I])
   return z.re.isZero() ? im : sAdd([re, im])
 }
-const ELEMENTWISE = new Set(['sin', 'cos', 'tan', 'exp', 'ln', 'sqrt', 'abs', 'floor', 'ceil', 'round', 'trunc', 'factorial', 'percent'])
+/** Functions that work on every item of a list in their first place, as in sin({0, 1}) or mod({7, 8}, 3). */
+const EACH = new Set(['factorial', 'dfactorial', 'isprime', 'percent', 'mod', 'rem', 'nCr', 'nPr', 'approx', 'tofraction', 'simplify', 'expand', 'factor'])
+const ONE_BY_ONE = new Set(['Trigonometry', 'Hyperbolic', 'Powers and logs', 'Rounding', 'Complex', 'Special', 'Signals'])
+const elementwise = (name: string) => { const f = FUNCTIONS[name]; return EACH.has(name) || name in WHOLE || !!f && ONE_BY_ONE.has(f.cat) && f.n[1] < 9 }
 
 export function sFn(name: string, a: Expr[]): Expr {
-  if (a.length === 1 && a[0].k === 'list' && ELEMENTWISE.has(name)) return mark(list(a[0].a.map(x => sFn(name, [x]))))
-  const matrixOk = ['Matrix', 'Vector', 'Statistics', 'Logic', 'Algebra', 'Calculus'].includes(FUNCTIONS[name]?.cat) || ['conj', 're', 'im', 'round'].includes(name)
+  if (a[0]?.k === 'list' && !a.slice(1).some(x => x.k === 'list') && elementwise(name)) return mark(list(a[0].a.map(x => sFn(name, [x, ...a.slice(1)]))))
+  const matrixOk = ['Matrix', 'Vector', 'Statistics', 'Logic', 'Algebra', 'Calculus', 'Lists', 'Transforms', 'Geometry', 'Units'].includes(FUNCTIONS[name]?.cat) || ['conj', 're', 'im', 'round'].includes(name)
   if (!matrixOk && a.some(x => x.k === 'mat')) {
     const hint: Record<string, string> = { exp: 'expm', sqrt: 'sqrtm', ln: 'logm', abs: 'det or norm' }
     throw new MathError(`${name} works on numbers, not on a matrix${hint[name] ? `. Did you mean ${hint[name]}?` : ''}`, 'type')

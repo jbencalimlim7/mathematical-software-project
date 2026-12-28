@@ -133,7 +133,7 @@ export class Quantities {
   resolved(e: Expr): Expr { return resolve(e, this.scope, [...this.letters.keys(), ...this.unknown, ...this.written.keys(), ...constants.keys()]) }
   /** A formula with its quantities as they were typed. */
   tex(e: Expr): string { return toLatex(e).replace(/(?:\\mathrm\{zq\}|\\operatorname\{zq\}|zq)_\{?(\d+)\}?/g, (_, n: string) => this.written.get(`zq_${n}`)?.tex ?? '') }
-  text(e: Expr): string { return toText(e).replace(/zq_(\d+)/g, m => this.written.get(m)?.text ?? m) }
+  text(e: Expr): string { return toText(e).replace(/\*?_\(([^()]*(?:\([^()]*\))?[^()]*)\)/g, ' $1').trim().replace(/zq_(\d+)/g, m => this.written.get(m)?.text ?? m) }
   /** The value in SI units. Letters without a value stay. */
   value(e: Expr): Expr {
     const map = new Map<string, Expr>(); for (const n of freeSyms(e)) { const k = this.known(n); if (k?.v) map.set(n, k.v) }

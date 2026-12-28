@@ -9,7 +9,8 @@ import { FUNCTIONS } from '../engine/functions'
 import { PHYSICAL } from '../engine/constants'
 import { MODELS, type Model, type OneVar, type Regression, oneVar, regression } from '../engine/stats'
 import { Field, IconBtn, KeyLabel, Seg, Tex } from './bits'
-import { LOGS } from './keys'
+import { LOGS, ROOTS } from './keys'
+import { insertion } from './lineHelp'
 import { insert } from './Calculator'
 import { Currency, Units } from './Convert'
 import { Loans } from './Loans'
@@ -78,18 +79,26 @@ function Variables() {
 }
 const Var = ({ k, v, drop }: { k: string; v: string; drop?: () => void }) => <div className="list-row"><button className="grow entry-in num" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={`Insert ${k}`} onClick={() => insert(k.length > 1 ? `\\mathrm{${k}}` : k)}><b>{k}</b> = {v.replace(/approx\(([^()]*)\)/g, '$1')}</button>{drop && <IconBtn small n="x" label={`Delete ${k}`} onClick={drop} />}</div>
 
+/** The groups, with what is used most on top. */
+const ORDER = ['Algebra', 'Trigonometry', 'Powers and logs', 'Rounding', 'Calculus', 'Lists', 'Units', 'Statistics', 'Probability', 'Integers', 'Matrix', 'Vector', 'Geometry', 'Money', 'Complex', 'Hyperbolic', 'Transforms', 'Signals', 'Special', 'Logic', 'Conversion'] as const
 function Functions() {
-  const [q, setQ] = useState(''), w = q.toLowerCase()
+  const [q, setQ] = useState(''), w = q.trim().toLowerCase(), [open, setOpen] = useState<string | null>(null)
   const groups = useMemo(() => {
     const m = new Map<string, { n: string; label: string; eg?: string; doc: string; tex: string }[]>()
+    for (const g of ORDER) m.set(g, [])
     for (const [n, f] of Object.entries(FUNCTIONS)) {
-      const rows = n === 'log' ? LOGS.map(([[label, tex, name], eg, doc]) => ({ n: name, label, eg, doc, tex })) : [{ n, label: n, eg: f.eg, doc: f.doc, tex: `\\operatorname{${n}}\\left(${Array.from({ length: Math.max(1, Math.min(f.n[0], 4)) }, () => '#?').join(',')}\\right)` }]
-      for (const r of rows) if (`${n} ${r.n} ${n === 'log' ? r.eg : ''} ${r.doc} ${f.cat}`.toLowerCase().includes(w)) m.set(f.cat, [...(m.get(f.cat) ?? []), r])
+      if (n === 'approx' || n === 'cis') continue
+      const own = n === 'log' ? LOGS : ROOTS[n] ? [ROOTS[n]] : null, rows = own ? own.map(([[label, tex, name], eg, doc]) => ({ n: name, label, eg, doc, tex })) : [{ n, label: n, eg: f.eg, doc: f.doc, tex: insertion(n) }]
+      for (const r of rows) if (`${n} ${r.n} ${r.eg ?? ''} ${r.doc} ${f.cat}`.toLowerCase().includes(w)) m.set(f.cat, [...(m.get(f.cat) ?? []), r])
     }
-    return [...m]
+    if ('unit km underscore quantity'.includes(w)) m.get('Units')!.unshift({ n: '5 km', label: '5_km', eg: '5_km + 300_m', doc: 'A number with a unit: write an underscore before the unit', tex: '#@_{#?}' })
+    return [...m].filter(([, l]) => l.length)
   }, [w])
   return <><Field label="Search" value={q} onChange={setQ} placeholder="logarithm, prime, normal…" />
-    {groups.map(([g, l]) => <section key={g}><h3>{g}</h3>{l.map(r => <button key={r.n} className="pick" onClick={() => insert(r.tex)}><span><b><KeyLabel s={r.label} /></b>{r.eg && <span className="dim small num">  {r.eg}</span>}</span><span className="small dim">{r.doc}</span></button>)}</section>)}
+    {groups.map(([g, l]) => { const shown = !!w || open === g; return <section key={g} className="fn-group">
+      <h3><button type="button" className="fn-head" aria-expanded={shown} disabled={!!w} onClick={() => setOpen(open === g ? null : g)}><span>{g}</span><span className="small dim">{l.length}</span></button></h3>
+      {shown && l.map(r => <div key={r.n} className="fn-row"><button type="button" className="pick" onClick={() => insert(r.tex)}><span><b><KeyLabel s={r.label} /></b>{r.eg && <span className="dim small num">  {r.eg}</span>}</span><span className="small dim">{r.doc}</span></button>{r.eg && <button type="button" className="btn quiet s" aria-label={`Try ${r.eg}`} onClick={() => calculate(r.eg!)}>Try</button>}</div>)}
+    </section> })}
     {!groups.length && <p className="empty">No function matches “{q}”.</p>}</>
 }
 function Calc() {

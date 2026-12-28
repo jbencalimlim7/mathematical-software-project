@@ -1,4 +1,5 @@
 import { FUNCTIONS, texOf } from './functions'
+import { tryUnit, unitTex } from './units'
 import { sMul, splitCoef } from './simplify'
 import type { Dec } from './numeric'
 import { type Expr, type Of, ONE, isConst, isFn, isInt, isNum, isOne, num } from './ast'
@@ -18,6 +19,11 @@ export function decText(d: Dec, digits = 15): string {
   return r.e > 14 || r.e < -6 ? r.toExponential().replace('e+', 'e') : r.toFixed()
 }
 const sciTex = (s: string) => { const m = /^(.*)e(-?\d+)$/.exec(s); return m ? `${m[1]}\\times 10^{${m[2]}}` : s }
+
+/** A unit as it is typed after an underscore. The mark lets the input field turn it back into 5_km. */
+const unitMark = (name: string) => { const u = tryUnit(name.slice(1)); return `\\relax{${u ? unitTex(u.parts) : name.slice(1)}}` }
+/** Display LaTeX for the input field, where units are subscripts. */
+export const fieldLatex = (tex: string) => tex.replace(/(?:\\,)?\\relax\{/g, '_{')
 
 // precedence: 0 relation, 1 sum, 2 product, 3 power, 4 atom
 interface Style { latex: boolean }
@@ -65,7 +71,7 @@ function show(e: Expr, st: Style): Out {
       return { s: `${v.n < 0n ? '-' : ''}\\frac{${v.abs().n}}{${v.d}}`, p: v.n < 0n ? 1.5 : 2.5 }
     }
     case 'dec': { const s = decText(e.v); return { s: L ? sciTex(s) : s, p: e.v.lt(0) ? 1.5 : s.includes('e') ? 2 : 4 } }
-    case 'sym': return { s: L ? symTex(e.name) : e.name, p: 4 }
+    case 'sym': if (e.name[0] === '_') return { s: L ? unitMark(e.name) : `_(${e.name.slice(1)})`, p: 4 }; return { s: L ? symTex(e.name) : e.name, p: 4 }
     case 'neg': return { s: `-${at(e.x, 1.9)}`, p: 1.5 }
     case 'add': {
       const cd = commonDenominator(e)
@@ -79,7 +85,7 @@ function show(e: Expr, st: Style): Out {
         const o = show(t, st), piece = o.p >= 1.5 ? o.s : wrap(o.s)
         s += s && !piece.startsWith('-') ? `+${piece}` : piece
       }
-      return { s: L ? s : s.replace(/(?<=[^(,;[{e*/^-])([+-])/g, ' $1 '), p: 1 }
+      return { s: L ? s : s.replace(/(?<=[^ (,;[{e*/^-])([+-])/g, ' $1 '), p: 1 }
     }
     case 'div': {
       if (L) return { s: `\\frac{${show(e.n, st).s}}{${show(e.d, st).s}}`, p: 2.5 }
@@ -135,6 +141,8 @@ function showFn(e: Of<'fn'>, st: Style, at: (x: Expr, p: number) => string, wrap
     if (L) return { s: `\\begin{cases}${rows.map(([v, c]) => `${v}&${c ? `\\text{if }${c}` : '\\text{otherwise}'}`).join('\\\\')}\\end{cases}`, p: 1 }
     return { s: `{${rows.map(([v, c]) => (c ? `${c}: ${v}` : v)).join(', ')}}`, p: 4 }
   }
+  if (n === 'qty') { const u = (a[1] as Of<'sym'>).name; return L ? { s: `${at(a[0], 2.5)}\\,${unitMark(u)}`, p: 2.6 } : { s: `${at(a[0], 4)}_(${u.slice(1)})`, p: 4 } }
+  if (n === 'convert' && a.length === 2) return { s: `${show(a[0], st).s}${L ? '\\to ' : ' -> '}${show(a[1], st).s}`, p: 0 }
   if (n === 'restrict') return { s: L ? `${show(a[0], st).s}\\;\\left\\{${show(a[1], st).s}\\right\\}` : `${show(a[0], st).s} {${show(a[1], st).s}}`, p: 0 }
   if (L) {
     const postfix = ['factorial', 'dfactorial', 'percent', 'degrees', 'radians', 'gradians', 'transpose', 'ctranspose', 'inv', 'pinv'].includes(n)

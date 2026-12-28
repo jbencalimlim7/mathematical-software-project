@@ -8,7 +8,7 @@ import { WHOLE } from './integers/calc'
 
 export type Category =
   | 'Trigonometry' | 'Hyperbolic' | 'Powers and logs' | 'Rounding' | 'Integers' | 'Complex' | 'Special' | 'Probability'
-  | 'Signals' | 'Statistics' | 'Algebra' | 'Calculus' | 'Matrix' | 'Vector' | 'Logic' | 'Conversion'
+  | 'Signals' | 'Statistics' | 'Algebra' | 'Calculus' | 'Matrix' | 'Vector' | 'Logic' | 'Conversion' | 'Lists' | 'Transforms' | 'Geometry' | 'Money' | 'Units'
 
 export interface FnDef {
   /** Minimum and maximum number of arguments. */
@@ -16,6 +16,8 @@ export interface FnDef {
   cat: Category
   doc: string
   eg?: string
+  /** It is a function only in front of a bracket, so that row stays r·o·w elsewhere, and a user may take the name. */
+  soft?: boolean
   /** Angle handling, applied once by resolve(). */
   angle?: 'in' | 'out'
   /** Arbitrary-precision complex evaluation. */
@@ -111,13 +113,13 @@ export const FUNCTIONS: Record<string, FnDef> = {
   // Integers
   mod: { n: [2, 2], cat: 'Integers', doc: 'Modulo; the result has the sign of the divisor', eg: '-7 mod 3', num: R((a, b) => { if (b.isZero()) throw new MathError('Modulo by zero'); return a.minus(b.times(a.div(b).floor())) }, 'mod'), js: (a, b) => `M.mod(${a},${b})`, tex: (a, b) => `${a}\\bmod ${b}` },
   rem: { n: [2, 2], cat: 'Integers', doc: 'Remainder; the result has the sign of the dividend', eg: 'rem(-7, 3)', num: R((a, b) => { if (b.isZero()) throw new MathError('Remainder by zero'); return a.minus(b.times(a.div(b).trunc())) }, 'rem'), js: (a, b) => `(${a}%${b})` },
-  gcd: { n: [2, 99], cat: 'Integers', doc: 'Greatest common divisor', num: (...a) => C.of(bgcdAll(a.map(z => big(z, 'gcd'))).toString()), js: (...a) => `M.gcd(${a})`, tex: '\\gcd' },
-  lcm: { n: [2, 99], cat: 'Integers', doc: 'Least common multiple', num: (...a) => C.of(blcmAll(a.map(z => big(z, 'lcm'))).toString()), js: (...a) => `M.lcm(${a})` },
+  gcd: { n: [1, 99], cat: 'Integers', doc: 'Greatest common divisor', num: (...a) => C.of(bgcdAll(a.map(z => big(z, 'gcd'))).toString()), js: (...a) => `M.gcd(${a})`, tex: '\\gcd' },
+  lcm: { n: [1, 99], cat: 'Integers', doc: 'Least common multiple', num: (...a) => C.of(blcmAll(a.map(z => big(z, 'lcm'))).toString()), js: (...a) => `M.lcm(${a})` },
   factorial: { n: [1, 1], cat: 'Integers', doc: 'Factorial, written n!', num: z => { if (z.isReal() && z.re.lt(0) && z.re.isInteger()) throw new MathError('The factorial of a negative integer is undefined'); return cgamma(z.add(c1())) }, js: x => `M.gamma(${x}+1)`, tex: x => `${x}!` },
   dfactorial: { n: [1, 1], cat: 'Integers', doc: 'Double factorial, written n!!', num: z => { let n = integer(z, 'n!!').toNumber(), r = new D(1); if (n < -1) throw new MathError('The double factorial needs n ≥ -1'); if (n > 20000) throw new MathError('This double factorial is too large', 'limit'); for (; n > 1; n -= 2) r = r.times(n); return new C(r) }, js: x => `M.dfact(${x})`, tex: x => `${x}!!` },
   nPr: { n: [2, 2], cat: 'Integers', doc: 'Permutations of r items out of n', eg: 'nPr(10, 3)', num: (n, r) => cgamma(n.add(c1())).div(cgamma(n.sub(r).add(c1()))), js: (n, r) => `M.nPr(${n},${r})`, tex: (n, r) => `{}_{${n}}P_{${r}}` },
   nCr: { n: [2, 2], cat: 'Integers', doc: 'Combinations (binomial coefficient)', eg: 'nCr(10, 3)', num: (n, r) => cgamma(n.add(c1())).div(cgamma(r.add(c1())).mul(cgamma(n.sub(r).add(c1())))), js: (n, r) => `M.nCr(${n},${r})`, tex: (n, r) => `\\binom{${n}}{${r}}` },
-  factorint: { n: [1, 1], cat: 'Integers', doc: 'Prime factorisation of an integer', eg: 'factorint(1014)' },
+  factorint: { n: [1, 1], cat: 'Integers', doc: 'Prime factorization of an integer', eg: 'factorint(1014)' },
   isprime: { n: [1, 1], cat: 'Integers', doc: '1 if n is prime, otherwise 0' },
   // Complex
   re: { n: [1, 1], cat: 'Complex', doc: 'Real part', num: z => new C(z.re), tex: '\\operatorname{Re}', js: x => x },
@@ -138,7 +140,7 @@ export const FUNCTIONS: Record<string, FnDef> = {
   binomcdf: { n: [3, 3], cat: 'Probability', doc: 'P(X ≤ k) for n trials with probability p', eg: 'binomcdf(3, 10, 0.5)' },
   poissonpdf: { n: [2, 2], cat: 'Probability', doc: 'P(X = k) with mean λ', eg: 'poissonpdf(2, 3)' },
   poissoncdf: { n: [2, 2], cat: 'Probability', doc: 'P(X ≤ k) with mean λ', eg: 'poissoncdf(2, 3)' },
-  gammainc: { n: [2, 2], cat: 'Special', doc: 'Regularised lower incomplete gamma function P(a, x)', num: R((a, x) => { if (a.lte(0)) throw new MathError('gammainc needs a > 0'); return gammaP(a, x) }, 'gammainc') },
+  gammainc: { n: [2, 2], cat: 'Special', doc: 'Regularized lower incomplete gamma function P(a, x)', num: R((a, x) => { if (a.lte(0)) throw new MathError('gammainc needs a > 0'); return gammaP(a, x) }, 'gammainc') },
   random: { n: [0, 0], cat: 'Probability', doc: 'Random number from 0 to 1 (Ran#)' },
   randint: { n: [2, 2], cat: 'Probability', doc: 'Random integer from a to b (RanInt#)', eg: 'randint(1, 6)' },
   // Statistics
@@ -160,8 +162,8 @@ export const FUNCTIONS: Record<string, FnDef> = {
   diff: { n: [1, 3], cat: 'Calculus', doc: 'Derivative, optionally of order n', eg: 'diff(x^3, x)', tex: (f, x = 'x', n) => n ? `\\frac{d^{${n}}}{d${x}^{${n}}}\\left(${f}\\right)` : `\\frac{d}{d${x}}\\left(${f}\\right)` },
   diffat: { n: [3, 3], cat: 'Calculus', doc: 'Derivative at a point', eg: 'diffat(sin(x), x, 0)', tex: (f, x, a) => `\\left.\\frac{d}{d${x}}\\left(${f}\\right)\\right|_{${x}=${a}}` },
   integral: { n: [1, 4], cat: 'Calculus', doc: 'Integral, definite when limits are given', eg: 'integral(x^2, x, 0, 3)', tex: (f, x = 'x', a, b) => a ? `\\int_{${a}}^{${b}}${f}\\,d${x}` : `\\int ${f}\\,d${x}` },
-  sum: { n: [4, 4], cat: 'Calculus', doc: 'Sum over an integer range', eg: 'sum(k^2, k, 1, 10)', tex: (f, k, a, b) => `\\sum_{${k}=${a}}^{${b}}\\left(${f}\\right)` },
-  prod: { n: [4, 4], cat: 'Calculus', doc: 'Product over an integer range', eg: 'prod(k, k, 1, 5)', tex: (f, k, a, b) => `\\prod_{${k}=${a}}^{${b}}\\left(${f}\\right)` },
+  sum: { n: [1, 4], cat: 'Calculus', doc: 'Sum over an integer range, or of a list', eg: 'sum(k^2, k, 1, 10)', tex: (f, k, a, b) => k === undefined ? `\\operatorname{sum}\\left(${f}\\right)` : `\\sum_{${k}=${a}}^{${b}}\\left(${f}\\right)` },
+  prod: { n: [1, 4], cat: 'Calculus', doc: 'Product over an integer range, or of a list', eg: 'prod(k, k, 1, 5)', tex: (f, k, a, b) => k === undefined ? `\\operatorname{prod}\\left(${f}\\right)` : `\\prod_{${k}=${a}}^{${b}}\\left(${f}\\right)` },
   // Matrix
   det: { n: [1, 1], cat: 'Matrix', doc: 'Determinant', tex: '\\det' },
   inv: { n: [1, 1], cat: 'Matrix', doc: 'Inverse', tex: x => `${x}^{-1}` },
@@ -223,6 +225,7 @@ export const ALIASES: Record<string, string> = {
   artanh: 'atanh', arcsinh: 'asinh', arccosh: 'acosh', arctanh: 'atanh', cosec: 'csc', sgn: 'sign', ceiling: 'ceil', tr: 'trace',
   comb: 'nCr', perm: 'nPr', binomial: 'nCr', choose: 'nCr', ncr: 'nCr', npr: 'nPr', Gamma: 'gamma', Pol: 'pol', Rec: 'rec', RanInt: 'randint', Abs: 'abs',
   derivative: 'diff', integrate: 'integral', int: 'integral', product: 'prod', product_: 'prod', determinant: 'det', inverse: 'inv', eig: 'eigenvalues',
+  Ei: 'expint', li: 'logint', Si: 'sinint', Ci: 'cosint', length: 'count', nintegral: 'numint', interpolate: 'lagrange', convolution: 'convolve', eigenvects: 'eigenvectors',
   eigvals: 'eigenvalues', var: 'variance', std: 'stdev', average: 'mean', avg: 'mean', limit: 'limit', cis: 'cis', taylor: 'series', partfrac: 'apart',
 }
 for (const [name, w] of Object.entries(WHOLE)) FUNCTIONS[name] = { n: w.n, cat: 'Integers', doc: w.doc, eg: w.eg, num: (...a) => C.of(w.f(...a.map(z => big(z, name))).toString()) }
@@ -230,6 +233,9 @@ FUNCTIONS.cis = { n: [1, 1], cat: 'Complex', doc: 'cos θ + i sin θ' }
 FUNCTIONS.limit = { n: [3, 4], cat: 'Calculus', doc: 'Limit of f as x goes to a. Add 1 for the right side only, or -1 for the left', eg: 'limit(sin(x)/x, x, 0)', tex: (f, x, a, s) => `\\lim_{${x}\\to ${a}${s ? `^{${s.startsWith('-') ? '-' : '+'}}` : ''}}\\left(${f}\\right)` }
 FUNCTIONS.series = { n: [2, 4], cat: 'Calculus', doc: 'Taylor series of f in x around a, up to the power n', eg: 'series(e^x, x, 0, 4)' }
 FUNCTIONS.apart = { n: [1, 2], cat: 'Algebra', doc: 'Splits a quotient into partial fractions', eg: 'apart(1/(x^2-1), x)' }
+
+/** Names that nobody else can take. */
+export const reserved = (name: string) => Object.hasOwn(FUNCTIONS, name) && !FUNCTIONS[name].soft
 
 export function texOf(name: string, args: string[]): string {
   const t = FUNCTIONS[name]?.tex

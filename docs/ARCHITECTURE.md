@@ -123,6 +123,8 @@ The fields of the Statistics pages live in the store as one record of text (`for
 - [program.ts](../src/engine/program.ts): the earlier language, kept for saved programs. It reads a program into steps, then runs them in the worker with a time limit. Expressions use the calculator's parser and `simplify`. Rationals and decimals take a short cut that skips the engine, which makes loops fast.
 - [chance.ts](../src/engine/chance.ts) and [numberline.ts](../src/engine/numberline.ts): random tries with an optional seed, exact counts of the equally likely results, and solutions as pieces of a line.
 - [sequence.ts](../src/engine/sequence.ts): a(n-1) becomes a variable before parsing, so rules use the normal grammar. Each term is simplified exactly until it grows long, and then computed in doubles.
+- [engine/calc/](../src/engine/calc): the functions of the calculator line beyond the base. `define.ts` registers a function with its rule, group, example and text. `lists.ts`, `whole.ts`, `algebra.ts`, `linear.ts`, `everyday.ts` and `extra.ts` mostly call the engines of the other pages. `special.ts` has special functions to any number of digits, and `quick.ts` the fast versions for graphs. `units.ts` gives a line with units to the quantity engine. A function marked `soft` is a name only in front of a bracket, so its letters stay free for variables.
+- [lineHelp.ts](../src/ui/lineHelp.ts): suggestions, and leaving a unit while typing.
 - [finance.ts](../src/engine/finance.ts): one equation for loans and savings, solved for any of its five quantities.
 - [curvefit.ts](../src/engine/curvefit.ts): logistic and sine fits. A grid of starting points with the linear part solved, then Levenberg-Marquardt. The logistic fit is tested against certified NIST values.
 

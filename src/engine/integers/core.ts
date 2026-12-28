@@ -227,3 +227,4 @@ export function wholeSystem(A: bigint[][], b: bigint[]): { x: bigint[]; basis: b
   for (const v of basis) { const d = v.reduce((s, t) => s + t * t, 0n), k = v.reduce((s, t, i) => s + t * x[i], 0n), q = new Q(2n * k + d, 2n * d).floor(); v.forEach((t, i) => { x[i] -= q * t }) }
   return { x, basis }
 }
+export const choose = (n: number, k: number) => { if (k < 0 || k > n) return 0n; let r = 1n; for (let i = 0; i < Math.min(k, n - k); i++) r = (r * BigInt(n - i)) / BigInt(i + 1); return r }

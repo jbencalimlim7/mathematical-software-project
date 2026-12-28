@@ -11,7 +11,8 @@ import {
 
 export interface Step { rule: string; from?: Expr; to: Expr }
 
-const D1: Record<string, (u: Expr) => Expr> = {
+/** Slopes of functions with one argument. Others add theirs. */
+export const D1: Record<string, (u: Expr) => Expr> = {
   sin: u => fn_('cos', u), cos: u => neg_(fn_('sin', u)), tan: u => pow_(fn_('cos', u), -2),
   asin: u => pow_(sub_(ONE, pow_(u, 2)), num(-1, 2)), acos: u => neg_(pow_(sub_(ONE, pow_(u, 2)), num(-1, 2))), atan: u => pow_(add_(ONE, pow_(u, 2)), -1),
   sec: u => mul_(fn_('sec', u), fn_('tan', u)), csc: u => neg_(mul_(fn_('csc', u), fn_('cot', u))), cot: u => neg_(pow_(fn_('sin', u), -2)),
@@ -20,6 +21,10 @@ const D1: Record<string, (u: Expr) => Expr> = {
   asinh: u => pow_(add_(pow_(u, 2), ONE), num(-1, 2)), acosh: u => mul_(pow_(sub_(u, ONE), num(-1, 2)), pow_(add_(u, ONE), num(-1, 2))), atanh: u => pow_(sub_(ONE, pow_(u, 2)), -1),
   ln: u => pow_(u, -1), abs: u => fn_('sign', u), sign: () => ZERO, heaviside: u => fn_('dirac', u), rect: u => sub_(fn_('dirac', add_(u, HALF)), fn_('dirac', sub_(u, HALF))), tri: u => sub_(fn_('rect', add_(u, HALF)), fn_('rect', sub_(u, HALF))), floor: () => ZERO, ceil: () => ZERO,
   erf: u => mul_(TWO, pow_(PI, num(-1, 2)), pow_(E, neg_(pow_(u, 2)))), erfc: u => mul_(num(-2), pow_(PI, num(-1, 2)), pow_(E, neg_(pow_(u, 2)))),
+}
+/** Slopes of functions with several arguments: one rule for each argument, or null where there is none. */
+export const PARTIAL: Record<string, (((...a: Expr[]) => Expr) | null)[]> = {
+  atan2: [(y, x) => div_(x, add_(pow_(x, 2), pow_(y, 2))), (y, x) => neg_(div_(y, add_(pow_(x, 2), pow_(y, 2))))],
 }
 const RULE: Record<string, string> = { sin: 'Derivative of sine', cos: 'Derivative of cosine', tan: 'Derivative of tangent', ln: 'Derivative of the natural logarithm' }
 
@@ -47,7 +52,8 @@ export function diff(e: Expr, x: string, steps?: Step[]): Expr {
       if (e.name === 'root') return note('Root rule', mul_(pow_(e.a[1], -1), e, pow_(e.a[0], -1), diff(e.a[0], x, steps)))
       if (e.name === 'piecewise') return fn('piecewise', ...e.a.map((v, i) => (i % 2 || i === e.a.length - 1 && e.a.length % 2 ? diff(v, x) : v)))
       if (e.name === 'restrict') return fn('restrict', diff(e.a[0], x, steps), e.a[1])
-      const d = D1[e.name]
+      const d = D1[e.name], p = PARTIAL[e.name]
+      if (p && e.a.every((u, i) => !has(u, x) || p[i])) return note(`Derivative of ${e.name}, with the chain rule`, add_(...e.a.flatMap((u, i) => (has(u, x) ? [mul_(p[i]!(...e.a), diff(u, x, steps))] : []))))
       if (!d || e.a.length !== 1) throw new MathError(`The derivative of ${e.name} is not available`, 'unsupported')
       const u = e.a[0]
       return note((RULE[e.name] ?? `Derivative of ${e.name}`) + (isSym(u, x) ? '' : ', with the chain rule'), mul_(d(u), diff(u, x, steps)))

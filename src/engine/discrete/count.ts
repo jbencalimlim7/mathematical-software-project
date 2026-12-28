@@ -2,7 +2,7 @@ import { expand } from '../algebra'
 import { type Expr, freeSyms, isInt, isNum, num, pow } from '../ast'
 import { MathError } from '../errors'
 import { resolve } from '../evaluate'
-import { factorsOf, lcm, partitions } from '../integers/core'
+import { choose, factorsOf, lcm, partitions } from '../integers/core'
 import { big, bigTex, facText, table, wholeOf, wholes } from '../integers/read'
 import { listed } from '../optimize/linear'
 import { blank, type Reader, split } from '../numerical/read'
@@ -13,7 +13,7 @@ import { mul_, pow_, simplify } from '../simplify'
 
 export const EXACT: Proof = { level: 'proved', text: 'Exact arithmetic with whole numbers.' }
 export const fact = (n: number) => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r }
-export const choose = (n: number, k: number) => { if (k < 0 || k > n) return 0n; let r = 1n; for (let i = 0; i < Math.min(k, n - k); i++) r = (r * BigInt(n - i)) / BigInt(i + 1); return r }
+export { choose }
 /** Rows 0 to n of a triangle. */
 export function triangle(id: 'stirling2' | 'stirling1' | 'pascal', n: number): bigint[][] {
   const t: bigint[][] = [[1n]]

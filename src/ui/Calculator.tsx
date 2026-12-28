@@ -3,8 +3,10 @@ import { ask, calculate, copy, memory, runIntent, showGraph } from '../state/act
 import { compute } from '../state/client'
 import { type Entry, scopeOf, useStore } from '../state/store'
 import type { Result, Shown } from '../engine/evaluate'
+import { fieldLatex } from '../engine/print'
 import { IconBtn, KeyLabel as Label, MathField, type MathHandle, Split, Tex } from './bits'
 import { FN } from './keys'
+import type { Hint } from './lineHelp'
 import { Tools } from './tools'
 
 /** The input field that keypad and tools write to. */
@@ -34,8 +36,8 @@ export function Calculator() {
         {history.length ? history.map(e => <HistoryEntry key={e.id} e={e} />) : <Welcome />}
       </div>
       <div className="card input-card">
-        <MathField label="Expression" value={tex} onChange={setTex} onEnter={enter} onArrow={replay} handle={field} autoFocus={!matchMedia('(pointer: coarse)').matches} />
-        <Preview tex={tex} />
+        <MathField label="Expression" value={tex} onChange={setTex} onEnter={enter} onArrow={replay} onTab={() => { const h = field.current?.hints() ?? []; if (h.length) field.current!.complete(h[0]); return h.length > 0 }} handle={field} autoFocus={!matchMedia('(pointer: coarse)').matches} />
+        <div className="line-foot"><Hints tex={tex} /><Preview tex={tex} /></div>
       </div>
       <div className="pads">
         <div className="pad" role="group" aria-label="Functions">
@@ -55,6 +57,15 @@ export function Calculator() {
     </section>
   } side={<Tools id={tool} />} />
 }
+/** Functions that start with the letters before the cursor. Tab takes the first one. */
+function Hints({ tex }: { tex: string }) {
+  const [l, setL] = useState<Hint[]>([])
+  useEffect(() => { setL(tex ? field.current?.hints() ?? [] : []) }, [tex])
+  return l.length ? <div className="hints" role="group" aria-label="Matching functions">
+    {l.map((h, i) => <button type="button" key={h.name} className="btn s" title={`${h.doc}. Example: ${h.eg}`} onClick={() => field.current?.complete(h)}>{h.name}{!i && <kbd>Tab</kbd>}</button>)}
+    <span className="small dim">{l[0].doc}</span>
+  </div> : null
+}
 /** Result while typing. Errors stay quiet here, because the input is usually unfinished. */
 function Preview({ tex }: { tex: string }) {
   const [r, setR] = useState<Result | null>(null), { settings, vars, fns, mats, ans } = useStore()
@@ -67,7 +78,7 @@ function Preview({ tex }: { tex: string }) {
   const s = r && (r.kind === 'matrix' ? null : r.approx ?? r.main)
   return <div className="preview" aria-hidden>{s && s.latex.length < 400 && s.latex !== r.input.latex ? <Tex s={`= ${s.latex}`} /> : null}</div>
 }
-export const latexOf = (e: Entry) => (/\\/.test(e.src) ? e.src : e.result?.input.latex ?? e.src)
+export const latexOf = (e: Entry) => (/\\/.test(e.src) ? e.src : e.result ? fieldLatex(e.result.input.latex) : e.src)
 function HistoryEntry({ e }: { e: Entry }) {
   const [open, setOpen] = useState<'forms' | 'steps' | null>(null), flip = useStore(s => s.decimalFirst), r = e.result
   if (!r) return <article className="entry">
@@ -92,9 +103,9 @@ function HistoryEntry({ e }: { e: Entry }) {
       {e.graph && <button className="btn quiet s" onClick={() => showGraph(e.graph!)}>Show on graph</button>}
       {!!r.forms.length && <button className="btn quiet s" aria-expanded={open === 'forms'} onClick={() => setOpen(open === 'forms' ? null : 'forms')}>Other forms</button>}
       {!!e.steps?.length && <button className="btn quiet s" aria-expanded={open === 'steps'} onClick={() => setOpen(open === 'steps' ? null : 'steps')}>Steps</button>}
-      <button className="btn quiet s" onClick={() => insert(r.kind === 'definition' ? r.assign!.name : big.latex)}>Use</button>
+      <button className="btn quiet s" onClick={() => insert(r.kind === 'definition' ? r.assign!.name : fieldLatex(big.latex))}>Use</button>
       <IconBtn small n="copy" label="Copy the result as text" onClick={() => copy(swap ? r.approx!.text : r.main.text)} />
-      <button className="btn quiet s" title="Copy as LaTeX" onClick={() => copy(big.latex)}>LaTeX</button>
+      <button className="btn quiet s" title="Copy as LaTeX" onClick={() => copy(big.latex.replace(/\\relax(?=\{)/g, ''))}>LaTeX</button>
       <IconBtn small n="x" label="Remove from history" onClick={() => useStore.setState(s => ({ history: s.history.filter(h => h.id !== e.id) }))} />
     </div>
     {open === 'forms' && <div className="forms">{r.forms.map(f => <Form key={f.label} label={f.label} f={f} />)}</div>}
@@ -102,10 +113,13 @@ function HistoryEntry({ e }: { e: Entry }) {
   </article>
 }
 const Form = ({ label, f }: { label: string; f: Shown }) => <><span className="small dim">{label}</span><Tex s={f.latex} block /><IconBtn small n="copy" label={`Copy ${label.toLowerCase()}`} onClick={() => copy(f.text)} /></>
+const LINES = ['5_km + 300_m', '60_km/h -> _mi/h', 'sort({3, 1, 2})', "dsolve(y' = 2x y, y(0) = 3)"]
 const TRY = ['derivative of x^2 sin x', 'integrate x e^x from 0 to 1', 'solve x^2 = 5x - 6', '360 in binary', 'convert 5 miles to km', '100 USD to PHP', 'plot sin x and cos x from -pi to pi', 'area between x^2 and x + 2', 'eigenvalues of A']
 const Welcome = () => <div className="stack" style={{ padding: '8px 10px' }}>
   <h2 style={{ fontSize: 24 }}>Type it as you would write it, or say it in words.</h2>
   <p className="dim" style={{ maxWidth: '58ch' }}>Answers stay exact where they can, with the decimal beside them. Press the up arrow to bring back an earlier line.</p>
   <div className="row wrap">{TRY.map(t => <button key={t} className="btn s" onClick={() => ask(t)}>{t}</button>)}</div>
+  <p className="dim">Units, lists and equations go on the same line:</p>
+  <div className="row wrap">{LINES.map(t => <button key={t} className="btn s" onClick={() => calculate(t)}>{t}</button>)}</div>
   <p className="dim">New here? <button className="btn s" onClick={() => useStore.setState({ guide: 'UltraCalc' })}>Open the guide</button></p>
 </div>

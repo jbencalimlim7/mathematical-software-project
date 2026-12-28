@@ -1,5 +1,5 @@
 import { MathError } from '../engine/errors'
-import { ALIASES, FUNCTIONS } from '../engine/functions'
+import { ALIASES, reserved } from '../engine/functions'
 import { PHYSICAL } from '../engine/constants'
 import { parseCells } from './csv'
 
@@ -37,7 +37,7 @@ const TAKEN = new Set(['pi', 'inf', 'Ans', 'PreAns', 'theta', 'phi', 'rho', 'and
  */
 export function calcName(name: string): string | null {
   const n = name.trim().replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
-  return /^[A-Za-z]\w+$/.test(n) && !(n in FUNCTIONS) && !Object.hasOwn(ALIASES, n) && !TAKEN.has(n) ? n : null
+  return /^[A-Za-z]\w+$/.test(n) && !reserved(n) && !(Object.hasOwn(ALIASES, n) && reserved(ALIASES[n])) && !TAKEN.has(n) ? n : null
 }
 const cache = new WeakMap<Column[], Record<string, string>>()
 /** Columns as calculator lists. Names that the session already uses for something else are left out by the caller. */

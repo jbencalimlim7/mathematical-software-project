@@ -30,7 +30,7 @@ describe('solvers give the known answer and check it', () => it.each<[string, Ca
   ['antiderivative', { id: 'indefinite', f: 'x e^x' }, 'x*e^x - e^x + C'],
   ['definite integral', { id: 'integral', f: 'x^2', a: '0', b: '3' }, '9'],
   ['improper integral', { id: 'integral', f: '1/(1+x^2)', a: '-inf', b: 'inf' }, 'pi'],
-  ['partial fractions', { id: 'apart', f: '(x^3+2)/(x^2+x)' }, 'x - 1/(x  +  1) + 2/x - 1'],
+  ['partial fractions', { id: 'apart', f: '(x^3+2)/(x^2+x)' }, 'x - 1/(x + 1) + 2/x - 1'],
   ['limit', { id: 'limit', f: '(1-cos(x))/x^2', a: '0' }, '1/2'],
   ['limit from one side', { id: 'limit', f: '1/x', a: '0', n: 'left' }, '-inf'],
   ['series', { id: 'series', f: 'sin(x)', n: '5' }, 'x - x^3/6 + x^5/120 + ...'],

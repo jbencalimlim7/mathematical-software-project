@@ -1,5 +1,5 @@
 import { MathError, trace } from './errors'
-import { FUNCTIONS } from './functions'
+import { FUNCTIONS, reserved } from './functions'
 import { PHYSICAL } from './constants'
 import { latexToText, looksLikeLatex } from './latexInput'
 import { parse } from './parser'
@@ -19,6 +19,14 @@ import './solve'
 import './stats'
 import './statfns'
 import './linalg/index'
+import './calc/lists'
+import './calc/special'
+import './calc/whole'
+import './calc/algebra'
+import './calc/linear'
+import './calc/everyday'
+import { convertTo, evaluateUnits, isUnit, unitNote } from './calc/units'
+import { dsolve, inBase, looksLike } from './calc/extra'
 
 export type AngleMode = 'deg' | 'rad' | 'grad'
 export interface Settings {
@@ -115,7 +123,8 @@ export function resolve(e: Expr, s: Scope, bound: readonly string[] = [], depth 
   }
   const kind = FUNCTIONS[e.name]?.angle
   if (!FUNCTIONS[e.name] && !rules[e.name]) throw new MathError(`${e.name} is not defined`)
-  if (kind === 'in') return fn(e.name, ...a.map(x => toRad(x, m)))
+  // A quantity such as 30_° already says what it is
+  if (kind === 'in') return fn(e.name, ...a.map(x => (contains(x, q => q.k === 'sym' && isUnit(q.name)) ? x : toRad(x, m))))
   if (kind === 'out') return fromRad(fn(e.name, ...a), m)
   return { ...e, a }
 }
@@ -227,26 +236,36 @@ export function readInput(src: string, s: Scope): Expr {
 /** Evaluates one input. This is the entry point for the calculator and for natural language. */
 export function evaluate(src: string, s: Scope): Result {
   trace.reset()
+  const ode = dsolve(src, s)
+  if (ode) return ode
   let raw = readInput(src, s)
   const input = { text: toText(raw), latex: toLatex(raw) }
   // a = 5 stores a value when the right side has one; y = x^2 stays an equation.
   if (raw.k === 'rel' && raw.op === '=' && isSym(raw.l) && !['e', 'i', 'pi'].includes(raw.l.name)) {
     const r = resolve(raw.r, s)
-    if (!freeSyms(r).size) raw = { k: 'assign', name: raw.l.name, params: null, value: raw.r }
+    if (![...freeSyms(r)].some(v => !isUnit(v))) raw = { k: 'assign', name: raw.l.name, params: null, value: raw.r }
   }
   if (raw.k === 'assign') return define(raw, input, s)
+  const u = evaluateUnits(raw, input, s)
+  if (u) return u
   const e = simplify(resolve(raw, s))
-  return present(e, input, s)
+  if (isFn(raw, 'tobase')) return inBase(present(e, input, s), e, simplify(resolve(raw.a[1], s)))
+  const r = present(e, input, s)
+  if (r.free.length) { const n = unitNote(input.text); if (n) r.notes.push(n) }
+  return r
 }
 function define(a: Of<'assign'>, input: Shown, s: Scope): Result {
   if (['e', 'i', 'pi', 'inf', 'Ans', 'PreAns'].includes(a.name) || PHYS.has(a.name)) throw new MathError(`${a.name} is a built-in constant, so it cannot be redefined`)
-  if (a.name in FUNCTIONS) throw new MathError(`${a.name} is a built-in function, so the name cannot be reused`)
+  if (reserved(a.name)) throw new MathError(`${a.name} is a built-in function, so the name cannot be reused`)
   if (a.params) {
     const body = toText(a.value), next: Scope = { ...s, fns: { ...s.fns, [a.name]: { params: [...a.params], body } } }
     if (contains(a.value, x => isFn(x, a.name))) throw new MathError('A function cannot be defined in terms of itself')
-    const free = [...freeSyms(resolve(parseIn(body, next), next, a.params))].filter(v => !a.params!.includes(v))
+    const free = [...freeSyms(resolve(parseIn(body, next), next, a.params))].filter(v => !a.params!.includes(v) && !isUnit(v))
     return { kind: 'definition', input, main: { text: toText(a), latex: toLatex(a) }, approx: null, status: 'exact', forms: [], notes: free.length ? [`${free.join(', ')} ${free.length > 1 ? 'have' : 'has'} no value yet`] : [], store: body, assign: { name: a.name, params: [...a.params], text: body }, free: [...a.params] }
   }
+  const u = evaluateUnits(a.value, input, s), to = u && a.arrow && !Object.hasOwn(s.vars, a.name) ? convertTo(a.value, a.name, s) : null
+  if (to) return to
+  if (u) return { ...u, assign: { name: a.name, params: null, text: u.store } }
   const v = simplify(resolve(a.value, s))
   if (freeSyms(v).has(a.name)) throw new MathError(`${a.name} cannot be defined in terms of itself, because it has no value yet`)
   const r = present(v, input, s)
@@ -278,7 +297,7 @@ export function present(e: Expr, input: Shown, s: Scope): Result {
   if (!ap) approx(e, st.digits) // reports why there is no value
   const r = done('number')
   if (exact.latex.length > SHORT && r.main !== exact && !approximate) { r.status = 'approximate'; r.notes.push(isNum(e) && e.v.isInt() ? `The exact value has ${(e.v.n < 0n ? -e.v.n : e.v.n).toString().length} digits. Copy the exact form to see them all.` : 'The exact form is too long to display') }
-  try { r.forms = numberForms(e, st) } catch (err) { if (!(err instanceof MathError)) throw err }
+  try { r.forms = [...(approximate ? looksLike(e) : []), ...numberForms(e, st)] } catch (err) { if (!(err instanceof MathError)) throw err }
   return r
 }
 /** Expression ready for compileReal: `vars` stay free, everything else is substituted. */

@@ -1,6 +1,7 @@
 import { MathError } from './errors'
-import { ALIASES, FUNCTIONS } from './functions'
+import { ALIASES, FUNCTIONS, reserved } from './functions'
 import { Q, babs } from './rational'
+import { tryUnit } from './units'
 import { type Expr, type RelOp, add, div, fn, list, mat, mul, neg, num, pow, rel, sub, sym } from './ast'
 
 export interface ParseOptions {
@@ -12,6 +13,7 @@ type Tok =
   | { t: 'num'; v: Q; int: boolean; pos: number; end: number }
   | { t: 'id'; v: string; pos: number; end: number }
   | { t: 'op'; v: string; pos: number; end: number }
+  | { t: 'unit'; v: string; pos: number; end: number }
   | { t: 'end'; v: ''; pos: number; end: number }
 
 export const GREEK = ['alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta', 'theta', 'iota', 'kappa', 'lambda', 'mu', 'nu', 'xi', 'rho', 'sigma', 'tau', 'phi', 'chi', 'psi', 'omega']
@@ -38,14 +40,44 @@ export function parseBase(digits: string, base: number): bigint {
   return v
 }
 
+/** Letters in a unit before a bracket or a division: km, m^2, °C, mmHg, fl_oz. */
+const UNIT = String.raw`(?:mH2O|inH2O|°[CFR](?![a-z])|[°%′″‰]|[A-Za-zµμΩÅ]+(?:_[A-Za-z]+)?)(?:\^(?:\(-?\d+(?:/\d+)?\)|-?\d+))?`
+const UNITS_AT = new RegExp(`^${UNIT}(?:\\s*/\\s*(?:${UNIT}|\\([^()]*\\)(?:\\^-?\\d+)?))*`)
+const SPEED = /^(?:[kcm]?m|mi|ft)\/(?:h|s)(?![A-Za-z])/
+/** The unit after an underscore: km/h in 60_km/h. A letter that was given a value ends the unit after a slash. */
+export function unitAfter(rest: string, vars: ReadonlySet<string>): { name: string; length: number } {
+  if (rest[0] === '(') {
+    let d = 0, j = 0; for (; j < rest.length; j++) { if (rest[j] === '(') d++; if (rest[j] === ')' && !--d) break }
+    const name = rest.slice(1, j).trim(); if (d || !name) throw new MathError('Write a unit in the brackets, such as 5_(N*m)', 'syntax')
+    if (!tryUnit(name)) throw new MathError(`"${name}" is not a unit that is known here`, 'syntax')
+    return { name, length: j + 1 }
+  }
+  const m = UNITS_AT.exec(rest); if (!m) throw new MathError('Write a unit after the underscore, such as 5_km', 'syntax')
+  let t = m[0]
+  for (;;) {
+    const cut = t.lastIndexOf('/'), last = cut > 0 ? t.slice(cut + 1).trim() : ''
+    if (tryUnit(t) && !(cut > 0 && vars.has(last.replace(/\^.*/, '')) && !SPEED.test(t))) return { name: t.replace(/\s/g, ''), length: t.length }
+    if (cut < 1) throw new MathError(`"${t}" is not a unit that is known here`, 'syntax')
+    t = t.slice(0, cut).trimEnd()
+  }
+}
+const editDistance = (a: string, b: string) => { let r = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(r[j] + 1, n[j - 1] + 1, r[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); r = n } return r[b.length] }
+/** Functions with almost the same name. */
+export function similar(w: string, more: Iterable<string> = []): string[] {
+  const low = w.toLowerCase(), score = (n: string) => { const m = n.toLowerCase(); return m === low ? 0 : (m.startsWith(low) || low.startsWith(m)) && Math.min(m.length, low.length) > 2 ? 1 : editDistance(low, m) }
+  return [...new Set([...Object.keys(FUNCTIONS), ...Object.keys(ALIASES), ...more])].map(n => ({ n, d: score(n) })).filter(q => q.d <= Math.max(1, Math.floor(w.length / 3))).sort((a, b) => a.d - b.d || a.n.length - b.n.length).slice(0, 3).map(q => q.n)
+}
 /** A whole number from 2 up, straight before a bracket. */
 const LOG_BASE = /^(?!1\()[1-9]\d*(?=\()/
 
 function lex(src: string, vars: Set<string>, fns: Set<string>): Tok[] {
   for (const [re, to] of NORMAL) src = src.replace(re, to)
   const out: Tok[] = []
-  const lookup = (w: string): string | null =>
-    vars.has(w) || fns.has(w) ? w : w in FUNCTIONS ? w : Object.hasOwn(ALIASES, w) ? ALIASES[w] : Object.hasOwn(CONST_WORDS, w) ? CONST_WORDS[w] : INFIX_WORDS.has(w) || GREEK.includes(w) || w === 'golden' ? w : null
+  // A name such as row or if counts as a function only in front of a bracket, so that letters can still be multiplied
+  const callable = (w: string, after?: string) => !FUNCTIONS[w]?.soft || !!after && /^\s*[({[]/.test(after)
+  let units = false
+  const lookup = (w: string, after?: string): string | null =>
+    vars.has(w) || fns.has(w) ? w : Object.hasOwn(FUNCTIONS, w) && callable(w, after) ? w : Object.hasOwn(ALIASES, w) && callable(ALIASES[w], after) ? ALIASES[w] : Object.hasOwn(CONST_WORDS, w) ? CONST_WORDS[w] : INFIX_WORDS.has(w) || GREEK.includes(w) || w === 'golden' ? w : null
   let i = 0
   while (i < src.length) {
     const rest = src.slice(i), pos = i
@@ -57,6 +89,27 @@ function lex(src: string, vars: Set<string>, fns: Set<string>): Tok[] {
       i += m[0].length
       out.push({ t: 'op', v: '_', pos, end: pos }, { t: 'num', v: Q.parse(m[0]), int: true, pos, end: i }); continue
     }
+    if (prev?.t === 'id' && prev.v === 'root' && prev.end === i && !vars.has('root') && !fns.has('root') && (m = LOG_BASE.exec(rest))) {
+      i += m[0].length
+      out.push({ t: 'op', v: '_', pos, end: pos }, { t: 'num', v: Q.parse(m[0]), int: true, pos, end: i }); continue
+    }
+    if (rest[0] === '_' && prev?.t === 'num' && prev.int && prev.end === i && (m = /^_\s*(?:\(\s*(\d+)\s*\)|(\d+))/.exec(rest))) {
+      const base = Number(m[1] ?? m[2]); if (base < 2 || base > 36) throw new MathError('A base is a whole number from 2 to 36', 'syntax', pos)
+      i += m[0].length
+      prev.v = new Q(parseBase(src.slice(prev.pos, prev.end), base)); prev.end = i; continue
+    }
+    if (rest[0] === '_' && (!prev || prev.t === 'num' || prev.t === 'op' && prev.v !== '_')) {
+      const u = unitAfter(rest.slice(1), vars); i += 1 + u.length; units = true
+      out.push({ t: 'unit', v: u.name, pos, end: i }); continue
+    }
+    if (rest[0] === '_' && prev?.t === 'unit') throw new MathError('Write * between two units', 'syntax', pos)
+    if ((units || /^(?:to|in)\s*_[A-Za-z(°µμΩ]/.test(rest)) && (m = /^(?:to|in)(?![a-z]*\s*\()\s*(_?)\s*(.+?)\s*$/.exec(rest))) {
+      const name = m[1] ? null : tryUnit(m[2]) ? m[2] : null
+      if (name) { out.push({ t: 'op', v: '->', pos, end: pos + 2 }, { t: 'unit', v: name, pos: pos + 2, end: src.length }); i = src.length; continue }
+      if (m[1]) { out.push({ t: 'op', v: '->', pos, end: pos + 2 }); i += 2; continue }
+    }
+    // A unit after an arrow needs no underscore when it cannot be a name: 5_km -> mi/h
+    if (units && prev?.v === '->' && /[/^°*(]/.test(rest) && tryUnit(rest.trim())) { out.push({ t: 'unit', v: rest.trim(), pos, end: src.length }); i = src.length; continue }
     if ((m = /^0([xXbBoO])([0-9a-fA-F]+)/.exec(rest))) {
       const base = { x: 16, b: 2, o: 8 }[m[1].toLowerCase()]!
       i += m[0].length
@@ -74,12 +127,13 @@ function lex(src: string, vars: Set<string>, fns: Set<string>): Tok[] {
     if (GREEK_CHARS[rest[0]]) { i++; out.push({ t: 'id', v: GREEK_CHARS[rest[0]], pos, end: i }); continue }
     if ((m = /^[A-Za-z]+/.exec(rest))) {
       const withSub = /^[A-Za-z]+(?:_?[A-Za-z0-9]+)?/.exec(rest)![0]
-      const whole = lookup(withSub)
+      const whole = lookup(withSub, rest.slice(withSub.length))
       const digits = /^[A-Za-z]+\d+/.exec(rest)?.[0]
       if (whole) { i += withSub.length; out.push({ t: 'id', v: whole, pos, end: i }); continue }
-      if (digits && lookup(digits)) { i += digits.length; out.push({ t: 'id', v: lookup(digits)!, pos, end: i }); continue }
+      const numbered = digits && lookup(digits, rest.slice(digits.length))
+      if (numbered) { i += digits.length; out.push({ t: 'id', v: numbered, pos, end: i }); continue }
       let run = m[0]
-      const found = lookup(run)
+      const called = rest.slice(run.length), found = lookup(run, called)
       if (found) { i += run.length; out.push({ t: 'id', v: found, pos, end: i }); continue }
       const parts: string[] = []
       let known = false
@@ -89,7 +143,10 @@ function lex(src: string, vars: Set<string>, fns: Set<string>): Tok[] {
         if (len > 1) known = true
         parts.push(run.slice(0, len)); run = run.slice(len)
       }
-      if (!known && m[0].length > 4) throw new MathError(`I don't know the name "${m[0]}". Define it with ${m[0]} := value, or write * between variables.`, 'syntax', pos)
+      // A bracket after an unknown word means a function, not a product of letters
+      const word = m[0], tail = parts[parts.length - 1], like = () => { const l = similar(word, fns); return l.length ? ` Did you mean ${l.join(' or ')}?` : '' }
+      if (word.length > 4 && tail.length === 1 && /^\(/.test(called) && !(Object.hasOwn(FUNCTIONS, parts[0]) && parts.length < 4) && !parts.every(p => p.length === 1 || p === 'pi' || GREEK.includes(p))) throw new MathError(`I don't know the function "${word}".${like()}`, 'syntax', pos)
+      if (!known && word.length > 4) throw new MathError(/^\s*\(/.test(called) ? `I don't know the function "${word}".${like()}` : `I don't know the name "${word}".${like() || ` Define it with ${word} := value, or write * between variables.`}`, 'syntax', pos)
       parts.forEach((p, j) => { out.push({ t: 'id', v: p.length > 1 ? lookup(p)! : p, pos: i, end: i += p.length }); void j })
       // x_1 style subscripts belong to the last letter
       const sub = /^_([A-Za-z0-9]+)/.exec(src.slice(i))
@@ -132,7 +189,7 @@ class Parser {
       const plain = this.toks[start + 1]
       if ((params || plain?.v === ':=' || plain?.v === '=') && (this.is(':=') || this.is('='))) {
         const strict = this.is(':=')
-        const taken = !!params && (t.v in FUNCTIONS)
+        const taken = !!params && reserved(t.v)
         if (!taken && (strict || params || t.v.length > 0)) {
           this.i++
           const value = this.relation()
@@ -146,9 +203,10 @@ class Parser {
     let e = this.relation()
     if (this.eat('->')) {
       const n = this.t
+      if (n.t === 'unit') { this.i++; e = fn('convert', e, sym(`_${n.v}`)); this.finish(); return e }
       if (n.t !== 'id') this.fail('Give a variable name after →')
       this.i++
-      e = { k: 'assign', name: n.v as string, params: null, value: e }
+      e = { k: 'assign', name: n.v as string, params: null, value: e, arrow: true }
     }
     this.finish()
     return e
@@ -200,7 +258,7 @@ class Parser {
   }
   startsAtom() {
     const t = this.t
-    if (t.t === 'num') return true
+    if (t.t === 'num' || t.t === 'unit') return true
     if (t.t === 'id') return !INFIX_WORDS.has(t.v)
     if (t.t !== 'op') return false
     return t.v === '(' || t.v === '[' || (t.v === '|' && this.bars === 0)
@@ -241,7 +299,9 @@ class Parser {
   postfix(): Expr {
     let e = this.atom()
     for (;;) {
-      if (this.is('!')) { this.i++; if (this.is('!') && this.t.pos === this.toks[this.i - 1].end) { this.i++; e = fn('dfactorial', e) } else e = fn('factorial', e) }
+      const u = this.t
+      if (u.t === 'unit') { this.i++; e = fn('qty', e, sym(`_${u.v}`)) }
+      else if (this.is('!')) { this.i++; if (this.is('!') && this.t.pos === this.toks[this.i - 1].end) { this.i++; e = fn('dfactorial', e) } else e = fn('factorial', e) }
       else if (this.eat('%')) e = fn('percent', e)
       else if (this.is('°')) {
         this.i++
@@ -275,7 +335,7 @@ class Parser {
     while (this.startsAtom() && !(this.t.t === 'id' && this.isCallable(this.t.v))) e = times(e, this.power())
     return e
   }
-  isCallable(v: string) { return v in FUNCTIONS && !this.vars.has(v) && !(GREEK.includes(v) && !this.is('(', 1)) }
+  isCallable(v: string) { return Object.hasOwn(FUNCTIONS, v) && !this.vars.has(v) && !(GREEK.includes(v) && !this.is('(', 1)) }
   atom(): Expr {
     const t = this.t
     if (t.t === 'end') this.fail(this.i === 0 ? 'Type an expression first' : 'The expression ends too early')
@@ -287,6 +347,7 @@ class Parser {
       return num(t.v)
     }
     if (t.t === 'id') return this.ident(t.v)
+    if (t.t === 'unit') { this.i++; return sym(`_${t.v}`) }
     if (this.eat('(')) {
       const a = this.args()
       if (!a.length) this.fail('The brackets are empty', t)
@@ -350,7 +411,8 @@ class Parser {
       return sym(v)
     }
     if (this.vars.has(v)) return sym(v)
-    if (v in FUNCTIONS && !(GREEK.includes(v) && !this.is('('))) {
+    if (v === 'root' && this.is('_') && this.toks[this.i + 1]?.t === 'num') { this.i++; const n = this.t; this.i++; this.need('(', 'after the root'); const x = this.args(); if (x.length !== 1) this.fail('A root with its number in front takes one argument', at); return fn('root', x[0], num((n as { v: Q }).v)) }
+    if (Object.hasOwn(FUNCTIONS, v) && !(GREEK.includes(v) && !this.is('('))) {
       let power: Expr | null = null
       if (v === 'log' && this.eat('_')) {
         const base = this.is('(') ? (this.i++, this.args()[0]) : this.atom()
@@ -368,7 +430,7 @@ class Parser {
       if (!power) return fn(v, ...a)
       const inverse = power.k === 'neg' && power.x.k === 'num' && power.x.v.isOne()
       const inv = `a${v}`
-      if (inverse && inv in FUNCTIONS) return fn(inv, ...a)
+      if (inverse && Object.hasOwn(FUNCTIONS, inv)) return fn(inv, ...a)
       return pow(fn(v, ...a), power)
     }
     return sym(v === 'golden' ? 'phi' : v)
@@ -389,7 +451,7 @@ export function parse(src: string, opts: ParseOptions = {}): Expr {
   const def = /^\s*([A-Za-z][A-Za-z]*(?:_?[A-Za-z0-9]+)?)\s*(\([^()]*\))?\s*:=/.exec(src) ?? /(?:→|->)\s*([A-Za-z]\w*)\s*$/.exec(src)
   if (def) (def[2] ? fns : vars).add(def[1])
   const fdef = /^\s*([A-Za-z]\w*)\s*\(\s*[A-Za-z]\w*(?:\s*,\s*[A-Za-z]\w*)*\s*\)\s*=/.exec(src)
-  if (fdef && !(fdef[1] in FUNCTIONS) && !vars.has(fdef[1])) fns.add(fdef[1])
+  if (fdef && !reserved(fdef[1]) && !vars.has(fdef[1])) fns.add(fdef[1])
   const p = new Parser(lex(src, vars, fns), vars, fns)
   return p.statement()
 }
