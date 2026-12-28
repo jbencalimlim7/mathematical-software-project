@@ -1,6 +1,6 @@
 import type { F, Plot } from './model'
 import { contour } from './mesh'
-import { curveP, curveR, curveX, curveY, fwd, holds, implicit, join, region, step, sx, sy, type Poly, ux, uy, type View } from './sample'
+import { curveP, curveR, curveX, curveY, fwd, holds, implicit, join, region, sharpen, step, sx, sy, type Poly, ux, uy, type View } from './sample'
 import type { Surface } from './surface'
 
 export interface Theme { bg: string; text: string; text2: string; grid: string; minor: string; axis: string }
@@ -98,11 +98,11 @@ function layer(s: Surface, l: Layer, { view: v, coarse, theme }: Scene): Poly[] 
     case 'functionY': return draw(curveX(p.f[0], v))
     case 'polar': return draw(curveR(p.f[0], ...l.range, v))
     case 'parametric': return draw(curveP(p.f[0], p.f[1], ...l.range, v))
-    case 'implicit': return draw(join(implicit(p.f[0], v, cell).segs))
+    case 'implicit': return draw(sharpen(p.f[0], v, join(implicit(p.f[0], v, cell).segs), cell))
     case 'inequality': case 'polarInequality': {
       const f = p.f[0], op = p.op!
       s.rects(region((x, y) => holds(f(x, y), op), v, coarse ? 6 : 3), color, 0.2)
-      const lines = join(implicit(f, v, cell).segs)
+      const lines = sharpen(f, v, join(implicit(f, v, cell).segs), cell)
       s.lines(lines, { ...pen, dash: op.includes('=') && op !== '!=' ? l.dash : [7, 6] })
       return lines
     }

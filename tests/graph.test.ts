@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { scope } from './helpers'
 import { classify } from '../src/graph/model'
 import { analyze, areaBetween, crossings, intersections } from '../src/graph/analysis'
-import { curveY, implicit, join, step, ux, uy, type View } from '../src/graph/sample'
+import { curveY, implicit, join, sharpen, step, ux, uy, type View } from '../src/graph/sample'
 import { contour, grid, isosurface } from '../src/graph/mesh'
 import { itemLatex } from '../src/graph/text'
 import { drawScene, nearest } from '../src/graph/scene'
@@ -28,6 +28,30 @@ describe('sampling', () => {
   it('reaches the edge of a domain', () => { const l = curveY(Math.sqrt, view); expect(ux(view, l[0][0][0])).toBeCloseTo(0, 9) })
   it('implicit circle: on the curve, closed, and one piece', () => { const { segs } = implicit((x, y) => x * x + y * y - 25, view); for (const s of segs) expect(Math.hypot(ux(view, s[0]), uy(view, s[1]))).toBeCloseTo(5, 2); expect(join(segs).length).toBeLessThanOrEqual(2) })
   it('implicit curves do not draw poles', () => expect(implicit((x, y) => 1 / (x - 0.013) - 0 * y, view).segs).toHaveLength(0))
+  describe('sharp points of implicit curves', () => {
+    const heart = (x: number, y: number) => x * x + (1.25 * y - Math.sqrt(Math.abs(x))) ** 2 - 1
+    const ends = (f: (x: number, y: number) => number, v: View, at: [number, number][], cell = 6) => {
+      const pts = sharpen(f, v, join(implicit(f, v, cell).segs), cell).flat()
+      for (const [x, y] of at) expect(Math.min(...pts.map(p => Math.hypot(p[0] - ((x - v.x0) / (v.x1 - v.x0)) * v.w, p[1] - ((v.y1 - y) / (v.y1 - v.y0)) * v.h))), `(${x}, ${y})`).toBeLessThan(0.3)
+      return pts
+    }
+    const shot: View = { x0: -2.66, x1: 2.72, y0: -1.22, y1: 1.95, w: 866, h: 511 }, tips: [number, number][] = [[0, 0.8], [0, -0.8]]
+    it.each([['as in the app', shot, 6], ['while moving', shot, 11], ['small', view, 6], ['on a grid line', { x0: -2, x1: 2, y0: -2, y1: 2, w: 600, h: 600 }, 6], ['off the grid', { x0: -1.913, x1: 2.071, y0: -1.507, y1: 1.61, w: 811, h: 633 }, 6]] as [string, View, number][])('heart, %s', (_, v, cell) => { ends(heart, v, tips, cell) })
+    it('heart, close up', () => { ends(heart, { x0: -0.013, x1: 0.011, y0: 0.79, y1: 0.81, w: 800, h: 660 }, [tips[0]]) })
+    it('diamond, astroid and slanted cusp', () => {
+      ends((x, y) => Math.abs(x) + Math.abs(y) - 5, { ...view, x1: 10.3, y0: -9.7 }, [[5, 0], [-5, 0], [0, 5], [0, -5]])
+      ends((x, y) => Math.cbrt(x * x) + Math.cbrt(y * y) - 4, { ...view, x1: 10.3, y0: -9.7 }, [[8, 0], [-8, 0], [0, 8], [0, -8]])
+      ends((x, y) => (y - x) ** 2 - (x + y - 1) ** 3, { ...view, x1: 10.3, y0: -9.7 }, [[0.5, 0.5]])
+    })
+    it('every point stays on the curve', () => { const v = shot; for (const p of ends(heart, v, tips)) { const x = ux(v, p[0]), y = uy(v, p[1]); expect(Math.abs(heart(x, y))).toBeLessThan(0.02) } })
+    it('busy pictures get no stray lines', () => {
+      const v = { ...view, w: 900, h: 700 }
+      // Parts of a line with no change of sign close by on either side.
+      const stray = (f: (x: number, y: number) => number, l: [number, number][][]) => { let n = 0; for (const p of l) for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [c, d] = p[i], k = Math.hypot(c - a, d - b); if (k > 4.5) for (const t of [0.25, 0.5, 0.75]) { const x = a + (c - a) * t, y = b + (d - b) * t, h = (s: number) => f(ux(v, x + (s * (b - d)) / k), uy(v, y + (s * (c - a)) / k)); if (h(1.6) * h(-1.6) > 0 && h(0.8) * h(-0.8) > 0 && h(0) * h(1.6) > 0) n++ } } return n }
+      for (const f of [(x: number, y: number) => Math.abs(Math.sin(2 * x)) + Math.abs(Math.sin(2 * y)) - 0.7, (x: number, y: number) => Math.tan(x * y) - 1, (x: number, y: number) => Math.sin(3 * x) * Math.cos(3 * y) - 0.3, (x: number, y: number) => Math.sin(x * x + y * y) - Math.cos(x * y)]) { const l = join(implicit(f, v).segs); expect(stray(f, sharpen(f, v, l))).toBe(0) }
+    })
+    it('leaves smooth curves and crossings alone', () => { for (const f of [(x: number, y: number) => x * x + y * y - 25, (x: number, y: number) => (x * x + y * y) ** 2 - 25 * (x * x - y * y), (x: number, y: number) => x * y, (x: number, y: number) => x * x + y * y - 0.02]) { const l = join(implicit(f, view).segs); expect(sharpen(f, view, l).flat().length).toBeGreaterThanOrEqual(l.flat().length - 8); for (const p of sharpen(f, view, l)) for (let i = 1; i < p.length; i++) expect(Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])).toBeLessThan(8) } })
+  })
   it('tick steps', () => expect([step(0, 10, 10), step(0, 1, 5), step(-300, 300, 8)]).toEqual([1, 0.2, 100]))
 })
 describe('analysis', () => {

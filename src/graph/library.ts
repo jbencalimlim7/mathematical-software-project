@@ -16,7 +16,7 @@ export const COMMON2: Record<string, Preset[]> = {
   ],
   Shapes: [
     { name: 'Circle', src: 'x^2 + y^2 = 25' }, { name: 'Moving circle', src: '(x - h)^2 + (y - k)^2 = 9', s: { h: 1, k: 1 } }, { name: 'Ellipse', src: 'x^2/25 + y^2/9 = 1' }, { name: 'Hyperbola', src: 'x^2/4 - y^2/9 = 1' },
-    { name: 'Region', src: 'y > x^2 - 4' }, { name: 'Point', src: '(2, 3)' }, { name: 'Heart', src: '(x^2 + y^2 - 9)^3 = 9 x^2 y^3/3' },
+    { name: 'Region', src: 'y > x^2 - 4' }, { name: 'Point', src: '(2, 3)' }, { name: 'Heart', src: '(x^2 + y^2 - 9)^3 = 9 x^2 y^3/3' }, { name: 'Pointed heart', src: 'x^2 + (5y/4 - sqrt(abs(x)))^2 = 1' },
   ],
   Polar: [
     { name: 'Rose', src: 'r = 4 cos(3theta)' }, { name: 'Heart curve', src: 'r = 2 + 2 cos(theta)' }, { name: 'Spiral', src: 'r = theta/2', range: ['0', '6pi'] }, { name: 'Loop', src: 'r = 1 + 3 cos(theta)' },

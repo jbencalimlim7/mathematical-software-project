@@ -328,6 +328,7 @@ Select **Keyboard** to show or hide it. It opens under the expression that you a
 |---|---|
 | Function | `y = x^2 - 4` |
 | Equation in x and y | `x^2 + y^2 = 25` |
+| Heart | `x^2 + (5y/4 - sqrt(abs(x)))^2 = 1` |
 | Inequality | `y > x^2 - 4` |
 | Polar | `r = 4 cos(3theta)` |
 | Parametric | `(5cos(3t), 5sin(2t))` |

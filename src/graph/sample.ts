@@ -143,6 +143,116 @@ export function join(all: [number, number, number, number][]): Poly[] {
   })
   return out
 }
+/**
+ * Carries the sharp points of implicit curves out to their true ends. The grid cannot see a sliver thinner
+ * than a cell, so a cusp comes out short and a corner comes out cut. From each sharp turn this walks along the
+ * sliver, keeps to its middle, and stops where the inside runs out.
+ */
+export function sharpen(f: F, v: View, lines: Poly[], cell = 6): Poly[] {
+  const arm = cell, side = cell / 2, g = (x: number, y: number) => { left--; return f(ux(v, x), uy(v, y)) }
+  let left = 100000 // Calls of f, so that a busy picture stays quick.
+  /** The vertex about one cell along the line from vertex i, forward or back. */
+  const reach = (l: Poly, i: number, s: 1 | -1): number => { let d = 0, k = i; while (l[k + s] && d < arm) { d += Math.hypot(l[k + s][0] - l[k][0], l[k + s][1] - l[k][1]); k += s } return d < arm * 0.5 ? -1 : k }
+  const turn = (l: Poly, i: number): number => {
+    const a = reach(l, i, -1), b = reach(l, i, 1)
+    if (a < 0 || b < 0) return 0
+    const p = Math.atan2(l[i][1] - l[a][1], l[i][0] - l[a][0]), q = Math.atan2(l[b][1] - l[i][1], l[b][0] - l[i][0]), t = Math.abs(p - q)
+    return Math.min(t, 2 * Math.PI - t)
+  }
+  const tip = (p: [number, number], q: [number, number], gain = 0): [number, number] | null => {
+    const len = Math.hypot(p[0] - q[0], p[1] - q[1]), sign = Math.sign(g(q[0], q[1]))
+    if (!(len > 0) || !sign) return null
+    const dx = (p[0] - q[0]) / len, dy = (p[1] - q[1]) / len
+    /** Largest inside value on the line across the sliver through c, and where it is. */
+    const across = (cx: number, cy: number, fine = 14): { w: number; x: number; y: number } => {
+      const h = (u: number) => { const w = sign * g(cx - dy * u, cy + dx * u); return Number.isFinite(w) ? w : -Infinity }
+      let best = 0, w = h(0)
+      for (let k = -6; k <= 6; k++) { const z = h((k * side) / 6); if (z > w) { w = z; best = (k * side) / 6 } }
+      const G = (Math.sqrt(5) - 1) / 2
+      let a = best - side / 6, b = best + side / 6, c = b - G * (b - a), d = a + G * (b - a), hc = h(c), hd = h(d)
+      for (let k = 0; k < fine; k++) if (hc > hd) { b = d; d = c; hd = hc; c = b - G * (b - a); hc = h(c) } else { a = c; c = d; hc = hd; d = a + G * (b - a); hd = h(d) }
+      const u = hc > w || hd > w ? (hc > hd ? c : d) : best
+      return { w: Math.max(w, hc, hd), x: cx - dy * u, y: cy + dx * u }
+    }
+    if (gain && !(across(p[0] + dx * gain, p[1] + dy * gain).w > 0)) return null
+    let at = across(q[0], q[1])
+    const start = at.w
+    for (let k = 0; k < 600; k++) {
+      const next = across(at.x + dx * 2, at.y + dy * 2)
+      if (next.w <= 0) {
+        if (!Number.isFinite(next.w)) return null
+        let lo = 0, hi = 2, end = at
+        for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2, r = across(at.x + dx * m, at.y + dy * m, 34); if (r.w > 0) { lo = m; end = r } else hi = m }
+        const ex = end.x - q[0], ey = end.y - q[1]
+        // A walk that went mostly sideways has left the sliver.
+        return end.w < 0.5 * start && Math.abs(ex * dy - ey * dx) < ex * dx + ey * dy ? [end.x, end.y] : null
+      }
+      // Wider again: a crossing of two branches, not an end.
+      if (next.w >= at.w || next.x < -cell || next.x > v.w + cell || next.y < -cell || next.y > v.h + cell) return null
+      at = next
+    }
+    return null
+  }
+  /** True when the straight line from p to the tip e runs along the curve: inside on one side, outside on the other. */
+  const along = (p: [number, number], e: [number, number], q: [number, number]) => {
+    const len = Math.hypot(e[0] - p[0], e[1] - p[1]), sign = Math.sign(g(q[0], q[1]))
+    if (len < 1) return true
+    let nx = (p[1] - e[1]) / len, ny = (e[0] - p[0]) / len
+    if (nx * (q[0] - p[0]) + ny * (q[1] - p[1]) > 0) { nx = -nx; ny = -ny }
+    return [0.25, 0.5].every(t => sign * g(q[0] + (e[0] - q[0]) * t, q[1] + (e[1] - q[1]) * t) > 0) && [0.25, 0.5, 0.75].every(t => sign * g(p[0] + (e[0] - p[0]) * t + nx * 1.5, p[1] + (e[1] - p[1]) * t + ny * 1.5) <= 0)
+  }
+  /** Lines also end at the border of the picture. */
+  const edge = ([x, y]: [number, number]) => x < 0.01 || y < 0.01 || x > v.w - 0.01 || y > v.h - 0.01
+  // Two loose ends side by side are the sides of a sliver that went out of sight between two cells.
+  const all = [...lines], inner = (l: Poly) => l[reach(l, l.length - 1, -1)]
+  for (let i = 0; i < all.length; i++) for (let j = i; j < all.length && left > 0; j++) for (let way = 0; way < 4; way++) {
+    // Each line is turned so that the ends in question are the last of a and the last of b.
+    const I = all[i], J = all[j], flip = i === j || way & 2
+    if (i === j && (way || I.length < 5)) break
+    const p = I[way & 1 ? 0 : I.length - 1], q = J[flip ? 0 : J.length - 1], gap = Math.hypot(p[0] - q[0], p[1] - q[1])
+    if (gap > cell * 1.5 || gap < 0.5 || edge(p) || edge(q)) continue
+    const a = way & 1 ? [...I].reverse() : I, b = flip ? [...J].reverse() : J, u = inner(a), w = inner(b)
+    // Both sides must run the same way and come closer, or these are ends of different things.
+    if (!u || !w || (p[0] - u[0]) * (q[0] - w[0]) + (p[1] - u[1]) * (q[1] - w[1]) <= 0 || Math.hypot(u[0] - w[0], u[1] - w[1]) < gap) continue
+    const m: [number, number] = [(u[0] + w[0]) / 2, (u[1] + w[1]) / 2], e = tip([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], m)
+    if (!e || !along(p, e, m) || !along(q, e, m)) continue
+    if (i === j) { all[i] = [...a, e, a[0]]; break }
+    all[i] = [...a, e, ...[...b].reverse()]; all.splice(j, 1); j = i - 1
+    break
+  }
+  return all.map(line => {
+    if (line.length < 5) return line
+    const n = line.length, closed = Math.hypot(line[0][0] - line[n - 1][0], line[0][1] - line[n - 1][1]) < 0.5
+    // A closed line starts at a smooth place, so that no sharp point falls on the seam.
+    if (closed) {
+      const ring = line.slice(0, -1), m = ring.length, wide = [...ring, ...ring, ...ring]
+      let from = 0, least = Infinity
+      for (let i = 0; i < m && least > 0.05; i++) { const t = turn(wide, m + i); if (t < least) { least = t; from = i } }
+      line = [...ring.slice(from), ...ring.slice(0, from), ring[from]]
+    }
+    const turns = line.map((_, i) => turn(line, i)), out: Poly = []
+    let done = 0
+    for (let i = 1; i < line.length - 1; i++) {
+      if (turns[i] < 0.6 || left <= 0) continue
+      let top = i, d = 0
+      for (let k = i + 1; k < line.length - 1; k++) { d += Math.hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]); if (d > arm) break; if (turns[k] > turns[top]) top = k }
+      const a = reach(line, top, -1), b = reach(line, top, 1), p = line[top]
+      i = Math.max(top, b - 1)
+      if (a < 0 || b < 0) continue
+      const q: [number, number] = [(line[a][0] + line[b][0]) / 2, (line[a][1] + line[b][1]) / 2], e = tip(p, q, 0.15)
+      if (!e) continue
+      const len = Math.hypot(p[0] - q[0], p[1] - q[1]), ahead = (r: [number, number]) => ((r[0] - p[0]) * (p[0] - q[0]) + (r[1] - p[1]) * (p[1] - q[1])) / len
+      if (ahead(e) < 0.15) continue
+      let lo = top, hi = top
+      while (lo - 1 > a && ahead(line[lo - 1]) > -0.5) lo--
+      while (hi + 1 < b && ahead(line[hi + 1]) > -0.5) hi++
+      if (lo <= done || !along(line[lo - 1], e, q) || !along(line[hi + 1], e, q)) continue
+      out.push(...line.slice(done, Math.max(done, lo)), e)
+      done = hi + 1
+    }
+    return done ? [...out, ...line.slice(done)] : line
+  })
+}
 /** Horizontal runs of pixels where the condition holds, `step` pixels high. */
 export function region(ok: (x: number, y: number) => boolean, v: View, step = 3): [number, number, number, number][] {
   const out: [number, number, number, number][] = []
