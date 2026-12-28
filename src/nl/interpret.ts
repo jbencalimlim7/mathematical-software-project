@@ -25,6 +25,7 @@ import { modeling } from './modeling'
 import { laplace } from './laplace'
 import { signals } from './signals'
 import { circuits } from './circuits'
+import { mechanics } from './mechanics'
 import { control } from './control'
 import { wavelets } from './wavelets'
 import { conversion, measures } from './units'
@@ -67,7 +68,6 @@ const MATRIX_OPS: [RegExp, string][] = [
   [/\bmatrix\s+exponential\b|\bexponential\b/, 'expm'], [/\bmatrix\s+log(?:arithm)?\b/, 'logm'], [/\bmatrix\s+square\s+root\b/, 'sqrtm'],
 ]
 const LATER: [RegExp, string][] = [
-  [/\b(?:shear\s+force|bending\s+moment|free[\s-]body)\s+diagram\b|\bbeam\s+reactions?\b/, 'Beams and forces come with a later engineering part'],
   [/\b(?:balance|stoichiometry\s+of)\s+(?:the\s+)?(?:chemical\s+)?(?:reaction|equation)\s+[A-Z(\d]|\bmolar\s+mass\b/i, 'Chemistry comes with a later engineering part'],
 ]
 const FILLER = /^(?:(?:hey|hi|ok|okay|so|now|and|then|please|also|could you|can you|would you|will you|kindly|i want to|i want|i need to|i need|i'd like to|help me|let's|let us|show me|tell me|give me|find me)\b[\s,]*)+/i
@@ -103,7 +103,7 @@ export function interpret(input: string, ctx: NlContext): Intent {
   if (best) return best
   const method = numerical(s, read)
   if (method) return method
-  const machine = automata(s) ?? graphs(s) ?? circuits(s) ?? control(s) ?? wavelets(s) ?? laplace(s) ?? signals(s) ?? measures(s, Object.keys(ctx.scope.vars)) ?? numbers(s, read) ?? discrete(s, read) ?? shapes(s, read) ?? complex(s, read) ?? tensors(s, read) ?? abstract(s, read) ?? special(s, read) ?? modeling(s) ?? charts(s, ctx.columns ?? [])
+  const machine = automata(s) ?? graphs(s) ?? circuits(s) ?? control(s) ?? mechanics(s) ?? wavelets(s) ?? laplace(s) ?? signals(s) ?? measures(s, Object.keys(ctx.scope.vars)) ?? numbers(s, read) ?? discrete(s, read) ?? shapes(s, read) ?? complex(s, read) ?? tensors(s, read) ?? abstract(s, read) ?? special(s, read) ?? modeling(s) ?? charts(s, ctx.columns ?? [])
   if (machine) return machine
   const ode = odeIntent(s)
   if (ode) return ode

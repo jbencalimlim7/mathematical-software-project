@@ -58,6 +58,8 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Wavelets | Wavelets, noise removal, compression, and the Hilbert, Mellin, Hankel, Radon and cosine transforms | Engineering menu |
 | Control | Control systems: block diagrams, stability, responses, Bode plots, root locus, PID and other controllers | Engineering menu |
 | Electrical | Electrical engineering: circuits with drawings, phasors, power, switching, three phases, transformers, transistors and amplifiers | Engineering menu |
+| Mechanical | Mechanical engineering: forces, friction, energy, motion, rotation, vibration, stress, torsion, heat, gases, engines, steam and pipes | Engineering menu |
+| Civil | Civil engineering: beams, trusses, frames, sections, columns, surveying, earthworks and channels | Engineering menu |
 | Modeling | Mathematical modeling: growth, motion, epidemics, waiting lines and your own equations, with sliders | Advanced menu |
 | Numbers | Number theory: primes, remainders, whole-number equations | Advanced menu |
 | Networks | Graph theory: draw nodes and edges, find paths, trees and flows | Advanced menu |
@@ -87,7 +89,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 |---|---|
 | Features | Every part of the app, and the page **All features** |
 | Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
-| Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems, electrical engineering |
+| Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems, electrical engineering, mechanical engineering, civil engineering |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -1525,6 +1527,117 @@ In a group, `+` means in series and `||` means side by side. Side by side binds 
 ### What the models leave out
 
 Parts are ideal unless you add their losses as resistors. Diodes and bipolar transistors follow the exponential law at 300 K, and MOSFETs follow the square law. Real parts differ from each other and change with temperature. The page is for learning and for first estimates. It does not replace the rules for safe electrical installations.
+
+## Mechanical engineering
+
+This page calculates forces, motion, stresses, heat and fluids. Open it from the **Engineering** menu. Values take units, such as `20 kN`, `3 bar`, `1450 rpm` or `25 °C`. A unit of the wrong kind is refused. Leave a box empty when you do not know the value, and the page says if it needs it.
+
+### Find the forces on a body
+
+1. Open **Engineering**, then **Mechanical**, and choose **Forces and moments**.
+2. Choose **Free body**, and write one support or one force on each line. An example is `pin 0 0`, then `roller 5 0`, then `force 2 0 10 kN down`.
+3. Select **Solve**. You see the drawing with every reaction, and the three equations of balance.
+4. Choose a force in the drawing to change its line, or select **Add a line**.
+
+- Try: `free body pin 0 0; roller 5 0; force 2 0 10 kN down`
+- Try: `resultant of 40 N at 30° and 60 N at 135°`
+
+### Which mechanical topic?
+
+| You want to | Topic |
+|---|---|
+| Add, split or balance forces, or find moments and reactions | Forces and moments |
+| See if a block, a ladder, a belt or a screw holds | Friction |
+| Use energy, work, impulse, or follow a collision | Energy and momentum |
+| Work with constant acceleration, a formula of the time, or aim a throw | Motion |
+| Get torque and power, gear speeds, the inertia of bodies, rolling, or a turn in a road | Rotation |
+| Find natural frequencies, damping, soft mounts, or the modes of several masses | Vibration |
+| Get stress and stretch of a bar, elastic constants, bolts, vessels, or combined stresses | Stress and strain |
+| Check or choose a shaft, or calculate a coil spring | Torsion and springs |
+| Get heat through a wall or a pipe, radiation, a heat exchanger, or warming | Heat transfer |
+| Follow a gas from one state to another, with its work and heat | Ideal gases |
+| Compare Carnot, Otto, Diesel, Brayton and Rankine cycles | Engines and cycles |
+| Look up water and steam at boiling | Water and steam |
+| Get pressure at a depth, a manometer, buoyancy, or the force on a gate | Liquids at rest |
+| Get the pressure loss of a pipe, choose a pipe or a pump, or use Bernoulli | Flow in pipes |
+
+- Try: `torque of 7.5 kW at 1450 rpm`
+- Try: `natural frequency of 10 kg and 4 kN/m`
+- Try: `stopping distance from 90 km/h at 7 m/s^2`
+- Try: `boiling point of water at 0.5 bar`
+- Try: `carnot efficiency between 500 °C and 20 °C`
+- Try: `pressure at 30 m depth in sea water`
+- Try: `reynolds number of water at 2 m/s in a 50 mm pipe`
+
+Throws with drag, driven springs, pendulums and cooling with sliders are on the **Modeling** page. Principal stresses and Mohr’s circles in three dimensions are on the **Tensors** page.
+
+### Limits of the mechanical models
+
+Bodies are rigid in the topics about forces and motion. Materials follow Hooke’s law, so a stress above the yield strength is only marked, not followed further. Gases are ideal with constant heat capacities, and the Rankine cycle works with boiling water and wet or dry steam, without superheating. Pipes are full, and their flow is steady. Every answer names its own assumptions.
+
+## Civil engineering
+
+This page calculates beams, trusses, frames, sections, columns, land and channels. Open it from the **Engineering** menu.
+
+> These are simplified calculations for learning and for first estimates. They are not a certified design. Codes, safety factors and a qualified engineer decide about real structures.
+
+### Calculate a beam
+
+1. Open **Engineering**, then **Civil**. **Beams** is the first topic.
+2. Write one support or load on each line. Begin with the length, for example `length 6 m`.
+3. Give Young’s modulus and the moment of inertia if you want the deflection.
+4. Select **Solve**. You see the reactions, the diagrams of shear force and bending moment, the formulas of each part, and the deflection.
+5. Choose a load or a support in the drawing to change it.
+
+| Line | What it is |
+|---|---|
+| `pin 0 m`, `roller 6 m`, `fixed 0 m` | Supports. Use as many as the beam has |
+| `hinge 4 m` | A joint inside the beam that carries no moment |
+| `point 2 m 30 kN` | A load at one place, downward |
+| `load 0 to 6 m 5 kN/m` | A load along a part of the beam |
+| `load 0 to 6 m 0 to 9 kN/m` | A load that grows along the way |
+| `moment 3 m 20 kN m` | A moment, positive against the clock |
+
+- Try: `6 m beam with 30 kN at 2 m and 5 kN/m`
+- Try: `bending moment diagram of a 3 m cantilever with 4 kN at the end`
+- Try: `beam length 10 m; pin 0 m; roller 5 m; roller 10 m; load 0 to 10 m 10 kN/m`
+
+The method **Section that is needed** gives the section modulus and the moment of inertia that the beam needs.
+
+### Calculate a truss or a frame
+
+Give each joint a name and a place, then write the bars, the supports and the loads.
+
+- Joints: `A 0 0`, then `B 4 0`, then `C 2 3`.
+- Bars: `AB BC CA`.
+- Supports: `pin A`, `roller B` or `fixed A`.
+- Loads: `load C 0 -10 kN` is 10 kN downward. The first number points to the right, and the second one up.
+
+In a truss, a positive force pulls the bar and a negative force pushes it. A frame has stiff joints, so its bars also bend, and you see the moments and the shape under load. If the structure can move, the page says so.
+
+- Try: `truss A 0 0; B 4 0; C 2 3; AB BC CA; pin A; roller B; load C 0 -10 kN`
+
+### Which civil topic?
+
+| You want to | Topic |
+|---|---|
+| Get reactions, diagrams and deflection, or the section a beam needs | Beams |
+| Get the forces in bars, or moments in a frame | Trusses and frames |
+| Get area, centroid, moments of inertia and section modulus of a shape | Sections |
+| See bending stress and shear stress over the height | Stresses in a beam |
+| Check buckling, or a load beside the center | Columns |
+| Work with coordinates, traverses, areas of land, leveling or road curves | Surveying |
+| Get the volume of cuts, fills, dams or pits | Areas and volumes |
+| Get flow and depth in a channel or a sewer, a jump, a weir, or water from rain | Channels and weirs |
+
+- Try: `moment of inertia of a 100 x 200 mm rectangle`
+- Try: `distance and bearing from 1000, 2000 to 1120, 2087`
+
+A shape of your own is a list, such as `rect 200 300 at 0 0` and `hole circle 100 at 100 200`. A direction is an angle from north, or a bearing such as `N 45°30' E`.
+
+### Limits of the civil models
+
+Beams bend by the rule of Euler and Bernoulli, with small movements and one section everywhere. Loads do not move and do not change with time. Safety factors of building codes are not applied. A column is checked for buckling as a whole, not for a thin wall that folds. Channels have steady, even flow.
 
 ## Mathematical modeling
 

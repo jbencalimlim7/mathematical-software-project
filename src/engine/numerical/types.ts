@@ -1,9 +1,13 @@
 /** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
-export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId | SignalId | LaplaceId | WaveletId | ControlId | CircuitId
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId | SignalId | LaplaceId | WaveletId | ControlId | CircuitId | MechId | CivilId
 /** The pages that are lists of topics, as in workbenches.ts. */
-export type BenchId = 'units' | 'signals' | 'transforms' | 'wavelets' | 'control' | 'circuits' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
+export type BenchId = 'units' | 'signals' | 'transforms' | 'wavelets' | 'control' | 'circuits' | 'mechanics' | 'civil' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
 /** The topics of the Engineering Units page. */
 export type UnitId = 'uconvert' | 'uwork' | 'ucheck' | 'usolve' | 'ugroups' | 'udigits' | 'ulist'
+/** The topics of the Civil Engineering page. */
+export type CivilId = 'beam' | 'truss' | 'section' | 'bending' | 'column' | 'survey' | 'ground' | 'water'
+/** The topics of the Mechanical Engineering page. */
+export type MechId = 'forces' | 'friction' | 'energy' | 'moving' | 'turning' | 'vibration' | 'strain' | 'torsion' | 'heat' | 'gas' | 'engine' | 'steam' | 'pressure' | 'pipeflow'
 /** The topics of the Electrical Engineering page. */
 export type CircuitId = 'ohm' | 'combine' | 'circuit' | 'thevenin' | 'phasor' | 'acpower' | 'transient' | 'resonance' | 'phases' | 'twoport' | 'transformer' | 'harmonics' | 'device' | 'amplifier'
 /** The topics of the Control page. */
@@ -50,7 +54,7 @@ export interface Pattern { title: string; cells: number[][]; colors: number; nam
 export interface Diagram { title: string; nodes: { name: string; x: number; y: number; look?: 'main' | 'dim' }[]; edges: { from: number; to: number; label?: string }[]; directed?: boolean; note?: string }
 export type Look = Series['look'] | 'dim'
 /** Points, lines and areas in the plane, with the same scale in both directions. `stretch` gives up that rule, and `bare` leaves out the axes. */
-export interface Drawing { title: string; shapes: ({ t: 'dot'; p: [number, number]; name?: string; look: Look; /** A pole is a cross, and a zero is a ring. */ mark?: 'cross' | 'ring' } | { t: 'line'; p: [number, number][]; closed?: boolean; fill?: boolean; /** Only the area, without its border. */ soft?: boolean; look: Look; name?: string; arrow?: boolean })[]; /** What to show, as left, bottom, right, top. */ box?: [number, number, number, number]; stretch?: boolean; bare?: boolean; note?: string; /** The points that can be moved, and the box they were typed in. */ move?: { k: string; at: [number, number][]; names?: string[] } }
+export interface Drawing { title: string; shapes: ({ t: 'dot'; p: [number, number]; name?: string; look: Look; /** A pole is a cross, and a zero is a ring. */ mark?: 'cross' | 'ring' } | { t: 'line'; p: [number, number][]; closed?: boolean; fill?: boolean; /** Only the area, without its border. */ soft?: boolean; look: Look; name?: string; arrow?: boolean; /** The line of the box from which it comes. */ line?: number } | { t: 'text'; p: [number, number]; text: string; look: Look; anchor: 'start' | 'middle' | 'end'; /** Moves the word down by this many pixels. */ dy: number } | { t: 'sign'; p: [number, number]; kind: 'pin' | 'roller' | 'fixed' | 'hinge' | 'ccw' | 'cw' | 'spring'; /** Degrees, counterclockwise. */ turn: number; look: Look; line?: number })[]; /** The lines of a box that can be changed from the drawing. */ edit?: { box: string; lines: string[]; what: string; hint: string }; /** What to show, as left, bottom, right, top. */ box?: [number, number, number, number]; stretch?: boolean; bare?: boolean; note?: string; /** The points that can be moved, and the box they were typed in. */ move?: { k: string; at: [number, number][]; names?: string[] } }
 /** A complex function as colors: the hue is the angle of the value, and rings mark its size. Row j is y[j], from below. */
 export interface Hues { title: string; box: [number, number, number, number]; n: number; arg: number[]; size: number[]; marks: { at: [number, number]; name: string; kind: 'zero' | 'pole' | 'other' }[]; note?: string }
 /** Blocks joined by arrows. `line` is the line of the box from which a block comes. */
