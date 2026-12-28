@@ -15,10 +15,12 @@ export const SPACES: { id: Workspace; name: string; title: string; key?: number;
   { id: 'complex', name: 'Complex', title: 'Complex Analysis', guide: 'Complex analysis', about: 'Functions of a complex number: domain coloring, derivatives, residues, Laurent series, contour integrals and Möbius maps.' },
   { id: 'tensors', name: 'Tensors', title: 'Tensors', guide: 'Tensors', about: 'Index notation, tensor operations and decompositions, curved coordinates, metrics and curvature, differential forms, stress and strain, and sensitivities.' },
   { id: 'abstract', name: 'Algebra', title: 'Abstract Algebra', guide: 'Abstract algebra', about: 'Groups, permutations, rings, polynomials modulo a prime, finite fields, Gröbner bases, finite topology and the holes of a shape.' },
-  { id: 'special', name: 'Special', title: 'Specialised Solvers', guide: 'Specialised solvers', about: 'Best curves, optimal control, dynamic programming, heat and waves, information and codes, financial mathematics, and checks of statements.' },
+  { id: 'special', name: 'Special', title: 'Specialized Solvers', guide: 'Specialized solvers', about: 'Best curves, optimal control, dynamic programming, heat and waves, information and codes, financial mathematics, and checks of statements.' },
   { id: 'automata', name: 'Automata', title: 'Automata', guide: 'Automata', about: 'Draw state machines, run words through them step by step, and convert between automata, regular expressions and grammars.' },
   { id: 'features', name: 'Features', title: 'All features', guide: 'Menu bar and side bar', about: 'Everything in the app, and what the side bar shows.' },
 ]
+/** Text as a search compares it, so that specialized and specialised find the same things. */
+export const plainText = (t: string) => t.toLowerCase().replace(/z/g, 's')
 export const spaceOf = (id: Workspace) => SPACES.find(s => s.id === id)!
 /** What the side bar shows until someone changes it on the features page. Home is always there. */
 export const RAIL: Workspace[] = ['home', 'calculator', 'graph', 'graph3d', 'matrix', 'stats', 'cas', 'geometry']

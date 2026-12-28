@@ -5,7 +5,7 @@ import { LQRS, PROGRAMS, SEPARATES, solveLqr, solveProgram, solveSeparate, solve
 import { CHECKS, CODES, ENTROPIES, solveCode, solveEntropy, solveIdentity } from './inform'
 import { CASHES, OPTIONS, RISKS, solveCash, solveOption, solveRisk } from './money'
 
-/** The topics of the Specialised Solvers page, in the same form as those of the Numerical page. */
+/** The topics of the Specialized Solvers page, in the same form as those of the Numerical page. */
 const is = (...v: string[]) => (f: Fields) => v.includes(f.method), not = (...v: string[]) => (f: Fields) => !v.includes(f.method), when = (w?: Box['when']) => (w ? { when: w } : {})
 const math = (k: string, label: string, or: string, w?: Box['when']): Box => ({ k, label, kind: 'math', or, ...when(w) })
 const text = (k: string, label: string, or: string, w?: Box['when'], hint?: string): Box => ({ k, label, kind: 'text', or, ...(hint && { hint }), ...when(w) })

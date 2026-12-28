@@ -59,4 +59,5 @@ it('opens the guide at a section that exists', () => { const src = Object.values
 it('names every solver in the guide', () => { const rows = guide.flatMap(b => (b.k === 'table' && b.rows[0][1] === 'Solver' ? b.rows.slice(1).map(r => r[1]) : [])); expect(rows).toEqual(SOLVERS.map(s => s.name)) })
 it('explains every test with the same question as the app', () => { const rows = guide.flatMap(b => (b.k === 'table' && b.rows[0][0] === 'Your question' ? b.rows : [])); for (const t of TESTS) expect(rows.some(r => r[0] === t.q && r[1] === t.name)).toBe(true) })
 it.each([['median', 'Statistics: Describe it'], ['tangent plane', '3D Graph: Study a surface'], ['p-value', 'Choose a test: Read the result'], ['transpose', 'UltraCalc: Matrices: det and Aᵀ']])('finds %s in the guide', (q, want) => expect(searchGuide(guide, q).flatMap(b => (b.k === 'h3' ? [b.text] : []))).toContain(want))
+it('finds a page under either spelling', () => { const a = searchGuide(guide, 'specialized solvers'); expect(a.length).toBeGreaterThan(0); expect(searchGuide(guide, 'specialised solvers')).toEqual(a) })
 it('finds nothing for nonsense', () => expect(searchGuide(guide, 'qwertyx')).toEqual([]))

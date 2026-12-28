@@ -25,7 +25,7 @@ What do you want to do? Select a line to jump to the steps.
 - [Find residues, or see a complex function as colors](#complex-analysis)
 - [Work with tensors, curved coordinates or stresses](#tensors)
 - [Study a group, a finite field or the holes of a shape](#abstract-algebra)
-- [Find a best curve, value payments, or check if a statement is always true](#specialised-solvers)
+- [Find a best curve, value payments, or check if a statement is always true](#specialized-solvers)
 - [Draw an automaton or a Turing machine, or test a regular expression](#automata)
 - [Work out a loan or a savings plan](#loans-and-savings)
 - [List and draw a sequence](#sequences)
@@ -78,7 +78,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 | Menu | What is in it |
 |---|---|
 | Features | Every part of the app, and the page **All features** |
-| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialised solvers and automata |
+| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -1304,13 +1304,13 @@ You can use these names: `Z12` (remainders), `D4` (the 8 symmetries of a square)
 
 H₀ counts the separate parts, H₁ the loops around holes, and H₂ the enclosed hollows. One ℤ stands for one of them. A torus has H₁ = ℤ², because there are two ways around it. A part such as ℤ₂ belongs to a loop that disappears when you go around it twice, as on a Klein bottle.
 
-## Specialised solvers
+## Specialized solvers
 
 Ten topics for special questions, from the fastest slide to the price of a bond. Open it from the **Advanced** menu.
 
 ### Find your first best curve
 
-1. Open **Advanced**, then **Specialised Solvers**. The first topic is **Best curves**.
+1. Open **Advanced**, then **Specialized Solvers**. The first topic is **Best curves**.
 2. Type the function under the integral, such as `sqrt((1 + y'^2)/y)`, which belongs to the fastest slide.
 3. Type where the curve starts and ends, and select **Find the curve**.
 4. Read the curve or its picture, and the Euler-Lagrange equation that it follows.

@@ -12,7 +12,7 @@ export type ShapeId = 'triangle2' | 'lines2' | 'conic' | 'lines3' | 'solid' | 'c
 export type TensorId = 'tindex' | 'tops' | 'tdecomp' | 'curvi' | 'metric' | 'forms' | 'stress' | 'tsens'
 /** The topics of the Abstract Algebra page. */
 export type AbstractId = 'group' | 'perm' | 'zring' | 'polyring' | 'gfield' | 'ideal' | 'topo' | 'homology'
-/** The topics of the Specialised Solvers page. */
+/** The topics of the Specialized Solvers page. */
 export type SpecialId = 'variation' | 'lqr' | 'dynprog' | 'separate' | 'entropy' | 'coding' | 'cash' | 'options' | 'risk' | 'identity'
 /** The topics of the Complex Analysis page. */
 export type ComplexId = 'cderiv' | 'cpicture' | 'csingular' | 'cseries' | 'contour' | 'czeros' | 'mobius' | 'realint'

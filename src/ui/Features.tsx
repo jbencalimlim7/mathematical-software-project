@@ -3,7 +3,7 @@ import { openNumerical, openSolver } from '../state/actions'
 import { SOLVERS } from '../state/cas'
 import { type Topic, TOPICS } from '../engine/numerical/topics'
 import { OPTIMA } from '../state/numerical'
-import { AUTOMATA, BOXES, inRail, PAGES, RAIL, SPACES, spaceOf } from '../state/pages'
+import { AUTOMATA, BOXES, inRail, PAGES, plainText, RAIL, SPACES, spaceOf } from '../state/pages'
 import { useStore, type Workspace } from '../state/store'
 import { Icon } from './bits'
 import { TOOLS } from './tools'
@@ -43,7 +43,7 @@ const PARTS: Partial<Record<Workspace, { title: string; list: Part[] }>> = {
 /** Every feature on one page. People open one here, and choose which ones the side bar shows. */
 export function Features() {
   const [q, setQ] = useState(''), rail = useStore(s => s.rail), set = useStore(s => s.set)
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean), has = (t: string) => words.every(w => t.toLowerCase().includes(w))
+  const words = plainText(q).split(/\s+/).filter(Boolean), has = (t: string) => words.every(w => plainText(t).includes(w))
   const found = GROUPS.map(([name, ids]) => ({ name, rows: ids.flatMap(id => {
     const s = spaceOf(id), whole = has(`${s.name} ${s.title} ${s.about}`), parts = (PARTS[id]?.list ?? []).filter(p => whole || has(`${p.name} ${p.hint} ${p.also ?? ''}`))
     return whole || parts.length ? [{ s, whole, parts }] : []

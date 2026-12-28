@@ -6,10 +6,10 @@ import type { Intent } from './interpret'
 const go = (topic: SpecialId, fields: Fields, say: string): Intent => ({ op: 'numerical', topic, fields, run: true, say })
 const OPEN: [RegExp, SpecialId][] = [[/calculus\s+of\s+variations|euler[\s-]+lagrange(?:\s+equations?)?|brachistochrone(?:\s+problem)?/, 'variation'], [/optimal\s+control|lqr|riccati\s+equations?/, 'lqr'], [/dynamic\s+programming|knapsack(?:\s+problem)?|edit\s+distance/, 'dynprog'], [/separation\s+of\s+variables|vibrating\s+string/, 'separate'], [/information\s+theory|entropy|mutual\s+information|channel\s+capacity/, 'entropy'], [/coding\s+theory|huffman\s+(?:codes?|coding)|hamming\s+codes?|error[\s-]+correcting\s+codes?/, 'coding'], [/financial\s+math(?:ematic)?s|net\s+present\s+value|internal\s+rate\s+of\s+return|npv|irr|annuit(?:y|ies)|bond\s+(?:prices?|pricing|duration)/, 'cash'], [/black[\s-]+scholes(?:\s+(?:formula|model))?|option\s+(?:prices?|pricing)|implied\s+volatility|binomial\s+(?:option\s+)?tree/, 'options'], [/(?:portfolio|portfolio\s+optimi[sz]ation|efficient\s+frontier|value\s+at\s+risk)/, 'risk'], [/counterexamples?|proof\s+assistant|check\s+(?:a\s+statement|an\s+identity)/, 'identity']]
 const list = (t: string) => t.replace(/^[[({](.*)[\])}]$/, '$1').replace(/\s*,?\s+and\s+/gi, ', '), N = '(-?[\\d.]+)\\s*(?:%|percent)'
-/** Requests for the specialised solvers, or null. */
+/** Requests for the specialized solvers, or null. */
 export function special(s0: string, read: (t: string) => string): Intent | null {
   const s = s0.trim().replace(/[?.]+$/, '').replace(/^(?:please\s+|can you\s+)+/i, ''), low = s.toLowerCase()
-  if (/^(?:(?:open|go to|show)\s+)?(?:the\s+)?(?:speciali[sz]ed|advanced)\s+solvers?(?:\s+page)?$/.test(low)) return { op: 'open', workspace: 'special', say: 'Open Specialised Solvers' }
+  if (/^(?:(?:open|go to|show)\s+)?(?:the\s+)?(?:speciali[sz]ed|advanced)\s+solvers?(?:\s+page)?$/.test(low)) return { op: 'open', workspace: 'special', say: 'Open Specialized Solvers' }
   const plain = low.replace(/^(?:(?:open|go to|show|explain|use|an?|the|me)\s+)+/, '').replace(/\s+page$/, '')
   for (const [re, topic] of OPEN) if (new RegExp(`^(?:${re.source})$`).test(plain)) return { op: 'numerical', topic, fields: {}, run: false, say: `Open ${SPECIAL.find(t => t.id === topic)!.name.toLowerCase()}` }
   const t = s.replace(/^(?:(?:what\s+(?:is|are)|find|calculate|compute|show|give|get|make|work\s+out)\s+)+(?:me\s+)?(?:(?:the|an?|all)\s+)*/i, ''); let m: RegExpExecArray | null

@@ -3,7 +3,7 @@ import { ask, copy, openNumerical, openSolver, runMatrixOp } from '../state/acti
 import { cancelAll } from '../state/client'
 import { type Workspace, useStore } from '../state/store'
 import { DISTS } from '../engine/distributions'
-import { AUTOMATA, BOXES, PAGES, SPACES, spaceOf, TESTS } from '../state/pages'
+import { AUTOMATA, BOXES, PAGES, plainText, SPACES, spaceOf, TESTS } from '../state/pages'
 import { SOLVERS } from '../state/cas'
 import { topicOf, TOPICS } from '../engine/numerical/topics'
 import { PLANS } from '../engine/optimize/topics'
@@ -133,7 +133,7 @@ function Palette() {
       ...SOLVERS.map(q => ({ name: `Solver: ${q.name}`, hint: q.hint, run: () => openSolver(q.id) })),
       ...PLANS.map(t => ({ name: `Optimization: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
       ...NUMBERS.map(t => ({ name: `Number theory: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...DISCRETE.map(t => ({ name: `Discrete mathematics: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
-      ...SHAPES.map(t => ({ name: `Computational geometry: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...COMPLEX.map(t => ({ name: `Complex analysis: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...TENSORS.map(t => ({ name: `Tensors: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...ABSTRACT.map(t => ({ name: `Abstract algebra: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...SPECIAL.map(t => ({ name: `Specialised solvers: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
+      ...SHAPES.map(t => ({ name: `Computational geometry: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...COMPLEX.map(t => ({ name: `Complex analysis: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...TENSORS.map(t => ({ name: `Tensors: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...ABSTRACT.map(t => ({ name: `Abstract algebra: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })), ...SPECIAL.map(t => ({ name: `Specialized solvers: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
       ...JOBS.map(j => ({ name: `Graph theory: ${j.name}`, hint: j.about, run: () => { S().fill({ 'net.job': j.id, 'net.side': 'ask' }); S().set({ workspace: 'networks' }) } })),
       ...TOPICS.map(t => ({ name: `Numerical: ${t.name}`, hint: t.hint, run: () => openNumerical(t.id) })),
       ...['roots', 'interpolate', 'optimum'].map(topicOf).flatMap(t => t.methods({}).map(m => ({ name: `${m.name} (${t.name.toLowerCase()})`, hint: m.about, run: () => { useStore.getState().fill({ [`num.${t.id}.method`]: m.id }); openNumerical(t.id) } }))),
@@ -151,7 +151,7 @@ function Palette() {
       ...OPS.map(o => ({ name: `Matrix: ${o.label}`, hint: o.hint, run: () => { S().set({ workspace: 'matrix' }); if (o.needs !== 'Ak') void runMatrixOp(o.id) } })),
     ]
   }, [set])
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean), hits = all.filter(c => words.every(w => `${c.name} ${c.hint ?? ''}`.toLowerCase().includes(w))).slice(0, 60)
+  const words = plainText(q).split(/\s+/).filter(Boolean), hits = all.filter(c => words.every(w => plainText(`${c.name} ${c.hint ?? ''}`).includes(w))).slice(0, 60)
   const run = (c?: Command) => { set({ palette: false }); if (c) c.run(); else if (q.trim()) void ask(q) }
   useEffect(() => { list.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' }) }, [at])
   return <div className="veil" onPointerDown={e => { if (e.target === e.currentTarget) set({ palette: false }) }}>
