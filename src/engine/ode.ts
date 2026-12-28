@@ -410,7 +410,7 @@ const short = (e: Expr): Expr => { const y = simplifyFull(e); try { const z = ca
 function fnInverse(H: Expr, y: string): { k: Expr; inner: Expr; arg: Expr; solve?: (r: Expr) => Expr[] } | null {
   const fs = H.k === 'mul' ? H.a : [H], v = fs.filter(u => has(u, y))
   if (H.k === 'add' || v.length !== 1) return null
-  const k = simplify(mul_(...fs.filter(u => !has(u, y)), ONE)), u = v[0], INV: Record<string, string> = { atan: 'tan', asin: 'sin', acos: 'cos', asinh: 'sinh', atanh: 'tanh', tan: 'atan', sinh: 'asinh', tanh: 'atanh' }
+  const k = simplify(mul_(...fs.filter(u => !has(u, y)), ONE)), u = v[0], INV: Record<string, string> = { atan: 'tan', asin: 'sin', acos: 'cos', asinh: 'sinh', atanh: 'tanh', tan: 'atan', sinh: 'asinh', tanh: 'atanh', coth: 'acoth', csch: 'acsch', acoth: 'coth', acsch: 'csch' }
   if (u.k === 'fn' && INV[u.name]) return { k, inner: u, arg: u.a[0], solve: r => [fn_(INV[u.name], r)] }
   return { k, inner: u, arg: u }
 }

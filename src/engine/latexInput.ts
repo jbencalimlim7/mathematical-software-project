@@ -8,7 +8,7 @@ const SYMBOLS: Record<string, string> = {
   in: ' in ', relax: '', coloneq: ':=', odot: '.*', lvert: '|', rvert: '|', vert: '|', varphi: ' phi ', vartheta: ' theta ', varepsilon: ' epsilon ',
   quad: ' ', qquad: ' ', ',': ' ', ';': ' ', ':': ' ', '!': '', ' ': ' ', displaystyle: '', textstyle: '', limits: '', nolimits: '', placeholder: '',
 }
-const NAMES = new Set(['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'arcsin', 'arccos', 'arctan', 'arcsec', 'arccsc', 'arccot', 'sinh', 'cosh', 'tanh', 'coth', 'arsinh', 'arcosh', 'artanh', 'sech', 'csch', 'ln', 'log', 'exp', 'det', 'gcd', 'lcm', 'max', 'min', 'arg', 'pi', 'theta', 'alpha', 'beta', 'gamma', 'delta', 'epsilon', 'lambda', 'mu', 'nu', 'rho', 'sigma', 'tau', 'phi', 'psi', 'omega', 'Gamma'])
+const NAMES = new Set(['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'arcsin', 'arccos', 'arctan', 'arcsec', 'arccsc', 'arccot', 'sinh', 'cosh', 'tanh', 'coth', 'arsinh', 'arcosh', 'artanh', 'arcoth', 'arsech', 'arcsch', 'arcsinh', 'arccosh', 'arctanh', 'arccoth', 'arcsech', 'arccsch', 'sech', 'csch', 'ln', 'log', 'exp', 'det', 'gcd', 'lcm', 'max', 'min', 'arg', 'pi', 'theta', 'alpha', 'beta', 'gamma', 'delta', 'epsilon', 'lambda', 'mu', 'nu', 'rho', 'sigma', 'tau', 'phi', 'psi', 'omega', 'Gamma'])
 
 /** The LaTeX of a unit as text: \frac{km}{h} is (km)/(h). */
 function unitText(tex: string): string {

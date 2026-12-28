@@ -39,12 +39,14 @@ export function numberWords(s: string): string {
 
 const FN: [RegExp, string][] = [
   [/\b(?:inverse|arc)[\s-]*(?:sine|sin)\b/g, 'asin'], [/\b(?:inverse|arc)[\s-]*(?:cosine|cos)\b/g, 'acos'], [/\b(?:inverse|arc)[\s-]*(?:tangent|tan)\b/g, 'atan'],
+  ...([['sine|sin', 'sinh'], ['cosine|cos', 'cosh'], ['tangent|tan', 'tanh'], ['cotangent|cot', 'coth'], ['cosecant|csc', 'csch'], ['secant|sec', 'sech']] as const).flatMap(([w, f]): [RegExp, string][] => [[new RegExp(`\\b(?:(?:inverse|arc|area)[\\s-]*hyperbolic|hyperbolic\\s+(?:inverse|arc))[\\s-]*(?:${w})\\b`, 'g'), `a${f}`], [new RegExp(`\\b(?:inverse|arc)[\\s-]*${f}\\b`, 'g'), `a${f}`]]),
+  [/\bhyperbolic\s+(?:cotangent|cot)\b/g, 'coth'], [/\bhyperbolic\s+(?:cosecant|csc)\b/g, 'csch'], [/\bhyperbolic\s+(?:secant|sec)\b/g, 'sech'],
   [/\bhyperbolic\s+(?:sine|sin)\b/g, 'sinh'], [/\bhyperbolic\s+(?:cosine|cos)\b/g, 'cosh'], [/\bhyperbolic\s+(?:tangent|tan)\b/g, 'tanh'],
   [/\bsine\b/g, 'sin'], [/\bcosine\b/g, 'cos'], [/\btangent\b/g, 'tan'], [/\bsecant\b/g, 'sec'], [/\bcosecant\b/g, 'csc'], [/\bcotangent\b/g, 'cot'],
   [/\bnatural\s+log(?:arithm)?\b/g, 'ln'], [/\bcommon\s+log(?:arithm)?\b/g, 'log'], [/\blogarithm\b/g, 'log'], [/\b(?:square\s+root|root)\b/g, 'sqrt'], [/\bcube\s+root\b/g, 'cbrt'],
   [/\babsolute\s+value\b/g, 'abs'], [/\bmodulus\b/g, 'abs'], [/\bexponential\b/g, 'exp'], [/\bfloor\b/g, 'floor'], [/\bceiling\b/g, 'ceil'], [/\bconjugate\b/g, 'conj'], [/\bargument\b/g, 'arg'],
 ]
-const FN_NAMES = 'asin|acos|atan|sinh|cosh|tanh|sin|cos|tan|sec|csc|cot|ln|log|sqrt|cbrt|abs|exp|floor|ceil|conj|arg|gamma|erf'
+const FN_NAMES = 'asinh|acosh|atanh|acoth|asech|acsch|asin|acos|atan|sinh|cosh|tanh|coth|sech|csch|sin|cos|tan|sec|csc|cot|ln|log|sqrt|cbrt|abs|exp|floor|ceil|conj|arg|gamma|erf'
 
 export function wordsToMath(src: string): string {
   let s = ` ${src.trim().replace(/[?!.]+$/, m => (m.startsWith('!') ? m : ''))} `
@@ -69,6 +71,8 @@ export function wordsToMath(src: string): string {
   s = s.replace(/\s+degrees?\b/g, '°').replace(/\bgolden\s+ratio\b/g, 'phi').replace(/\beuler'?s?\s+number\b/g, 'e').replace(/\binfinity\b/g, 'inf')
   s = s.replace(/\blog\s+base\s+(\w+)\s+(?:of\s+)?/g, 'log_$1 ').replace(/\blog\s+(?:of\s+)?(\S+)\s+(?:to\s+)?(?:the\s+)?base\s+(\w+)/g, 'log($1, $2)')
   s = s.replace(/\bnroot(\d+)\s+of\s+(\([^()]*\)|\S+)/g, 'root($2, $1)')
+  // Sine of 1/2 is sin(1/2), and not sin(1)/2
+  s = s.replace(new RegExp(`\\b(${FN_NAMES})(\\^?\\d*)\\s+of\\s+(-?\\d+\\s*/\\s*\\d+)(?![\\d.]|\\s*[a-zA-Z(^])`, 'g'), '$1$2($3)')
   s = s.replace(new RegExp(`\\b(${FN_NAMES})(\\^?\\d*)\\s+of\\s+`, 'g'), '$1$2 ')
   s = s.replace(/\b(\w+)\s+choose\s+(\w+)\b/g, 'nCr($1, $2)').replace(/\bthe\s+/g, ' ')
   return s.replace(/\s+/g, ' ').trim()

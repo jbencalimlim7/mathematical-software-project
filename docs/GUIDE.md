@@ -132,7 +132,8 @@ Write what you want. The app shows how it understood you above each answer. If i
 UltraCalc is the main calculator. Use the on-screen keys, your own keyboard, or both. Mathematics appears as in a textbook while you type.
 
 - **2nd** changes the function keys to their second meaning, for example sin to its inverse.
-- **3rd** gives a third set: unit, log₂, cube root, sec, csc, cot, gcd, lcm, factor, second derivative, min, max, round, solve, i and more. After you press one of these keys, the main keys come back.
+- **3rd** gives a third set: unit, hyp, log₂, cube root, sec, csc, cot, gcd, lcm, factor, second derivative, min, max, round, solve, i and more. After you press one of these keys, the main keys come back.
+- **hyp**, in the 3rd set, shows all twelve hyperbolic keys: sinh, cosh, tanh, coth, sech, csch and the inverse of each one. You can also type them. The inverse of sinh is `asinh`, `arsinh`, `arcsinh` or `sinh^-1`, and the other five follow the same pattern: `acoth(2)`, `asech(1/2)`, `acsch(1)`.
 - **Logarithms:** `log` has base 10. For another base, type it straight after the name: `log2(8)` gives 3 and `log5(125)` gives 3. When you type the bracket, the base moves to its small place. With a letter or a decimal as the base, type `log_` first, as in `log_n(8)`. For a longer base, such as a fraction, press the right arrow key before the bracket. **Functions** in the tools lists log, log₂ and logₙ too.
 - **Base of a logarithm:** select the small number under log₂ and type another base. For **log**, select the spot at its lower right. It shows 10, ready to change. If you delete the base, the logarithm stays and its base goes back to 10. This works in every line where mathematics looks like a textbook, also in the graphs.
 - **/** starts a fraction and **^** starts a power. Press the right arrow key to leave the fraction or power.

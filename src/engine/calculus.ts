@@ -19,6 +19,7 @@ export const D1: Record<string, (u: Expr) => Expr> = {
   sinh: u => fn_('cosh', u), cosh: u => fn_('sinh', u), tanh: u => pow_(fn_('cosh', u), -2),
   sech: u => neg_(mul_(fn_('sech', u), fn_('tanh', u))), csch: u => neg_(mul_(fn_('csch', u), fn_('coth', u))), coth: u => neg_(pow_(fn_('sinh', u), -2)),
   asinh: u => pow_(add_(pow_(u, 2), ONE), num(-1, 2)), acosh: u => mul_(pow_(sub_(u, ONE), num(-1, 2)), pow_(add_(u, ONE), num(-1, 2))), atanh: u => pow_(sub_(ONE, pow_(u, 2)), -1),
+  acoth: u => pow_(sub_(ONE, pow_(u, 2)), -1), asech: u => neg_(mul_(pow_(u, -1), pow_(sub_(ONE, pow_(u, 2)), num(-1, 2)))), acsch: u => neg_(mul_(pow_(fn_('abs', u), -1), pow_(add_(ONE, pow_(u, 2)), num(-1, 2)))),
   ln: u => pow_(u, -1), abs: u => fn_('sign', u), sign: () => ZERO, heaviside: u => fn_('dirac', u), rect: u => sub_(fn_('dirac', add_(u, HALF)), fn_('dirac', sub_(u, HALF))), tri: u => sub_(fn_('rect', add_(u, HALF)), fn_('rect', sub_(u, HALF))), floor: () => ZERO, ceil: () => ZERO,
   erf: u => mul_(TWO, pow_(PI, num(-1, 2)), pow_(E, neg_(pow_(u, 2)))), erfc: u => mul_(num(-2), pow_(PI, num(-1, 2)), pow_(E, neg_(pow_(u, 2)))),
 }

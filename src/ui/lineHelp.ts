@@ -1,5 +1,5 @@
 import type { MathfieldElement } from 'mathlive'
-import { FUNCTIONS } from '../engine/functions'
+import { ALIASES, FUNCTIONS } from '../engine/functions'
 import { ROOTS } from './keys'
 
 const depth = (f: MathfieldElement, i: number) => f.getElementInfo(i)?.depth ?? 0
@@ -85,4 +85,4 @@ export function complete(f: MathfieldElement, h: Hint, changed: () => void) {
   f.insert(h.tex, { focus: true, format: 'latex', insertionMode: 'replaceSelection', selectionMode: 'placeholder' }); changed()
 }
 /** Names of functions are written upright as soon as they are typed. Names that the editor knows keep their own form. */
-export const namesInLine = (known: object) => Object.fromEntries(Object.keys(FUNCTIONS).filter(n => n.length > 2 && !(n in known)).map(n => [n, `\\operatorname{${n}}`]))
+export const namesInLine = (known: object) => Object.fromEntries([...Object.keys(FUNCTIONS), ...Object.keys(ALIASES).filter(n => /^arc?(?:sin|cos|tan|cot|sec|csc?)h?$/.test(n))].filter(n => n.length > 2 && !(n in known)).map(n => [n, `\\operatorname{${n}}`]))

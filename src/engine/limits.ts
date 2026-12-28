@@ -91,6 +91,7 @@ class Limits {
       }
       case 'atan': { const s = infSign(this.limit(u)); return s ? sub_(mul_(num(s), HALF, PI), fn_('atan', pow_(u, -1))) : y }
       case 'asinh': { const n = this.sign(u) < 0, v = n ? neg_(u) : u; return mul_(num(n ? -1 : 1), fn_('ln', add_(v, pow_(add_(pow_(v, 2), ONE), HALF)))) }
+      case 'acoth': case 'asech': case 'acsch': return this.tame(fn_(y.name === 'acoth' ? 'atanh' : y.name === 'asech' ? 'acosh' : 'asinh', pow_(u, -1)))
       case 'acosh': return fn_('ln', add_(u, pow_(sub_(pow_(u, 2), ONE), HALF)))
       case 'atanh': return mul_(HALF, sub_(fn_('ln', add_(ONE, u)), fn_('ln', sub_(ONE, u))))
       case 'root': { const s = this.sign(u), k = pow_(y.a[1], -1); if (s < 0 && (intOf(y.a[1]) ?? 0) % 2 === 0) throw new NotReal(); return s < 0 ? neg_(pow_(neg_(u), k)) : pow_(u, k) }
@@ -366,7 +367,7 @@ export interface SeriesTerm { c: Expr; e: Expr; v: number }
 /** Terms of the series of f around v = a, up to the power n of (v - a). */
 export function seriesOf(f: Expr, v: string, a: Expr, n: number): { terms: SeriesTerm[]; exact: boolean } {
   const L = new Limits(), at = simplify(subst(f, new Map([[v, add_(a, w)]])))
-  const up = (e: Expr): Expr => (e.k === 'fn' && ['abs', 'sign', 'floor', 'ceil', 'piecewise', 'max', 'min', 'root', 'tan', 'cot', 'sec', 'csc', 'sinh', 'cosh', 'tanh', 'coth', 'sech', 'csch', 'asinh', 'acosh', 'atanh', 'log', 'acos'].includes(e.name) ? L.tame(subst(mapChildren(e, up), new Map([[W, div_(ONE, x)]]))) : mapChildren(e, up))
+  const up = (e: Expr): Expr => (e.k === 'fn' && ['abs', 'sign', 'floor', 'ceil', 'piecewise', 'max', 'min', 'root', 'tan', 'cot', 'sec', 'csc', 'sinh', 'cosh', 'tanh', 'coth', 'sech', 'csch', 'asinh', 'acosh', 'atanh', 'acoth', 'asech', 'acsch', 'log', 'acos'].includes(e.name) ? L.tame(subst(mapChildren(e, up), new Map([[W, div_(ONE, x)]]))) : mapChildren(e, up))
   const g = simplify(subst(simplify(up(at)), new Map([[X, pow_(w, -1)]]))), lw = sym('l_')
   const s = L.sure(g, lw, n + 2, y => y.o > n + 1e-9)
   const ln = fn_('ln', sub_(sym(v), a)), whole = s.t.every(y => intOf(y.e) !== null && !has(y.c, 'l_'))

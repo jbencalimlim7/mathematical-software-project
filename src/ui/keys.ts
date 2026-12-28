@@ -2,12 +2,14 @@
 export type Key = [label: string, tex: string, name: string]
 export const TRANSPOSE = '#@^{T}'
 const T = (s: string) => `$${s}`
+/** This key puts no text in the line. It shows the keys of HYP in place of twelve others. */
+export const HYP_PAGE = 'hyp'
 // Each key: normal, after 2nd, after 3rd. "$" marks a label set as mathematics.
 export const FN: [Key, Key, Key][] = [
   [[T('\\tfrac{□}{□}'), '\\frac{#@}{#?}', 'Fraction'], [T('□\\tfrac{□}{□}'), '#@\\frac{#?}{#?}', 'Mixed number'], ['gcd', '\\operatorname{gcd}\\left(#?,#?\\right)', 'Greatest common divisor']],
   [[T('\\sqrt{□}'), '\\sqrt{#0}', 'Square root'], [T('\\sqrt[n]{□}'), '\\sqrt[#?]{#0}', 'n-th root'], [T('\\sqrt[3]{□}'), '\\sqrt[3]{#0}', 'Cube root']],
   [[T('x^2'), '#@^2', 'Square'], [T('x^3'), '#@^3', 'Cube'], ['lcm', '\\operatorname{lcm}\\left(#?,#?\\right)', 'Least common multiple']],
-  [[T('x^{□}'), '#@^{#?}', 'Power'], [T('10^{□}'), '10^{#?}', 'Power of ten'], [T('2^{□}'), '2^{#?}', 'Power of two']],
+  [[T('x^{□}'), '#@^{#?}', 'Power'], [T('10^{□}'), '10^{#?}', 'Power of ten'], ['hyp', HYP_PAGE, 'All hyperbolic functions and their inverses']],
   [['x', 'x', 'Variable x'], ['y', 'y', 'Variable y'], ['z', 'z', 'Variable z']],
   [['sin', '\\sin\\left(#0\\right)', 'Sine'], [T('\\sin^{-1}'), '\\arcsin\\left(#0\\right)', 'Inverse sine'], ['csc', '\\csc\\left(#0\\right)', 'Cosecant']],
   [['cos', '\\cos\\left(#0\\right)', 'Cosine'], [T('\\cos^{-1}'), '\\arccos\\left(#0\\right)', 'Inverse cosine'], ['sec', '\\sec\\left(#0\\right)', 'Secant']],
@@ -33,8 +35,14 @@ export const FN: [Key, Key, Key][] = [
   [['e', 'e', "Euler's number"], ['∞', '\\infty', 'Infinity'], ['i', 'i', 'Imaginary unit']],
   [['STO', '\\coloneq', 'Store: a := 5'], ['f(x)', 'f\\left(x\\right)\\coloneq', 'Define a function'], ['solve', '\\operatorname{solve}\\left(#0\\right)', 'Solve an equation']],
 ]
+/** The twelve hyperbolic keys. They take the place of FN[HYP_AT] and the ones behind it, two full rows. */
+export const HYP_AT = 4
+export const HYP: Key[] = [
+  from('Hyperbolic sine'), from('Hyperbolic cosine'), from('Hyperbolic tangent'), ['coth', '\\coth\\left(#0\\right)', 'Hyperbolic cotangent'], ['sech', '\\operatorname{sech}\\left(#0\\right)', 'Hyperbolic secant'], ['csch', '\\operatorname{csch}\\left(#0\\right)', 'Hyperbolic cosecant'],
+  from('Inverse hyperbolic sine'), from('Inverse hyperbolic cosine'), from('Inverse hyperbolic tangent'), [T('\\coth^{-1}'), '\\operatorname{acoth}\\left(#0\\right)', 'Inverse hyperbolic cotangent'], [T('\\operatorname{sech}^{-1}'), '\\operatorname{asech}\\left(#0\\right)', 'Inverse hyperbolic secant'], [T('\\operatorname{csch}^{-1}'), '\\operatorname{acsch}\\left(#0\\right)', 'Inverse hyperbolic cosecant'],
+]
 const plain = (s: string): Key => [s, s, s]
-const from = (name: string) => FN.flat().find(k => k[2] === name)!
+function from(name: string): Key { return FN.flat().find(k => k[2] === name)! }
 /** The logarithms in the list of functions: [key, how to type it, what it is]. */
 export const LOGS: [Key, string, string][] = [
   [from('Logarithm base 10'), 'log(100)', 'Logarithm, base 10 by default'],

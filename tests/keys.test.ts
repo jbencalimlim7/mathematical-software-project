@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { evaluate } from '../src/engine/evaluate'
-import { FN, GRAPH_KEYS, LOGS } from '../src/ui/keys'
+import { FN, GRAPH_KEYS, HYP, HYP_AT, HYP_PAGE, LOGS } from '../src/ui/keys'
 import { classify, classify3 } from '../src/graph/model'
 import { itemLatex } from '../src/graph/text'
 import { COMMON2, COMMON3 } from '../src/graph/library'
@@ -20,7 +20,7 @@ const edited = (tex: string) => tex.replace(/\\operatorname\{(\w+)\}/g, '\\opera
 
 // Bare symbols only make sense inside something larger.
 const INSIDE: Record<string, string> = { '#@_{#?}': '5_{km}', '\\ne': '2\\ne1', '\\operatorname{randint}\\left(#?,#?\\right)': '\\operatorname{randint}\\left(1,6\\right)', '#@^{T}': '\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}^{T}', '\\operatorname{det}\\left(#0\\right)': '\\operatorname{det}\\left(\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}\\right)', '\\operatorname{solve}\\left(#0\\right)': '\\operatorname{solve}\\left(x^2=4\\right)', '\\%': '50\\%', '=': '2=2', '<': '1<2', '>': '2>1', ',': '\\left(1,2\\right)', '(': '(2)', ')': '(2)', '\\lbrace': '\\lbrace1,2\\rbrace', '\\rbrace': '\\lbrace1,2\\rbrace', '\\ge': '2\\ge1', '\\le': '1\\le2', '\\infty': '\\int_1^{\\infty}\\frac{1}{x^2}dx', '\\coloneq': 'a\\coloneq5', 'f\\left(x\\right)\\coloneq': 'f\\left(x\\right)\\coloneq x^2' }
-it.each(FN.flat().map(([, tex, name]) => [name, tex]))('the %s key makes something the engine can read', (_, tex) => {
+it.each([...FN.flat(), ...HYP].filter(k => k[1] !== HYP_PAGE).map(([, tex, name]) => [name, tex]))('the %s key makes something the engine can read', (_, tex) => {
   let k = 1
   const src = INSIDE[tex] ?? tex.replace(/#[@?0]/g, () => String(++k > 3 ? 1 : 4 - k))
   const r = evaluate(edited(src), scope())
@@ -28,7 +28,8 @@ it.each(FN.flat().map(([, tex, name]) => [name, tex]))('the %s key makes somethi
 })
 
 it('fills the keypad with the 2nd and 3rd keys, and repeats no key in a layer', () => { expect(FN.length + 2).toBe(30); for (const n of [0, 1, 2]) expect(new Set(FN.map(k => k[n][2])).size).toBe(FN.length) })
-it.each([['Logarithm base 2', '8', '3'], ['Cube root', '27', '3'], ['Power of two', '5', '32'], ['Secant', '0', '1'], ['Round up', '2.1', '3'], ['Round to a whole number', '2.5', '3'], ['Mean of a list', '2,4,9', '5'], ['Second derivative', 'x^4', '12*x^2'], ['Solve an equation', 'x^2=4', '{x = -2, x = 2}'], ['Factor an expression', 'x^2-4', '(x - 2)*(x + 2)'], ['Prime factors', '1014', '2*3*13^2']])('3rd layer: %s of %s is %s', (name, x, y) => expect(evaluate(edited(FN.map(k => k[2]).find(k => k[2] === name)![1].replace(/#[?0]/, x)), scope()).main.text).toBe(y))
+it.each([['Logarithm base 2', '8', '3'], ['Cube root', '27', '3'], ['Secant', '0', '1'], ['Round up', '2.1', '3'], ['Round to a whole number', '2.5', '3'], ['Mean of a list', '2,4,9', '5'], ['Second derivative', 'x^4', '12*x^2'], ['Solve an equation', 'x^2=4', '{x = -2, x = 2}'], ['Factor an expression', 'x^2-4', '(x - 2)*(x + 2)'], ['Prime factors', '1014', '2*3*13^2']])('3rd layer: %s of %s is %s', (name, x, y) => expect(evaluate(edited(FN.map(k => k[2]).find(k => k[2] === name)![1].replace(/#[?0]/, x)), scope()).main.text).toBe(y))
+it('has one key for the twelve hyperbolic functions', () => { expect(FN.flat().filter(k => k[1] === HYP_PAGE)).toHaveLength(1); expect(new Set(HYP.map(k => k[2])).size).toBe(12); expect(HYP).toHaveLength(12); expect(FN.length).toBeGreaterThanOrEqual(HYP_AT + 12) })
 it('has the comparison signs without the second layer', () => expect(FN.map(k => k[0][0])).toEqual(expect.arrayContaining(['<', '>', '='])))
 const graphKeys = [...new Map([false, true].flatMap(three => Object.values(GRAPH_KEYS(three)).flat()).map(k => [k[2], k[1]]))]
 it('fills whole rows of seven', () => { for (const three of [false, true]) for (const p of Object.values(GRAPH_KEYS(three))) { expect(p.length % 7).toBe(0); expect(new Set(p.map(k => k[2])).size).toBe(p.length) } })

@@ -30,7 +30,7 @@ const near = (a: Z, b: Z, tol = 1e-7) => cabs(csub(a, b)) <= tol * Math.max(1, c
 export function zconst(t: string, r: Reader, what: string): Expr { if (!t.trim()) throw new MathError(`Enter ${what}`, 'syntax'); const e = simplify(resolve(readInput(t, r.scope), r.scope)), l = [...freeSyms(e)]; if (l.length) throw new MathError(`${l.join(', ')} has no value yet, in ${what}`); if (['list', 'mat', 'rel'].includes(e.k)) throw new MathError(`Use a number for ${what}`, 'syntax'); zval(e); return e }
 const real = (r: Reader, k: string, what: string, least = 0) => { const v = r.value(k, what); if (!(v > least)) throw new MathError(`Use a number above ${least} for ${what}`); return v }
 export interface Func { v: string; tex: string; e: Expr; f: CF; /** Without conj, abs and the like. */ clean: boolean; /** A shorter form with the same values, or null. */ exact: Expr | null; cuts: boolean }
-const CUTS = new Set(['ln', 'log', 'sqrt', 'root', 'asin', 'acos', 'atan', 'asinh', 'acosh', 'atanh', 'cbrt'])
+const CUTS = new Set(['ln', 'log', 'sqrt', 'root', 'asin', 'acos', 'atan', 'asinh', 'acosh', 'atanh', 'acoth', 'asech', 'acsch', 'cbrt'])
 /** Reads a function of z. The engine treats letters as real numbers, so a shorter form is used only when it has the same values in the complex plane. */
 export function func(r: Reader, k: string, what: string, v0 = 'z'): Func {
   let raw = r.expr(k, what); if (raw.k === 'rel' && raw.op === '=') raw = raw.r
@@ -81,7 +81,7 @@ function suspects(e: Expr, v: string): { g: Expr; branch: boolean }[] {
   const go = (x: Expr) => {
     if (!has(x, v)) return
     if (x.k === 'div') put(x.d); else if (x.k === 'pow') { const k = has(x.e, v) ? null : simplify(x.e), n = k && isNum(k) ? k.v : null; if (!n || n.d !== 1n) { if (!isSym(x.b, 'e')) put(x.b, true) } else if (n.n < 0n) put(x.b) }
-    else if (x.k === 'fn') { const a = x.a[0]; if (['ln', 'log', 'sqrt', 'cbrt', 'root'].includes(x.name)) x.a.forEach(q => put(q, true)); else if (['asin', 'acos', 'atanh', 'acosh'].includes(x.name)) put(sq(a, -1), true); else if (['atan', 'asinh'].includes(x.name)) put(sq(a, 1), true); else if (['gamma', 'factorial', 'lngamma', 'digamma'].includes(x.name)) put(fn('sin', mul(PI, a))); else if (x.name === 'zeta') put(sub(a, ONE)) }
+    else if (x.k === 'fn') { const a = x.a[0]; if (['ln', 'log', 'sqrt', 'cbrt', 'root'].includes(x.name)) x.a.forEach(q => put(q, true)); else if (['asin', 'acos', 'atanh', 'acosh', 'acoth'].includes(x.name)) put(sq(a, -1), true); else if (x.name === 'asech') { put(a, true); put(sq(a, -1), true) } else if (x.name === 'acsch') { put(a, true); put(sq(a, 1), true) } else if (['atan', 'asinh'].includes(x.name)) put(sq(a, 1), true); else if (['gamma', 'factorial', 'lngamma', 'digamma'].includes(x.name)) put(fn('sin', mul(PI, a))); else if (x.name === 'zeta') put(sub(a, ONE)) }
     if (x.k === 'add' || x.k === 'mul' || x.k === 'fn') x.a.forEach(go); else if (x.k === 'neg') go(x.x); else if (x.k === 'div') { go(x.n); go(x.d) } else if (x.k === 'pow') { go(x.b); go(x.e) }
   }
   go(open(e)); return out

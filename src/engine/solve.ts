@@ -92,6 +92,8 @@ function invert(g: Expr, c: Expr, x: string): Expr[] {
       case 'sinh': return next(u, fn_('ln', add_(c, pow_(add_(pow_(c, 2), ONE), HALF))))
       case 'cosh': { const s = fn_('ln', add_(c, pow_(sub_(pow_(c, 2), ONE), HALF))); return uniq([...next(u, s), ...next(u, neg_(s))]) }
       case 'tanh': return next(u, mul_(HALF, fn_('ln', div_(add_(ONE, c), sub_(ONE, c)))))
+      case 'coth': case 'sech': case 'csch': return isZero(c) ? [] : invert(fn_(g.name === 'coth' ? 'tanh' : g.name === 'sech' ? 'cosh' : 'sinh', u), pow_(c, -1), x)
+      case 'asinh': case 'acosh': case 'atanh': case 'acoth': case 'asech': case 'acsch': return next(u, fn_(g.name.slice(1), c))
     }
   }
   throw new MathError('no inverse', 'unsupported')
@@ -200,7 +202,8 @@ export function realRoots(f: (x: number) => number, a: number, b: number, n = 40
   for (let i = 1; i <= n; i++) {
     const x1 = a + i * h, y1 = f(x1)
     if (y1 === 0) push(x1)
-    else if (y0 * y1 < 0) {
+    // A pole can lie exactly on a step
+    else if (y0 * y1 < 0 && Number.isFinite(y0) && Number.isFinite(y1)) {
       let l = x0, r = x1, fl = y0
       for (let k = 0; k < 200 && r - l > Math.abs(l) * 1e-16; k++) { const m = (l + r) / 2, v = f(m); if (m === l || m === r) break; if (v === 0) { l = r = m; break } if (v * fl < 0) r = m; else { l = m; fl = v } }
       const m = Math.abs(f(l)) < Math.abs(f(r)) ? l : r

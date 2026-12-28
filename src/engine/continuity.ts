@@ -54,8 +54,8 @@ function suspects(raw: Expr, v: string): { list: Expr[]; repeats: boolean } {
       if (e.name === 'log' && e.a[1] && has(e.a[1], v)) add(sub_(e.a[1], num(1)))
       if (['tan', 'sec'].includes(e.name)) add(fn_('cos', u))
       if (['cot', 'csc'].includes(e.name)) add(fn_('sin', u))
-      if (['coth', 'csch'].includes(e.name)) add(u)
-      if (['asin', 'acos', 'atanh', 'acosh'].includes(e.name)) { add(sub_(u, num(1))); add(sub_(u, num(-1))) }
+      if (['coth', 'csch', 'asech', 'acsch'].includes(e.name)) add(u)
+      if (['asin', 'acos', 'atanh', 'acosh', 'acoth', 'asech'].includes(e.name)) { add(sub_(u, num(1))); add(sub_(u, num(-1))) }
       if (['gamma', 'factorial', 'floor', 'ceil', 'round', 'frac', 'mod'].includes(e.name)) {
         const w = e.name === 'mod' ? simplify({ k: 'div', n: u, d: e.a[1] }) : u, f = compileReal(simplify(w), [v]), ys = Array.from({ length: 401 }, (_, i) => f(-WINDOW + (i * WINDOW) / 200)).filter(Number.isFinite), half = e.name === 'round' ? 0.5 : 0
         const [lo, hi] = [Math.ceil(Math.min(...ys) - half), Math.floor(Math.max(...ys) - half)]

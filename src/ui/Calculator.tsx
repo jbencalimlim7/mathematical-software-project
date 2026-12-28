@@ -5,7 +5,7 @@ import { type Entry, scopeOf, useStore } from '../state/store'
 import type { Result, Shown } from '../engine/evaluate'
 import { fieldLatex } from '../engine/print'
 import { IconBtn, KeyLabel as Label, MathField, type MathHandle, Split, Tex } from './bits'
-import { FN } from './keys'
+import { FN, HYP, HYP_AT, HYP_PAGE } from './keys'
 import type { Hint } from './lineHelp'
 import { Tools } from './tools'
 
@@ -14,7 +14,7 @@ export const field: { current: MathHandle | null } = { current: null }
 export const insert = (tex: string) => field.current?.insert(tex)
 
 export function Calculator() {
-  const { history, busy, tool } = useStore(), [tex, setTex] = useState(''), [layer, setLayer] = useState<0 | 1 | 2>(0), at = useRef(-1), tape = useRef<HTMLDivElement>(null)
+  const { history, busy, tool } = useStore(), [tex, setTex] = useState(''), [layer, setLayer] = useState<0 | 1 | 2 | 3>(0), at = useRef(-1), tape = useRef<HTMLDivElement>(null)
   useEffect(() => { tape.current?.scrollTo({ top: 1e9 }) }, [history.length])
   const enter = async () => {
     const t = field.current?.get() ?? tex
@@ -30,7 +30,7 @@ export function Calculator() {
     at.current = i >= h.length ? -1 : i
     field.current?.set(at.current < 0 ? '' : latexOf(h[at.current]))
   }
-  const press = (k: string) => { insert(k); setLayer(0) }
+  const press = (k: string) => { if (k === HYP_PAGE) { setLayer(3); return } insert(k); setLayer(0) }
   const num = (label: string, t = label, name = label, cls = '') => <button type="button" key={name} className={`key ${cls}`} aria-label={name} onClick={() => press(t)}>{label}</button>
   return <Split main={
     <section className="calc" aria-label="Calculator">
@@ -44,7 +44,7 @@ export function Calculator() {
       <div className="pads">
         <div className="pad" role="group" aria-label="Functions">
           {([1, 2] as const).map(n => <button type="button" key={n} className={`key fnk shift alt${n}`} aria-pressed={layer === n} title={n === 1 ? 'Second functions' : 'Third functions'} onClick={() => setLayer(layer === n ? 0 : n)}>{n === 1 ? '2nd' : '3rd'}</button>)}
-          {FN.map(k => { const [l, t, n] = k[layer]; return <button type="button" key={k[0][2]} className={`key fnk${layer ? ` alt${layer}` : ''}`} aria-label={n} title={n} onClick={() => press(t)}><Label s={l} /></button> })}
+          {FN.map((k, i) => { const h = layer === 3 && HYP[i - HYP_AT], [l, t, n] = h || k[layer === 3 ? 0 : layer]; return <button type="button" key={k[0][2]} className={`key fnk${h ? ' alt2' : layer && layer < 3 ? ` alt${layer}` : ''}`} aria-label={n} title={n} onClick={() => press(t)}><Label s={l} /></button> })}
         </div>
         <div className="pad nums" role="group" aria-label="Numbers">
           <button type="button" className="key fnk" title="Add the answer to memory" onClick={() => memory('+')}>M+</button><button type="button" className="key fnk" title="Subtract the answer from memory" onClick={() => memory('-')}>M−</button><button type="button" className="key fnk" title="Insert memory" onClick={() => press('M')}>MR</button><button type="button" className="key fnk" title="Clear memory" onClick={() => memory('clear')}>MC</button>

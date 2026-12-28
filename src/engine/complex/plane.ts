@@ -27,6 +27,7 @@ const FAST: Record<string, (z: Z) => Z> = {
   asin, acos: z => { const w = asin(z); return [Math.PI / 2 - w[0], -w[1]] }, atan: z => cmul([0, 0.5], csub(ln([1 + z[1], -z[0]]), ln([1 - z[1], z[0]]))), asinh: z => ln(cadd(z, sqrt(cadd(cmul(z, z), ONE)))), acosh: z => ln(cadd(z, cmul(sqrt([z[0] + 1, z[1]]), sqrt([z[0] - 1, z[1]])))), atanh: z => times(0.5, csub(ln([1 + z[0], z[1]]), ln([1 - z[0], -z[1]]))),
   gamma, factorial: z => gamma([z[0] + 1, z[1]]), conj: z => [z[0], -z[1]], re: z => [z[0], 0], im: z => [z[1], 0], abs: z => [cabs(z), 0], arg: z => [carg(z), 0],
 }
+for (const [n, f] of [['acoth', 'atanh'], ['asech', 'acosh'], ['acsch', 'asinh']]) FAST[n] = z => FAST[f](cdiv(ONE, z))
 const FIXED: Record<string, () => Z> = { i: () => I, pi: () => [Math.PI, 0], e: () => [Math.E, 0], eulergamma: () => [cEulerGamma().toNumber(), 0], phi: () => [(1 + Math.sqrt(5)) / 2, 0] }; void cPi; void cE
 /** Whether the formula has a function that needs many digits and more time, so that pictures use fewer dots. */
 export const heavy = (e: Expr) => contains(e, x => x.k === 'fn' && !(x.name in FAST))

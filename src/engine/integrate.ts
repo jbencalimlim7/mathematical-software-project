@@ -41,6 +41,8 @@ const TABLE: Record<string, (u: Expr) => Expr> = {
   acos: u => sub_(mul_(u, fn_('acos', u)), pow_(sub_(ONE, sq(u)), HALF)),
   atan: u => sub_(mul_(u, fn_('atan', u)), mul_(HALF, fn_('ln', add_(ONE, sq(u))))), abs: u => mul_(HALF, u, fn_('abs', u)),
   asinh: u => sub_(mul_(u, fn_('asinh', u)), pow_(add_(sq(u), ONE), HALF)), atanh: u => add_(mul_(u, fn_('atanh', u)), mul_(HALF, fn_('ln', sub_(ONE, sq(u))))),
+  acoth: u => add_(mul_(u, fn_('acoth', u)), mul_(HALF, fn_('ln', sub_(sq(u), ONE)))), asech: u => add_(mul_(u, fn_('asech', u)), fn_('asin', u)),
+  acsch: u => add_(mul_(u, fn_('acsch', u)), fn_('asinh', fn_('abs', u))),
   acosh: u => sub_(mul_(u, fn_('acosh', u)), pow_(sub_(sq(u), ONE), HALF)),
   erf: u => add_(mul_(u, fn_('erf', u)), mul_(pow_(PI, num(-1, 2)), pow_(E, neg_(sq(u))))),
 }
@@ -348,7 +350,7 @@ class Search {
 
   // ------------------------------------------------------------- by parts
   parts(e: Expr, x: string, depth: number): Expr | null {
-    const fs = e.k === 'mul' ? [...e.a] : [e], base = (f: Expr) => (f.k === 'pow' && (intOf(f.e) ?? 0) > 0 ? f.b : f), isLog = (f: Expr) => { const b = base(f); return b.k === 'fn' && ['ln', 'log', 'asin', 'acos', 'atan', 'asinh', 'acosh', 'atanh', 'erf'].includes(b.name) && has(b, x) }
+    const fs = e.k === 'mul' ? [...e.a] : [e], base = (f: Expr) => (f.k === 'pow' && (intOf(f.e) ?? 0) > 0 ? f.b : f), isLog = (f: Expr) => { const b = base(f); return b.k === 'fn' && ['ln', 'log', 'asin', 'acos', 'atan', 'asinh', 'acosh', 'atanh', 'acoth', 'asech', 'acsch', 'erf'].includes(b.name) && has(b, x) }
     const use = (u: Expr, dv: Expr): Expr | null => this.attempt(() => {
       const V = this.quiet(dv, x, depth + 1)
       if (!V || contains(V, y => isFn(y, 'erf'))) return null

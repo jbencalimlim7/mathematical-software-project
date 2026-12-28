@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import guideMd from '../docs/GUIDE.md?raw'
-import { evaluate } from '../src/engine/evaluate'
+import { compileReal } from '../src/engine/compile'
+import { evaluate, prepare } from '../src/engine/evaluate'
 import { FUNCTIONS } from '../src/engine/functions'
 import { latexToText } from '../src/engine/latexInput'
 import { fieldLatex } from '../src/engine/print'
+import { ask } from '../src/nl/run'
 import { scope } from './helpers'
 
 const run = (t: string, vars: Record<string, string> = {}) => evaluate(t, scope({}, { vars })).main.text
@@ -28,6 +30,22 @@ describe('functions of the calculator line', () => {
 describe('new names leave letters and variables alone', () => {
   it('a name without a bracket is a product or a variable', () => { expect(run('row')).toBe('o*r*w'); expect(run('count + 1', { count: '5' })).toBe('6') })
   it('a stored variable is still used', () => expect(run('dim + 1', { dim: '4' })).toBe('5'))
+})
+describe('inverse hyperbolic functions', () => {
+  const ALL = { asinh: ['sinh', 0.7], acosh: ['cosh', 1.7], atanh: ['tanh', 0.4], acoth: ['coth', 1.7], asech: ['sech', 0.4], acsch: ['csch', 0.7] } as const
+  const val = (t: string) => { const r = evaluate(t, scope()); return Number((r.approx ?? r.main).text) }
+  it.each(Object.entries(ALL))('%s undoes its function, and its slope and integral agree with it', (f, [g, x]) => {
+    expect(run(`${g}(${f}(x))`)).toBe('x'); expect(run(`${f}(${g}(x))`)).toMatch(/^(?:x|abs\(x\))$/)
+    const n = (t: string, at: number) => compileReal(prepare(t, ['x'], scope()), ['x'])(at), h = 1e-5
+    expect(n(`${g}(x)`, n(`${f}(x)`, x))).toBeCloseTo(x, 12); expect(val(`${f}(${x})`)).toBeCloseTo(n(`${f}(x)`, x), 10)
+    expect(n(`diff(${f}(x), x)`, x)).toBeCloseTo((n(`${f}(x)`, x + h) - n(`${f}(x)`, x - h)) / (2 * h), 6)
+    for (const s of ['acosh', 'atanh', 'asech'].includes(f) ? [1] : [1, -1]) expect(n(`diff(integral(${f}(x), x), x)`, s * x)).toBeCloseTo(n(`${f}(x)`, s * x), 10)
+  })
+  it.each(Object.entries(ALL))('%s is read under every usual name', (f, [g]) => { const w = `${f}(2/3)`.replace('acosh(2/3)', 'acosh(3)').replace('acoth(2/3)', 'acoth(3)'), a = w.slice(f.length), want = run(w); for (const n of [`ar${g}`, `arc${g}`, `${g}^-1`]) expect(run(n + a), n).toBe(want); for (const t of [`\\operatorname{${g}}^{-1}`, `\\arc${g}`, `\\operatorname{\\mathrm{ar${g}}}`]) expect(run(`${t}\\left(${a.slice(1, -1)}\\right)`), t).toBe(want) })
+  it('another function inside stays', () => { expect(run('asinh(cosh(x))')).toBe('asinh(cosh(x))'); expect(val('asinh(ln(2))')).toBeCloseTo(Math.asinh(Math.LN2), 10); expect(val('atanh(sin(1))')).toBeCloseTo(Math.atanh(Math.sin(1)), 10) })
+  it.each([['solve(coth(x) = 2, x)', '{x = ln(3)/2}'], ['solve(acoth(x) = 2, x)', '{x = coth(2)}'], ['solve(acosh(x) = -2, x)', '{}'], ['limit(x acoth(x), x, inf)', '1'], ['limit(asech(x), x, 1)', '0'], ['series(acoth(1/x), x, 0, 5)', 'x^5/5 + x^3/3 + x']])('%s is %s', (src, want) => expect(run(src)).toBe(want))
+  it.each([['inverse hyperbolic cotangent of 2', 'acoth(2)'], ['arc hyperbolic secant of 1/2', 'asech(1/2)'], ['inverse csch of 1', 'acsch(1)'], ['inverse sine of 1/2', 'pi/6'], ['sine of 1/2', 'sin(1/2)'], ['square root of 1/4 + 1', '3/2'], ['hyperbolic secant of 0', '1'], ['inverse hyperbolic sine of 1', 'asinh(1)']])('words: %s', (q, want) => expect(ask(q, { scope: scope(), matrices: [] } as never).result?.main.text).toBe(want))
+  it('says where a value does not exist', () => { for (const t of ['acoth(1)', 'asech(0)', 'acsch(0)']) expect(() => run(t)).toThrow(/undefined/) })
 })
 describe('mixed numbers', () => {
   const rows = [...guideMd.split('### Mixed numbers')[1].split('###')[0].matchAll(/^\| `([^`]+)` \| [^|]+ \| `([^`]+)` \|$/gm)].map(m => [m[1], m[2]])

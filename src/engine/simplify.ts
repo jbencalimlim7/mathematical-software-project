@@ -432,7 +432,11 @@ function tanPi(r: Q): Expr {
   return s < 0 ? sMul([MINUS1, v]) : v
 }
 const INVERSE: Record<string, string> = { sin: 'asin', cos: 'acos', tan: 'atan', sinh: 'asinh', cosh: 'acosh', tanh: 'atanh' }
-const isInverseOf = (name: string, x: Expr) => (isFn(x, INVERSE[name]) ? x.a[0] : null)
+const isInverseOf = (name: string, x: Expr) => (INVERSE[name] && isFn(x, INVERSE[name]) ? x.a[0] : null)
+/** cosh of sech⁻¹ u is 1/u, and the same for the other two. */
+const recipOf = (name: string, x: Expr) => (isFn(x, name) ? sPow(x.a[0], MINUS1) : undefined)
+/** sinh⁻¹(sinh x) is x for real x. For cosh and sech, which are even, it is |x|. */
+const undo = (name: string, x: Expr) => (isFn(x, name) && !contains(x, y => isSym(y, 'i')) ? x.a[0] : null)
 
 rules.sin = x => { const r = piMultiple(x); if (r) return sinPi(r); const u = isInverseOf('sin', x); if (u) return u; const n = negated(x); return n ? sMul([MINUS1, sFn('sin', [n])]) : imagArg(x, 'sin') }
 rules.cos = x => { const r = piMultiple(x); if (r) return sinPi(HALFQ.sub(r)); const u = isInverseOf('cos', x); if (u) return u; const n = negated(x); return n ? sFn('cos', [n]) : imagArg(x, 'cos') }
@@ -488,10 +492,14 @@ const odd = (name: string, at0: Expr) => (x: Expr): Expr | undefined => {
   const n = negated(x)
   return n ? sMul([MINUS1, sFn(name, [n])]) : undefined
 }
-rules.sinh = odd('sinh', ZERO); rules.tanh = odd('tanh', ZERO); rules.asinh = odd('asinh', ZERO)
-rules.cosh = x => { if (isZero(x)) return ONE; const u = isInverseOf('cosh', x); if (u) return u; const n = negated(x); return n ? sFn('cosh', [n]) : undefined }
-rules.acosh = x => (isOne(x) ? ZERO : undefined)
-rules.atanh = x => { if (isNum(x) && x.v.abs().isOne()) throw new MathError('tanh⁻¹ is undefined at 1 and -1'); return odd('atanh', ZERO)(x) }
+rules.sinh = x => recipOf('acsch', x) ?? odd('sinh', ZERO)(x); rules.tanh = x => recipOf('acoth', x) ?? odd('tanh', ZERO)(x); rules.asinh = x => undo('sinh', x) ?? odd('asinh', ZERO)(x)
+rules.cosh = x => { if (isZero(x)) return ONE; const u = isInverseOf('cosh', x) ?? recipOf('asech', x); if (u) return u; const n = negated(x); return n ? sFn('cosh', [n]) : undefined }
+const evenBack = (name: string, x: Expr) => { const u = undo(name, x); return u ? sFn('abs', [u]) : undefined }
+rules.acosh = x => (isOne(x) ? ZERO : evenBack('cosh', x))
+rules.atanh = x => { if (isNum(x) && x.v.abs().isOne()) throw new MathError('tanh⁻¹ is undefined at 1 and -1'); return undo('tanh', x) ?? odd('atanh', ZERO)(x) }
+rules.acoth = x => { if (isNum(x) && x.v.abs().isOne()) throw new MathError('coth⁻¹ is undefined at 1 and -1'); return undo('coth', x) ?? odd('acoth', sMul([HALF, PI, I]))(x) }
+rules.asech = x => { if (isZero(x)) throw new MathError('sech⁻¹(0) is undefined'); return isOne(x) ? ZERO : evenBack('sech', x) }
+rules.acsch = x => { if (isZero(x)) throw new MathError('csch⁻¹(0) is undefined'); return undo('csch', x) ?? odd('acsch', ZERO)(x) }
 
 // powers and logs ---------------------------------------------------------
 rules.exp = x => sPow(E, x)
