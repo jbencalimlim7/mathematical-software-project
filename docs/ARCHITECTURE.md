@@ -145,7 +145,7 @@ The fields of the Statistics pages live in the store as one record of text (`for
 - Statistics: `stdev` and `variance` are the population versions, and `sstdev` and `svariance` divide by n − 1. Percentiles interpolate between ordered values, as spreadsheets do, and quartiles follow the fx-991.
 
 - Unknown symbols are assumed real.
-- `log` is base 10, `ln` is natural, and `log(x, b)` has base `b`.
+- `log` is base 10, `ln` is natural, and `log(x, b)` has base `b`. `log2(x)` has base 2, for every whole number from 2 up that stands between `log` and a bracket. `log 2(x)` with a space is log(2x).
 - Implicit multiplication has the same precedence as `*`: `1/2x` is `(1/2)x`. The input is always echoed in textbook notation, so the reading is visible.
 - `x^(1/3)` is the principal complex power; `cbrt(x)` and `root(x, n)` give the real root. Graphs use the real root.
 

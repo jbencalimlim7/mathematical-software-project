@@ -35,6 +35,12 @@ export const FN: [Key, Key, Key][] = [
 ]
 const plain = (s: string): Key => [s, s, s]
 const from = (name: string) => FN.flat().find(k => k[2] === name)!
+/** The logarithms in the list of functions: [key, how to type it, what it is]. */
+export const LOGS: [Key, string, string][] = [
+  [from('Logarithm base 10'), 'log(100)', 'Logarithm, base 10 by default'],
+  [from('Logarithm base 2'), 'log2(8)', 'Logarithm base 2'],
+  [from('Logarithm with any base'), 'log5(125)', 'Logarithm base n, with any base you fill in'],
+]
 /** The graph keyboard. Each page is a grid seven keys wide; the digits sit where a calculator has them. */
 export const GRAPH_KEYS = (three: boolean): Record<'main' | 'functions' | 'letters', Key[]> => ({
   main: [

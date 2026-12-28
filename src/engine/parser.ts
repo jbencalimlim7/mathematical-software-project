@@ -38,6 +38,9 @@ export function parseBase(digits: string, base: number): bigint {
   return v
 }
 
+/** A whole number from 2 up, straight before a bracket. */
+const LOG_BASE = /^(?!1\()[1-9]\d*(?=\()/
+
 function lex(src: string, vars: Set<string>, fns: Set<string>): Tok[] {
   for (const [re, to] of NORMAL) src = src.replace(re, to)
   const out: Tok[] = []
@@ -48,6 +51,12 @@ function lex(src: string, vars: Set<string>, fns: Set<string>): Tok[] {
     const rest = src.slice(i), pos = i
     let m: RegExpExecArray | null
     if ((m = /^\s+/.exec(rest))) { i += m[0].length; continue }
+    // log2(8) has base 2. With a space, as in log 2(8), the 2 belongs to what follows.
+    const prev = out[out.length - 1]
+    if (prev?.t === 'id' && prev.v === 'log' && prev.end === i && !vars.has('log') && !fns.has('log') && (m = LOG_BASE.exec(rest))) {
+      i += m[0].length
+      out.push({ t: 'op', v: '_', pos, end: pos }, { t: 'num', v: Q.parse(m[0]), int: true, pos, end: i }); continue
+    }
     if ((m = /^0([xXbBoO])([0-9a-fA-F]+)/.exec(rest))) {
       const base = { x: 16, b: 2, o: 8 }[m[1].toLowerCase()]!
       i += m[0].length

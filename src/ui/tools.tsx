@@ -8,7 +8,8 @@ import type { Result, Shown } from '../engine/evaluate'
 import { FUNCTIONS } from '../engine/functions'
 import { PHYSICAL } from '../engine/constants'
 import { MODELS, type Model, type OneVar, type Regression, oneVar, regression } from '../engine/stats'
-import { Field, IconBtn, Seg, Tex } from './bits'
+import { Field, IconBtn, KeyLabel, Seg, Tex } from './bits'
+import { LOGS } from './keys'
 import { insert } from './Calculator'
 import { Currency, Units } from './Convert'
 import { Loans } from './Loans'
@@ -79,9 +80,16 @@ const Var = ({ k, v, drop }: { k: string; v: string; drop?: () => void }) => <di
 
 function Functions() {
   const [q, setQ] = useState(''), w = q.toLowerCase()
-  const groups = useMemo(() => { const m = new Map<string, [string, (typeof FUNCTIONS)[string]][]>(); for (const [n, f] of Object.entries(FUNCTIONS)) if (`${n} ${f.doc} ${f.cat}`.toLowerCase().includes(w)) m.set(f.cat, [...(m.get(f.cat) ?? []), [n, f]]); return [...m] }, [w])
+  const groups = useMemo(() => {
+    const m = new Map<string, { n: string; label: string; eg?: string; doc: string; tex: string }[]>()
+    for (const [n, f] of Object.entries(FUNCTIONS)) {
+      const rows = n === 'log' ? LOGS.map(([[label, tex, name], eg, doc]) => ({ n: name, label, eg, doc, tex })) : [{ n, label: n, eg: f.eg, doc: f.doc, tex: `\\operatorname{${n}}\\left(${Array.from({ length: Math.max(1, Math.min(f.n[0], 4)) }, () => '#?').join(',')}\\right)` }]
+      for (const r of rows) if (`${n} ${r.n} ${n === 'log' ? r.eg : ''} ${r.doc} ${f.cat}`.toLowerCase().includes(w)) m.set(f.cat, [...(m.get(f.cat) ?? []), r])
+    }
+    return [...m]
+  }, [w])
   return <><Field label="Search" value={q} onChange={setQ} placeholder="logarithm, prime, normal…" />
-    {groups.map(([g, l]) => <section key={g}><h3>{g}</h3>{l.map(([n, f]) => <button key={n} className="pick" onClick={() => insert(`\\operatorname{${n}}\\left(${Array.from({ length: Math.max(1, Math.min(f.n[0], 4)) }, () => '#?').join(',')}\\right)`)}><span><b>{n}</b>{f.eg && <span className="dim small num">  {f.eg}</span>}</span><span className="small dim">{f.doc}</span></button>)}</section>)}
+    {groups.map(([g, l]) => <section key={g}><h3>{g}</h3>{l.map(r => <button key={r.n} className="pick" onClick={() => insert(r.tex)}><span><b><KeyLabel s={r.label} /></b>{r.eg && <span className="dim small num">  {r.eg}</span>}</span><span className="small dim">{r.doc}</span></button>)}</section>)}
     {!groups.length && <p className="empty">No function matches “{q}”.</p>}</>
 }
 function Calc() {

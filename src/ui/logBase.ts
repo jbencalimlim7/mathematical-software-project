@@ -72,6 +72,26 @@ export function deleteLogBase(f: MathfieldElement, back: boolean, changed: () =>
   changed()
   return true
 }
+/** An opening bracket after log2 or log_2 starts what the logarithm is of. In log2 the 2 becomes the base, for whole numbers from 2 up.
+ *  In log_2 the cursor leaves the base when that is one number, letter or symbol. */
+export function typeLogBase(f: MathfieldElement, changed: () => void) {
+  if (!f.selectionIsCollapsed) return
+  const end = f.position
+  for (let k = 1; k <= f.lastOffset; k++) {
+    const b = isLog(f.getElementInfo(k)?.latex) && logAt(f, k).base
+    if (b && b[1] === end && b[1] > b[0] && /^(?:\d+(?:\.\d+)?|[a-zA-Z]|\\[a-z]+)$/i.test(f.getValue(b[0], b[1], 'latex').trim())) { f.position = k; return }
+  }
+  let i = end
+  while (i > 0 && /^\d$/.test(f.getValue(i - 1, i, 'latex'))) i--
+  const n = i < end ? f.getValue(i, end, 'latex') : ''
+  if (!/^[1-9]\d*$/.test(n) || n === '1' || f.getElementInfo(i)?.latex !== '\\log') return
+  const before = f.lastOffset
+  f.selection = { ranges: [[i - 1, end]], direction: 'forward' }
+  f.insert(`\\log_{${n}}`, { format: 'latex', insertionMode: 'replaceSelection', selectionMode: 'after' })
+  // The editor stays inside the base. The bracket goes after it.
+  f.position = end + f.lastOffset - before
+  changed()
+}
 /** Selecting the base of a logarithm marks all of it, so that typing replaces it. A logarithm without a base shows its 10 first.
  *  A second click puts the cursor inside the base, as usual. */
 export function editLogBase(f: MathfieldElement, changed: () => void) {

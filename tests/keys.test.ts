@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { evaluate } from '../src/engine/evaluate'
-import { FN, GRAPH_KEYS } from '../src/ui/keys'
+import { FN, GRAPH_KEYS, LOGS } from '../src/ui/keys'
 import { classify, classify3 } from '../src/graph/model'
 import { itemLatex } from '../src/graph/text'
 import { COMMON2, COMMON3 } from '../src/graph/library'
@@ -52,6 +52,8 @@ it('names every tool in the guide', () => { const names = [...toolsSrc.matchAll(
 
 it.each(Object.keys(FUNCTIONS))('%s from the function search is read by name', n => expect(latexToText(edited(`\\operatorname{${n}}\\left(2,3\\right)`)).replace(/\s/g, '')).toBe(`${n}(2,3)`))
 it.each([['\\log_{10}\\left(1000\\right)', '3'], ['\\log_4\\left(8\\right)', '3/2'], ['\\log_{\\frac{1}{2}}\\left(8\\right)', '-3'], ['\\log_{10}^3\\left(100\\right)', '8'], ['\\log_{2}^{3}8', '27'], ['\\log^{3}_{2}\\left(8\\right)', '27'], ['\\log^{3}\\left(100\\right)', '8']])('a logarithm with a changed base: %s', (tex, want) => expect(evaluate(tex, scope()).main.text).toBe(want))
+it.each([['log(100)', '2'], ['log2(8)', '3'], ['log10(100)', '2'], ['log5(125)', '3'], ['3log2(8)', '9'], ['log2(8)^2', '9'], ['log_2(8)', '3'], ['log(8, 2)', '3'], ['log 2(50)', '2'], ['log 100', '2'], ['log2x', 'log(2*x)'], ['ln2(8)', '4*ln(2)']])('typed logarithm: %s is %s', (src, want) => expect(evaluate(src, scope()).main.text).toBe(want))
+it('typed and picked logarithms in the list agree', () => { for (const [i, [[, tex], eg]] of LOGS.entries()) { const [b, x] = [['', '100'], ['2', '8'], ['5', '125']][i]; expect(evaluate(tex.replace('#?', b).replace('#0', x), scope()).main.text).toBe(evaluate(eg, scope()).main.text) } })
 it('abs(150) from the function search', () => expect(evaluate('\\operatorname{\\mathrm{abs}}\\left(150\\right)', scope()).main.text).toBe('150'))
 const heads = guide.flatMap(b => (b.k === 'h2' || b.k === 'h3' ? [b.text] : []))
 it('has no broken link and no repeated heading in the guide', () => { expect(new Set(heads.map(slug)).size).toBe(heads.length); for (const [, to] of guideMd.matchAll(/\]\(#([^)]+)\)/g)) expect(heads.map(slug)).toContain(to) })

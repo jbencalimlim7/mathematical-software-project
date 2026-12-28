@@ -3,7 +3,7 @@ import katex from 'katex'
 import { MathfieldElement } from 'mathlive'
 import { useStore } from '../state/store'
 import { TRANSPOSE } from './keys'
-import { deleteLogBase, editLogBase } from './logBase'
+import { deleteLogBase, editLogBase, typeLogBase } from './logBase'
 import { Spin, stepKey } from './Spin'
 
 MathfieldElement.soundsDirectory = null
@@ -82,12 +82,13 @@ export function MathField({ value, onChange, onEnter, onArrow, label, placeholde
     host.current!.append(f)
     field.current = f
     f.mathVirtualKeyboardPolicy = 'manual'; f.smartFence = true; f.smartMode = false; f.smartSuperscript = true; f.removeExtraneousParentheses = false; f.menuItems = []
-    f.inlineShortcuts = { ...f.inlineShortcuts, asin: '\\arcsin', acos: '\\arccos', atan: '\\arctan', cbrt: '\\sqrt[3]{#?}', sqrt: '\\sqrt{#?}', theta: '\\theta', inf: '\\infty', dx: 'dx', dt: 'dt', dy: 'dy', '*': '\\times', '**': '^' }
+    f.inlineShortcuts = { ...f.inlineShortcuts, log: '\\log', asin: '\\arcsin', acos: '\\arccos', atan: '\\arctan', cbrt: '\\sqrt[3]{#?}', sqrt: '\\sqrt{#?}', theta: '\\theta', inf: '\\infty', dx: 'dx', dt: 'dt', dy: 'dy', '*': '\\times', '**': '^' }
     if (placeholder) f.setAttribute('placeholder', `\\text{${placeholder}}`)
     f.value = value
     const input = () => cb.current.onChange(f.getValue('latex'))
     const key = (e: KeyboardEvent) => {
       if ((e.key === 'Backspace' || e.key === 'Delete') && !e.isComposing && deleteLogBase(f, e.key === 'Backspace', input)) { e.preventDefault(); e.stopPropagation(); return }
+      if (e.key === '(' && !e.isComposing) typeLogBase(f, input)
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); cb.current.onEnter?.() }
       if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && cb.current.onArrow && (f.value === '' || e.altKey || f.dataset.replay === f.value)) { e.preventDefault(); e.stopPropagation(); cb.current.onArrow(e.key === 'ArrowUp' ? -1 : 1) }
     }
@@ -100,7 +101,7 @@ export function MathField({ value, onChange, onEnter, onArrow, label, placeholde
   }, [])
   useEffect(() => { const f = field.current; if (f && f.getValue('latex') !== value) f.setValue(value, { silenceNotifications: true }) }, [value])
   useImperativeHandle(handle, () => ({
-    insert: t => { const f = field.current!; if (t.includes('#@')) takeMatrix(f, t === TRANSPOSE); f.insert(t, { focus: true, format: 'latex', selectionMode: /#\?|#0|placeholder/.test(t) ? 'placeholder' : 'after' }); cb.current.onChange(f.getValue('latex')) },
+    insert: t => { const f = field.current!; if (t === '(') typeLogBase(f, () => {}); if (t.includes('#@')) takeMatrix(f, t === TRANSPOSE); f.insert(t, { focus: true, format: 'latex', selectionMode: /#\?|#0|placeholder/.test(t) ? 'placeholder' : 'after' }); cb.current.onChange(f.getValue('latex')) },
     command: c => { const f = field.current!; if (c !== 'deleteBackward' || !deleteLogBase(f, true, () => {})) f.executeCommand(c); f.focus(); cb.current.onChange(f.getValue('latex')) },
     set: t => { const f = field.current!; f.setValue(t, { silenceNotifications: true }); f.dataset.replay = f.value; f.executeCommand('moveToMathfieldEnd'); cb.current.onChange(f.getValue('latex')) },
     get: () => field.current!.getValue('latex'), focus: () => field.current?.focus(),
