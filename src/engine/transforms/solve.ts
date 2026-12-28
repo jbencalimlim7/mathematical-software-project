@@ -346,11 +346,10 @@ function difference(r: Reader): NumAnswer {
 
 // ------------------------------------------------------------ transfer functions
 export const TRANSFERS = [pick('ode', 'From a differential equation', 'H(s) is Y(s)/X(s) with all starting values 0.'), pick('diff', 'From a difference equation', 'H(z) is Y(z)/X(z) with all starting values 0.'), pick('s', 'H(s) itself', 'The behavior of a system with a known H(s).'), pick('z', 'H(z) itself', 'The behavior of a system with a known H(z).')]
-export function solveTransfer(r: Reader): NumAnswer {
-  const m = r.q.method, disc = m === 'diff' || m === 'z', v = disc ? 'z' : 's'
+/** H from an equation between an output y and an input: a difference equation, or a differential equation. `full` is the order before factors cancel. */
+export function fromEquation(r: Reader, disc: boolean): { H: Expr; asked: string; full: number } {
   let H: Expr, asked: string, full = 0
-  if (m === 's' || m === 'z') { const q = read(r, m === 's' ? 'H' : 'Hz', v, `the transfer function H(${v})`, ['x']); H = q.e; asked = `H(${v})=${toLatex(q.raw)}` }
-  else if (disc) {
+  if (disc) {
     const R = readRule(r.text('rule'), r.scope, ['x', 'u', 'r', 'v']); if (!R.x) throw new MathError('The rule needs an output y(n) and an input x(n), such as y(n) - 0.5 y(n-1) = x(n)', 'syntax')
     const b = [R.y, R.x].flatMap(q => [...R.ks.get(q)!].map(k => `${q}_9${50 + k}`)), [c, d] = [R.y, R.x].map(q => weights(R.F, q, R.ks.get(q)!, b)), poly = (l: Map<number, Expr>) => add_(...[...l].map(([k, q]) => mul_(q, pow_(z, k))), ZERO)
     if (!zero(subst(R.F, new Map(b.map(q => [q, ZERO as Expr]))))) throw new MathError('Every part of the rule must have y(n) or x(n) in it')
@@ -365,6 +364,13 @@ export function solveTransfer(r: Reader): NumAnswer {
     if (zero(poly('y'))) throw new MathError('The equation needs the output y')
     H = simplify(neg_(div_(poly(x), poly('y')))); full = (toPoly(expand(poly('y')), 's') ?? [ZERO]).length - 1; asked = asTyped(src, r)
   }
+  return { H, asked, full }
+}
+export function solveTransfer(r: Reader): NumAnswer {
+  const m = r.q.method, disc = m === 'diff' || m === 'z', v = disc ? 'z' : 's'
+  let H: Expr, asked: string, full = 0
+  if (m === 's' || m === 'z') { const q = read(r, m === 's' ? 'H' : 'Hz', v, `the transfer function H(${v})`, ['x']); H = q.e; asked = `H(${v})=${toLatex(q.raw)}` }
+  else ({ H, asked, full } = fromEquation(r, disc))
   const letters = lettersOf(H, v).filter(q => q !== 'i')
   return withLetters(letters, () => {
     const h = cancel(H), q = quotient(h, v); if (!q) throw new MathError(`H(${v}) must be a quotient of polynomials`)

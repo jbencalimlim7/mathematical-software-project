@@ -1,9 +1,11 @@
 /** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
-export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId | SignalId | LaplaceId | WaveletId
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId | SignalId | LaplaceId | WaveletId | ControlId
 /** The pages that are lists of topics, as in workbenches.ts. */
-export type BenchId = 'units' | 'signals' | 'transforms' | 'wavelets' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
+export type BenchId = 'units' | 'signals' | 'transforms' | 'wavelets' | 'control' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
 /** The topics of the Engineering Units page. */
 export type UnitId = 'uconvert' | 'uwork' | 'ucheck' | 'usolve' | 'ugroups' | 'udigits' | 'ulist'
+/** The topics of the Control page. */
+export type ControlId = 'model' | 'blocks' | 'stable' | 'response' | 'freq' | 'locus' | 'pid' | 'lead' | 'space' | 'digital' | 'predict' | 'kalman' | 'robust'
 /** The topics of the Wavelets page. */
 export type WaveletId = 'dwt' | 'cwt' | 'denoise' | 'hilbert' | 'lists' | 'integrals' | 'pictures'
 /** The topics of the Laplace and Z page. */
@@ -49,6 +51,8 @@ export type Look = Series['look'] | 'dim'
 export interface Drawing { title: string; shapes: ({ t: 'dot'; p: [number, number]; name?: string; look: Look; /** A pole is a cross, and a zero is a ring. */ mark?: 'cross' | 'ring' } | { t: 'line'; p: [number, number][]; closed?: boolean; fill?: boolean; /** Only the area, without its border. */ soft?: boolean; look: Look; name?: string; arrow?: boolean })[]; /** What to show, as left, bottom, right, top. */ box?: [number, number, number, number]; stretch?: boolean; bare?: boolean; note?: string; /** The points that can be moved, and the box they were typed in. */ move?: { k: string; at: [number, number][]; names?: string[] } }
 /** A complex function as colors: the hue is the angle of the value, and rings mark its size. Row j is y[j], from below. */
 export interface Hues { title: string; box: [number, number, number, number]; n: number; arg: number[]; size: number[]; marks: { at: [number, number]; name: string; kind: 'zero' | 'pole' | 'other' }[]; note?: string }
+/** Blocks joined by arrows. `line` is the line of the box from which a block comes. */
+export interface Blocks { title: string; w: number; h: number; nodes: { kind: 'in' | 'sum' | 'block' | 'out'; at: [number, number]; w: number; h: number; top: string; bottom?: string; line?: number }[]; wires: { p: [number, number][]; sign?: '+' | '−'; name?: string }[]; box: string; lines: string[] }
 /** A solution that changes with time, one list of values for each time. */
 export interface Film { title: string; x: number[]; t: number[]; u: number[][]; xLabel: string; note?: string }
 export interface Fact { name: string; value: string | number; digits?: number; tip?: string; /** LaTeX to show in place of the value. */ tex?: string }
@@ -65,7 +69,7 @@ export interface NumAnswer {
   /** How far off the result is. `known` compares with an exact value, and `estimated` does not. */
   error: { value: number; relative: number | null; kind: 'known' | 'estimated' } | null
   facts: Fact[]; notes: string[]; warnings: string[]
-  plots: Plot[]; tables: Table[]; field?: Field; /** More pictures, such as a signal before and after. */ fields?: Field[]; film?: Film; region?: Region; proof?: Proof; pattern?: Pattern; diagram?: Diagram; drawings?: Drawing[]; hues?: Hues
+  plots: Plot[]; tables: Table[]; field?: Field; /** More pictures, such as a signal before and after. */ fields?: Field[]; film?: Film; region?: Region; proof?: Proof; pattern?: Pattern; diagram?: Diagram; drawings?: Drawing[]; hues?: Hues; blocks?: Blocks
   /** The tables of a method that works by hand, in their order. */
   steps?: Table[]
   /** The formulas of the facts are part of the way, so they are not folded away. */

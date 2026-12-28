@@ -56,6 +56,7 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Signals | Fourier transforms and series, spectra, spectrograms, convolution, filters and sampling | Engineering menu |
 | Laplace and Z | Laplace and Z-transforms, equations solved with them, and transfer functions | Engineering menu |
 | Wavelets | Wavelets, noise removal, compression, and the Hilbert, Mellin, Hankel, Radon and cosine transforms | Engineering menu |
+| Control | Control systems: block diagrams, stability, responses, Bode plots, root locus, PID and other controllers | Engineering menu |
 | Modeling | Mathematical modeling: growth, motion, epidemics, waiting lines and your own equations, with sliders | Advanced menu |
 | Numbers | Number theory: primes, remainders, whole-number equations | Advanced menu |
 | Networks | Graph theory: draw nodes and edges, find paths, trees and flows | Advanced menu |
@@ -85,7 +86,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 |---|---|
 | Features | Every part of the app, and the page **All features** |
 | Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
-| Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms |
+| Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -1300,6 +1301,86 @@ A Mellin transform holds only in a strip of values of `s`, which the answer name
 - Try: `Radon transform of x^2 + y^2 < 1/4 with 40 views`
 
 The Radon transform adds up a picture along all lines, as a CT scanner does. The page then draws the picture again from these sums. With fewer views you see more streaks. You can also split a picture into wavelets, compress it, or find its edges. A picture is a formula of `x` and `y`, an area such as `x^2 + y^2 < 1/4`, or rows of numbers.
+
+## Control systems
+
+A control system measures what a machine does and corrects it. A cruise control, a thermostat and an autopilot all work this way. This page describes such systems, tests whether they are stable, and helps you choose a controller. Open it from the **Engineering** menu.
+
+A system is written as a transfer function in `s`, such as `5/(s^2+2s+5)`. A delay of 2 seconds is `e^(-2s)`. A system that works in steps, as in a computer, uses `z` and a sampling time `T`.
+
+### Tune a controller
+
+1. Open **Engineering**, then **Control**, and choose **PID controller**.
+2. Type your system as **Plant G(s)**, such as `2 e^(-s)/(5s+1)`.
+3. Choose **Smallest error**, or a known rule such as Ziegler and Nichols, and select **Tune**.
+4. Look at the answer to a step. Then choose **Your own Kp, Ki and Kd** and move the sliders to see what each number does.
+
+- Try: `tune a PID controller for 2e^(-s)/(5s+1)`
+
+### Which control topic?
+
+| You want to | Topic |
+|---|---|
+| Find poles, zeros, order, states, controllability and observability | Models |
+| Join several blocks and get one transfer function | Block diagram |
+| Know for which gain K a loop is stable | Stability |
+| See the answer to a step, ramp or impulse, with rise time and overshoot | Response in time |
+| Draw Bode, Nyquist or Nichols plots with the margins | Frequency response |
+| See how the poles move with the gain | Root locus |
+| Choose Kp, Ki and Kd | PID controller |
+| Reach a phase margin | Lead and lag |
+| Place the poles, estimate states, or find the smallest cost (LQR) | State space design |
+| Change a controller into steps for a computer | Digital control |
+| Plan ahead and respect limits | Predictive control |
+| Estimate states from noisy measurements | Kalman filter |
+| Test a loop against wrong numbers, or let it learn | Robust and adaptive |
+
+### Build a block diagram
+
+Write one signal on each line. A block stands in front of the signal that goes into it.
+
+```
+e = r - y
+u = 5 e
+y = 1/(s+1) u
+```
+
+The picture is drawn from your lines. Select a block or a sum in the picture to change its line, or select **Add a line**. You can give a block a name, such as `G = 1/(s+1)`, and use the name in other lines. A name without a value stays a letter in the answer. **Mason’s formula** lists every path and loop, and checks the result in a second way.
+
+- Try: `block diagram of e = r - y; u = 5 e; y = 1/(s+1) u`
+
+### Is it stable?
+
+- Try: `Routh table of s^4+2s^3+3s^2+4s+5`
+- Try: `for what K is s^3+6s^2+5s+K stable`
+- Try: `Jury test for z^2 - z + 0.5`
+
+You can enter the characteristic polynomial, or a loop such as `K/(s(s+1)(s+5))`. For a loop, the page closes the feedback for you.
+
+### Response of a system
+
+- Try: `step response of 5/(s^2+2s+5)`
+- Try: `closed loop step response of 10/(s(s+3))`
+- Try: `steady state error of 10/(s(s+3)) for a ramp`
+
+Settling time means that the output stays within 2% of its final value. Rise time goes from 10% to 90%.
+
+### Frequency plots and root locus
+
+- Try: `Bode plot of 20/(s(s+1)(s+10))`
+- Try: `Nyquist plot of 10/((s+1)(s+2)(s+3))`
+- Try: `root locus of 1/(s(s+2)(s+4))`
+
+The **gain margin** tells how much more gain the loop can take before it becomes unstable. The **phase margin** tells how much more angle, and the **delay margin** how much more delay.
+
+### Design in other ways
+
+- Try: `design a lead compensator for 4/(s(s+2)) with phase margin 50`
+- Try: `discretize 1/(s(s+1)) with T = 1`
+- Try: `MPC for 2/(5s+1) with T = 0.5`
+- Try: `sensitivity of 4/(s(s+2))`
+
+The results hold for the model that you type. A real machine has limits, friction and noise, so test a controller with care before you use it.
 
 ## Mathematical modeling
 

@@ -159,6 +159,8 @@ Transforms: [engine/transforms](../src/engine/transforms) holds the Laplace and 
 
 Wavelets: [engine/wavelets](../src/engine/wavelets) holds the Wavelets page. `bank.ts` builds the filters of each wavelet from the roots of Daubechies' polynomial and has the discrete transform, its inverse, packets and pictures. `more.ts` has the transforms of lists, continuous wavelets, the chirp Z-transform and the Radon transform, on top of the fast transform of the signals engine. `formula.ts` has the rules for Hilbert, Mellin and Hankel transforms.
 
+Control: [engine/controls](../src/engine/controls) holds the Control page. `core.ts` has systems as polynomials and matrices, roots, exact time steps, loops with delays, margins and Riccati equations. `view.ts` turns them into facts and plots. `classic.ts` has models, stability, responses, frequency plots and root locus, `design.ts` the controllers, `digital.ts` systems in steps, `modern.ts` predictive control, Kalman filters and robust control, and `blocks.ts` reads and draws block diagrams, which [BlockChart.tsx](../src/ui/BlockChart.tsx) shows.
+
 A page that is a list of topics is entered once, in [engine/workbenches.ts](../src/engine/workbenches.ts). [engine/model/](../src/engine/model) is the newest example. A box with `slide` gets a slider, and `runLive` in [state/actions.ts](../src/state/actions.ts) solves again while it moves. The charts of the data table are prepared in [state/charts.ts](../src/state/charts.ts), without drawing, and drawn in [Dataviz.tsx](../src/ui/Dataviz.tsx).
 
 1. Add functions to the registry in [src/engine/functions.ts](../src/engine/functions.ts). They become available in the calculator, graphs, matrices and natural language.
