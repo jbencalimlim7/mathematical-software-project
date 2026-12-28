@@ -15,6 +15,7 @@ import { between, decades, PlotChart } from './Plot'
 import { Facts } from './form'
 import { Keyboard } from './GraphKeyboard'
 import { Spin, stepKey } from './Spin'
+import { BarsChart, ShapePad, SheetChart } from './Sheets'
 
 /** Numerical methods: one page for every topic, with the error and the convergence of each method. */
 export const Numerical = () => <Topics list={TOPICS} k="num" />
@@ -44,7 +45,7 @@ function Page({ topic }: { topic: Topic }) {
   // Another method answers the same question at once, so that methods are easy to compare
   const change = (k: string, v: string) => { put(k, v); if (shown?.answer && !shown.busy && k !== 'kind') go() }
   const old = !!shown && !shown.busy && !shown.live && shown.asked !== JSON.stringify(q)
-  const boxes = topic.boxes.filter(b => !b.when || b.when(q)), home = homeOf(id).workspace, plan = home !== 'numerical', now = useStore(s => s.workspace), here = spaceOf(now === 'optimize' ? now : home), theory = THEORY.includes(home), wide = (b: Box) => !!b.full || b.kind === 'lines' || b.kind === 'grid' || b.kind === 'area' || (b.kind === 'math' && (b.k === 'f' || b.k === 'g' || (theory && 'tFs'.includes(b.k)))), more = boxes.filter(b => b.more), maths = boxes.some(b => b.kind === 'math' || b.kind === 'lines')
+  const boxes = topic.boxes.filter(b => !b.when || b.when(q)), home = homeOf(id).workspace, plan = home !== 'numerical', now = useStore(s => s.workspace), here = spaceOf(now === 'optimize' ? now : home), theory = THEORY.includes(home), wide = (b: Box) => !!b.full || b.kind === 'lines' || b.kind === 'grid' || b.kind === 'area' || b.kind === 'shape' || (b.kind === 'math' && (b.k === 'f' || b.k === 'g' || (theory && 'tFs'.includes(b.k)))), more = boxes.filter(b => b.more), maths = boxes.some(b => b.kind === 'math' || b.kind === 'lines')
   const draw = (b: Box) => {
     const v = q[b.k]
     if (b.kind === 'lines') return <Lines key={b.k} label={b.label} each={b.each ?? 'Equation'} most={b.most ?? 6} value={v} put={x => put(b.k, x)} go={go} active={h => { active.current = h }} first={first} />
@@ -52,6 +53,7 @@ function Page({ topic }: { topic: Topic }) {
     if (b.kind === 'grid') return <label className="lab" key={b.k}>{b.label}<textarea className="field grid-in num" rows={Math.max(3, Math.min(12, v.split('\n').length + 1))} value={v} spellCheck={false} autoComplete="off" onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go() } }} /><span className="small dim">One row on each line, with commas between the numbers. You can also paste from a spreadsheet, or type the name of a stored matrix.</span></label>
     if (b.kind === 'area') return <label className="lab" key={b.k}>{b.label}<textarea className="field grid-in" rows={Math.max(2, Math.min(10, v.split('\n').length + 1))} value={v} spellCheck={false} autoComplete="off" autoCapitalize="off" onFocus={e => { typed.current = [b.k, e.target] }} onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go() } }} />{b.hint && <span className="small dim">{b.hint}</span>}</label>
     if (b.kind === 'choice') return <label className="lab" key={b.k}>{b.label}<select className="field" value={v} onChange={e => change(b.k, e.target.value)}>{b.options!.map(([o, t]) => <option key={o} value={o}>{t}</option>)}</select></label>
+    if (b.kind === 'shape') return <div className="stack" key={b.k}><ShapePad value={v} set={x => put(b.k, x)} /><label className="lab full">{b.label}<input className="field" value={v} placeholder={b.hint} spellCheck={false} autoComplete="off" onChange={e => put(b.k, e.target.value)} /></label></div>
     const input = <input className="field" value={v} placeholder={b.hint} inputMode={b.kind === 'whole' ? 'numeric' : undefined} spellCheck={false} autoComplete="off" autoCapitalize="off" onFocus={e => { typed.current = b.kind === 'text' ? [b.k, e.target] : null }} onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (b.kind === 'whole') stepKey(e, x => put(b.k, x), b.min, b.max) }} />
     const under = b.dials ? <Dials text={v} set={x => slide(b.k, x)} /> : null
     const box = <label className={b.full || b.kind === 'text' && home !== 'units' && (b.k === 'x' || b.k === 'y' || b.k === 'supply' || b.k === 'demand' || (id === 'ode' && b.k === 'start')) ? 'lab full' : 'lab'} key={b.k}>{b.k === 'n' && id === 'integral' ? COUNT[q.method] ?? b.label : b.label}{b.kind === 'whole' ? <Spin value={v} onChange={x => put(b.k, x)} min={b.min} max={b.max}>{input}</Spin> : input}</label>
@@ -144,7 +146,7 @@ function Answer({ a, old, move }: { a: NumAnswer; old: boolean; move: (k: string
     {a.blocks && <BlockChart b={a.blocks} onEdit={move} />}
     {a.scheme && <CircuitChart c={a.scheme} onEdit={a.scheme.box ? move : undefined} />}
     {a.diagram && <DiagramChart d={a.diagram} />}
-    <div className="charts">{a.pattern && <PatternChart p={a.pattern} />}{a.drawings?.map(d => <DrawingChart key={d.title} d={d} onMove={move} />)}{a.hues && <HuesChart h={a.hues} />}{a.region && <RegionChart r={a.region} />}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.fields?.map(f => <FieldChart key={f.title} f={f} />)}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
+    <div className="charts">{a.pattern && <PatternChart p={a.pattern} />}{a.drawings?.map(d => <DrawingChart key={d.title} d={d} onMove={move} />)}{a.hues && <HuesChart h={a.hues} />}{a.region && <RegionChart r={a.region} />}{a.sheets?.map(s => <SheetChart key={s.title} s={s} />)}{a.bars?.map(b => <BarsChart key={b.title} b={b} />)}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.fields?.map(f => <FieldChart key={f.title} f={f} />)}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
     {a.notes.map(n => <p key={n} className="small dim">{n}</p>)}
     {[...a.tables].reverse().map((t, i) => i ? <details key={t.title} className="num-more"><summary>{t.title}</summary><Rows t={t} /></details> : <section key={t.title} className="stack"><h3>{t.title}</h3><Rows t={t} /></section>)}
     {a.steps && !a.open && forms.length > 0 && <details className="num-more"><summary>Other ways to write the problem</summary><div className="stack">{forms}</div></details>}

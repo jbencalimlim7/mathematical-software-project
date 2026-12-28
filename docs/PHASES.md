@@ -10,9 +10,9 @@ The long-term goal is one mathematical environment in which every tool shares th
 | **2. 3D graphing, statistics and probability** | A 3D Graph section and a Statistics section | Done |
 | **3. Algebra, calculus, geometry and programs** | Interactive geometry, programs and a Math Box, and a Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, vector calculus, differential equations | Done |
 | **4. Numerical methods** | Root finders, interpolation, differentiation, quadrature, optimisation, ODE and PDE solvers, nonlinear least squares | Done |
-| **5. Engineering, transforms and specialized mathematics** | Subphases 5.1 to 5.23. Done: curve fitting, linear and nonlinear programming, the first part of advanced optimization, automata, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, specialized solvers, mathematical modeling, data visualization, engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems, electrical engineering, mechanical and civil engineering, chemical engineering | Started |
+| **5. Engineering, transforms and specialized mathematics** | Subphases 5.1 to 5.32. Done: curve fitting, linear and nonlinear programming, the first part of advanced optimization, automata, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, specialized solvers, mathematical modeling, data visualization, engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems, electrical engineering, mechanical and civil engineering, chemical engineering. Bayesian analysis, partial differential equations on 2D shapes, uncertainty and sensitivity. Next: the other tools for research, 5.27 to 5.32 | Started |
 | **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
-| **7. Workspace, export and public launch** | Sessions, panels, notebooks, reports, desktop packaging, search engine optimisation (SEO) | Planned |
+| **7. Workspace, export and public launch** | Research notebook, export to LaTeX, Python and R, sessions, panels, reports, desktop packaging, search engine optimisation (SEO) | Planned |
 
 Commit messages use these numbers: `phase 2: activity description`.
 
@@ -45,12 +45,12 @@ Shared expression engine, scientific calculator, graphing calculator, matrix wor
 - The page opens from the Features menu. It is not in the side bar at first, so that the side bar stays short.
 
 ### Phase 5: Engineering, transforms and specialized mathematics (started)
-The project owner set out this phase as subphases 5.1 to 5.21, and added 5.22 and 5.23 later. They are workbenches on the existing engine, not separate calculators: each one uses the shared expressions, variables, data table, graphs and words bar. The simpler ones come first, and what already exists is not built again. **The others start when the project owner asks for them.**
+The project owner set out this phase as subphases 5.1 to 5.21, and added 5.22 and 5.23 later, and then 5.24 to 5.32 for research in applied mathematics, statistics and computer science. They are workbenches on the existing engine, not separate calculators: each one uses the shared expressions, variables, data table, graphs and words bar. The simpler ones come first, and what already exists is not built again. **The others start when the project owner asks for them.**
 
 | Subphase | State | What exists | What is left |
 | --- | --- | --- | --- |
 | **5.1** Engineering units and dimensional analysis | Built | The Engineering Units page: more than 150 units with all prefixes, compound units, conversion tables, formulas with derivatives and integrals, dimensional checks that work out missing units, equations and systems, dimensionless groups, significant figures and engineering notation, constants with units, units of your own | Units inside matrices and lists, and in the other pages |
-| **5.2** Curve fitting and regression | **Done** | See below | Fits with several inputs and a formula of your own, Bayesian regression |
+| **5.2** Curve fitting and regression | **Done** | See below | Fits with several inputs and a formula of your own; Bayesian regression is in 5.24 |
 | **5.3** Interpolation and approximation | Partly there | Lagrange, divided difference and Neville tables, linear and quadratic interpolation, natural, not-a-knot and shape-preserving splines on the Numerical page | Clamped splines, Hermite, rational, trigonometric and scattered data; Chebyshev, Legendre, Fourier and minimax approximation |
 | **5.4** Linear programming | **Done** | See below | Revised simplex, presolve and scaling for large problems, cutting planes |
 | **5.5** Nonlinear programming | **Done** | See below | Whole numbers in nonlinear problems, trust regions |
@@ -68,10 +68,23 @@ The project owner set out this phase as subphases 5.1 to 5.21, and added 5.22 an
 | **5.17** Geometry and computational geometry | **Done** | See below, and Geometry | Constructions with ruler and compass as steps, solids that can be turned, curves on given surfaces in general, spheres and hulls for many points in space |
 | **5.18** Complex analysis | **Done** | See below | Analytic continuation along a path, Riemann surfaces, other branches than the principal one, Schwarz-Christoffel maps |
 | **5.19** Tensors and multivariable systems | **Done** | See below, and the Computer Algebra System | Sparse and very large arrays, tensors with symbols in general relativity beyond a given metric, partial differential equations with sensitivities |
-| **5.20** Advanced and specialized solvers | **Done** | See below | Hamilton-Jacobi equations, control with limits, dynamic programming with your own rule, theorem proving, partial differential equations in general; notebooks and LaTeX export are phase 7 |
-| **5.21** Integration, verification and final audit | Last | A gate after every phase | Workflows across all modules, export of every result, performance, audit report |
-| **5.22** Mathematical modeling | **Done** | See below | Models with chance (simulation of many runs), units in models |
+| **5.20** Advanced and specialized solvers | **Done** | See below | Hamilton-Jacobi equations, control with limits, dynamic programming with your own rule, theorem proving; partial differential equations on other shapes are in 5.25; notebooks and LaTeX export are phase 7 |
+| **5.21** Integration, verification and final audit | Last, after 5.32 | A gate after every phase | Workflows across all modules, export of every result, performance, audit report |
+| **5.22** Mathematical modeling | **Done** | See below | Units in models; models with chance (simulation of many runs) are in 5.26 |
 | **5.23** Data visualization | **Done** | See below | Maps, several charts on one sheet, reading spreadsheet files |
+| **5.24** Bayesian analysis | **Done** | See below | Mixtures and letters that are whole numbers in your own models |
+| **5.25** Partial differential equations on 2D shapes | **Done** | See below | Fast flow with inertia (Navier-Stokes), elasticity, shapes in three dimensions, triangles that become smaller by themselves where the error is large |
+| **5.26** Uncertainty and sensitivity | **Done** | See below | Uncertain inputs sent through the other pages; Sobol indices for inputs that go together |
+| **5.27** Dynamical systems | Partly there | Phase portraits and types of equilibrium points for two letters, cobwebs, and the logistic map | Bifurcation diagrams for maps and differential equations, Lyapunov exponents, Poincaré sections, limit cycles, basins of attraction, portraits in three dimensions, fractal dimension |
+| **5.28** Advanced statistical models | Planned | Linear, multiple and nonlinear regression, ridge, lasso and elastic net. The logistic fit there is a curve through numbers, not a model for yes-or-no results | Logistic, Poisson and other generalized linear models; mixed effects for groups and repeated measurements; survival analysis (Kaplan-Meier, log-rank, Cox); time series (parts, autocorrelation, exponential smoothing, ARIMA) with forecasts and their intervals |
+| **5.29** Study planning and resampling | Planned | Ten tests with p-values and confidence intervals | Sample size, power and effect size for each test, with power curves; bootstrap intervals and permutation tests; corrections for many tests (Bonferroni, Holm, Benjamini-Hochberg); comparisons after ANOVA (Tukey); tests based on ranks; random assignment to groups and simple designs of experiments |
+| **5.30** Machine learning workbench | Planned | Cross-validation in Curve fitting, singular values in the Matrix workbench, minimum search | Principal components; clustering (k-means, hierarchical, DBSCAN); nearest neighbors, naive Bayes, decision trees and forests, support vector machines, small neural networks; training and test sets, cross-validation, confusion matrix and ROC curve; pictures of the boundaries between classes |
+| **5.31** Algorithm lab | Partly there | The master theorem for divide and conquer, steps that can be played in Graph theory and Automata, and Programs | Sorting, searching, data structures and dynamic programming played step by step, with counts of comparisons and moves; your own programs traced line by line; time and steps measured for growing inputs, with the Big-O growth that fits best, marked as an estimate and not a proof |
+| **5.32** Logic and SAT solver | Partly there | Truth tables, normal forms, equivalence and arguments, with up to 14 letters | A SAT solver (DPLL with learned clauses) for many more letters, with an example when the conditions can all be true and the smallest set found that contradicts itself when they cannot; DIMACS files; limits on whole numbers; puzzles, coloring and schedules turned into conditions |
+
+**Suggested order for the research features.** The project owner can change it.
+1. **Research notebook and export**, from phase 7. They make every page that exists more useful for research, so they can start before the rest of phase 7.
+2. The others, 5.27 to 5.32, in the order of their numbers. Bayesian analysis (5.24), partial differential equations on 2D shapes (5.25), and uncertainty and sensitivity (5.26) are done.
 
 **What was built first** (5.2, 5.4, 5.5 and part of 5.6):
 - **Curve fitting**, on the Fit page of Statistics: eleven curves beside the line and the polynomial, among them Gaussian, rational and two lines that meet; weights, two robust methods, errors in x, limits on letters; ridge, lasso and elastic net with cross-validation; confidence and prediction bands; four tests of the residuals; sliders for the letters; and a comparison of all shapes that never rests on R² alone.
@@ -101,11 +114,27 @@ The project owner set out this phase as subphases 5.1 to 5.21, and added 5.22 an
 - **Mathematical modeling**, nine topics with sliders that change the answer while they move: growth and cooling, throwing and falling, springs and pendulums, epidemics, two species, tanks and medicine, Markov chains and age groups, waiting lines and stock, and a model of your own with a comparison of values, a table of what matters most, and a fit to data.
 - **Data visualization**, twelve kinds of chart from the shared data table, which now takes names and dates as well: bars, lines, areas, points, bubbles, shares, histograms, box plots, correlations, heat maps, Pareto and waterfall. Every chart has a table of its numbers and can be saved as a picture.
 
+**What was built sixth** (5.24, 5.25 and 5.26), three pages in the Advanced menu:
+- **Bayesian Analysis**: shares, averages, rates and several kinds with exact posteriors and priors of your own; regression with bands and predictions; models that you write with 19 laws, solved by Hamiltonian (NUTS) or Metropolis sampling, with trace plots, R-hat, effective sample size and checks against new data; Bayes factors, choice of columns, and leave-one-out scores.
+- **Equations on 2D Shapes**: a drawing pad, holes, and finite elements with six points on each triangle; steady states, heat and diffusion with flow and reactions, waves, tones, slow flow of liquids, and one or two equations of your own; fixed, flux and mixed edges; moving pictures; an error from two coarser meshes.
+- **Uncertainty and Sensitivity**: inputs with any law through formulas by Monte Carlo or Latin hypercube, also with correlations; Sobol indices, Morris screening and tornado charts; bands around models over time; single events, equations with noise, and steps with random numbers.
+
 ### Phase 6: Tutor and richer input
 An optional language model that emits `Intent` objects, hints, practice problems, answer checking, handwriting, image and voice input.
 
 ### Phase 7: Workspace, export and public launch
-Several sessions and tabs, split and floating panels, notebooks, LaTeX and PDF reports, custom shortcuts and toolbars, desktop packaging.
+Several sessions and tabs, split and floating panels, a research notebook, export, custom shortcuts and toolbars, desktop packaging.
+
+**Research notebook** (planned, first in the suggested order above)
+- Text, formulas, calculations, data, graphs and results of any page together on one page, in an order that you choose.
+- Each result keeps its inputs, its settings and the starting number of its random numbers, so that it can be run again with the same outcome. When an input changes, the results that depend on it are marked or worked out again.
+- Notebooks are saved as files that can be opened on another computer. Now the session is saved in one browser only.
+
+**Export** (planned, together with the notebook)
+- **There now:** LaTeX for single answers in UltraCalc and the Computer Algebra System, PNG, SVG and PDF for 2D graphs, PNG for other charts and 3D, CSV for data.
+- **LaTeX** for the answers, working and tables of every page, and a whole notebook as a LaTeX or PDF report.
+- **Python and R code** that repeats a calculation, a fit, a test or a chart, with a clear message where a feature has no counterpart.
+- **Figures for papers:** SVG and PDF for every chart, with a chosen width, font size and resolution, and colors that also work in print.
 
 **Public launch and SEO** come last, when the project owner says the app is ready to be found. Until then `index.html` carries a `noindex` tag, which asks search engines not to list the site. Anyone with the link can still open it.
 - Remove the `noindex` tag.
@@ -135,6 +164,7 @@ Several sessions and tabs, split and floating panels, notebooks, LaTeX and PDF r
 | Natural language is a **deterministic grammar** first. A language model comes later and is optional. | It works offline and is testable, and it cannot invent a number. |
 | Automata came first in phase 5. | Requested by the project owner. They are part of discrete mathematics and need no other part of that phase. |
 | Curve fitting and optimization came next, before units and transforms. | Requested by the project owner, to begin with the simpler subphases. |
+| Research features joined as 5.24 to 5.32, with the notebook and export described in phase 7. | Requested by the project owner. Each one was compared with the plan and the code first, so only the missing parts are listed. |
 | SEO waits for the end of phase 7. | Requested by the project owner. The site is online, but should not appear in searches while features are still being added. |
 | Algebra and calculus come before the tutor. | A tutor can only explain steps that an engine can produce. |
 | The final audit is a gate at the end of **every** phase. | Errors in a shared engine spread to everything above it. |

@@ -22,6 +22,7 @@ import { shapes } from './shapes'
 import { special } from './special'
 import { charts } from './charts'
 import { modeling } from './modeling'
+import { research } from './research'
 import { laplace } from './laplace'
 import { signals } from './signals'
 import { circuits } from './circuits'
@@ -100,6 +101,8 @@ export function interpret(input: string, ctx: NlContext): Intent {
     parse(w, n)
     return w
   }
+  const study = research(s)
+  if (study) return study
   const best = optimize(s, read, ctx.scope)
   if (best) return best
   const method = numerical(s, read)

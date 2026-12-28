@@ -85,7 +85,7 @@ export function statistics(s: string, columns: string[]): Intent | null {
   if (/\bproportions?\b.*\btest\b|\btest\b.*\bproportions?\b/.test(low)) return test(/\btwo\b/.test(low) ? 'prop2' : 'prop', 'Test of proportions')
   if (/\bf[\s-]test\b/.test(low)) return test('var', 'F-test of two variances')
   if (/\b(?:t|z|hypothesis|significance)[\s-]?tests?\b/.test(low)) { const mu = /\b(?:mean|average|against|equals?|equal to|is|than)\s+(-?\d+(?:\.\d+)?)\b/.exec(low)?.[1], z = /\bz[\s-]?test/.test(low); return named.length > 1 || /\btwo\b/.test(low) ? test('two', 'Two-sample t-test') : test('mean', z ? 'z-test of one mean' : 't-test of one mean', { ...(mu && { mu0: mu }), known: z ? '1' : '' }) }
-  if (/\b(?:bayes'?s?|bayesian)\b/.test(low)) return go({ tab: 'prob', prob: 'bayes' }, "Bayes' theorem")
+  if (/\bbayes'?s?\b/.test(low)) return go({ tab: 'prob', prob: 'bayes' }, "Bayes' theorem")
   if (/^(?:conditional probability|two events|venn diagram)$/.test(low)) return go({ tab: 'prob', prob: 'events' }, 'Probability of two events')
   if (/^expected value$/.test(low)) return go({ tab: 'prob', prob: 'expect' }, 'Expected value')
   return distribution(s, low)

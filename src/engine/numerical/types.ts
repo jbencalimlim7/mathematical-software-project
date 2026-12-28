@@ -1,13 +1,19 @@
 /** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
-export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId | SignalId | LaplaceId | WaveletId | ControlId | CircuitId | MechId | CivilId | ChemId
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId | SignalId | LaplaceId | WaveletId | ControlId | CircuitId | MechId | CivilId | ChemId | BayesId | Pde2Id | UnsureId
 /** The pages that are lists of topics, as in workbenches.ts. */
-export type BenchId = 'units' | 'signals' | 'transforms' | 'wavelets' | 'control' | 'circuits' | 'mechanics' | 'civil' | 'chemical' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
+export type BenchId = 'bayes' | 'pde2' | 'uncertain' | 'units' | 'signals' | 'transforms' | 'wavelets' | 'control' | 'circuits' | 'mechanics' | 'civil' | 'chemical' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
 /** The topics of the Engineering Units page. */
 export type UnitId = 'uconvert' | 'uwork' | 'ucheck' | 'usolve' | 'ugroups' | 'udigits' | 'ulist'
 /** The topics of the Civil Engineering page. */
 export type CivilId = 'beam' | 'truss' | 'section' | 'bending' | 'column' | 'survey' | 'ground' | 'water'
 /** The topics of the Chemical Engineering page. */
 export type ChemId = 'moles' | 'reaction' | 'solution' | 'rate' | 'reactor' | 'network' | 'realgas' | 'phase' | 'equil' | 'balance' | 'enthalpy' | 'distill' | 'absorb' | 'drying' | 'diffuse'
+/** The topics of the Bayesian Analysis page. */
+export type BayesId = 'bshare' | 'bmean' | 'brate' | 'bcount' | 'bline' | 'bown' | 'bversus'
+/** The topics of the page for partial differential equations on 2D shapes. */
+export type Pde2Id = 'psteady' | 'pheat' | 'pwave' | 'pmodes' | 'pflow' | 'pown'
+/** The topics of the Uncertainty page. */
+export type UnsureId = 'uspread' | 'usens' | 'ucurve' | 'uchance'
 /** The topics of the Mechanical Engineering page. */
 export type MechId = 'forces' | 'friction' | 'energy' | 'moving' | 'turning' | 'vibration' | 'strain' | 'torsion' | 'heat' | 'gas' | 'engine' | 'steam' | 'pressure' | 'pipeflow'
 /** The topics of the Electrical Engineering page. */
@@ -41,7 +47,7 @@ export type ComplexId = 'cderiv' | 'cpicture' | 'csingular' | 'cseries' | 'conto
 export interface NumQuery { topic: TopicId; fields: Record<string, string> }
 /** `main` is the chosen method, `other` the one it is compared with, and `true` a reference. */
 export interface Series { name: string; points: [number, number][]; look: 'main' | 'other' | 'true' | 'third'; dots?: boolean; line?: boolean; /** A line from zero up to each point, for a sequence. */ stem?: boolean; /** A color of the set for many series, from 0 to 7, in place of the one of its look. */ hue?: number }
-export interface Plot { title: string; xLabel: string; yLabel?: string; logX?: boolean; logY?: boolean; whole?: boolean; /** Show every height, also a single high peak. */ full?: boolean; /** Shade between the first line and zero. */ area?: boolean; series: Series[]; note?: string }
+export interface Plot { title: string; xLabel: string; yLabel?: string; logX?: boolean; logY?: boolean; whole?: boolean; /** Show every height, also a single high peak. */ full?: boolean; /** Shade between the first line and zero. */ area?: boolean; series: Series[]; /** Shaded bands behind the lines, as x, low and high. */ bands?: { name: string; points: [number, number, number][]; hue?: number }[]; note?: string }
 /** A cell is text, or a number with the digits that make sense for its column. */
 export interface Table { title: string; head: string[]; digits: number[]; rows: (string | number)[][]; note?: string; /** The row of the chosen method. */ chosen?: number }
 /** Values of a function of two letters on a grid, `z[j][i]` at `x[i]`, `y[j]`, with the path of a search. */
@@ -63,6 +69,10 @@ export interface Hues { title: string; box: [number, number, number, number]; n:
 export interface Blocks { title: string; w: number; h: number; nodes: { kind: 'in' | 'sum' | 'block' | 'out'; at: [number, number]; w: number; h: number; top: string; bottom?: string; line?: number }[]; wires: { p: [number, number][]; sign?: '+' | '−'; name?: string }[]; box: string; lines: string[] }
 /** A drawn circuit. Each part has a symbol, and `line` is the line of the box from which it comes. */
 export interface Scheme { title: string; w: number; h: number; parts: { k: string; at: [number, number]; /** Degrees, clockwise. */ turn: number; name: string; value: string; line: number; pins?: string[]; down?: boolean }[]; wires: [number, number][][]; dots: [number, number][]; tags: { at: [number, number]; text: string }[]; grounds: [number, number][]; box: string; lines: string[] }
+/** Bars that lie on their side, from one value to another around a base. `more` is a pale bar behind it. */
+export interface Bars { title: string; what: string; base: number; rows: { name: string; from: number; to: number; more?: number; tip: string }[]; legend: [string, string]; note?: string }
+/** Values on triangles that fill a shape, in one picture or in several with a slider. */
+export interface Sheet { title: string; /** x and y of every point, one after the other. */ xy: number[]; /** Three points for each triangle. */ tri: number[]; /** Two points for each piece of the border. */ rim: number[]; frames: { name: string; z: number[]; arrows?: [number, number, number, number][] }[]; /** What the slider changes. */ slider: string; /** What the values are called. */ what: string; /** Zero has the color of the page, with one color above it and one below it. */ signed?: boolean; /** Every picture has its own scale. */ own?: boolean; tags?: { at: [number, number]; text: string }[]; marks?: { at: [number, number]; text: string }[]; note?: string }
 /** A solution that changes with time, one list of values for each time. */
 export interface Film { title: string; x: number[]; t: number[]; u: number[][]; xLabel: string; note?: string }
 export interface Fact { name: string; value: string | number; digits?: number; tip?: string; /** LaTeX to show in place of the value. */ tex?: string }
@@ -79,7 +89,7 @@ export interface NumAnswer {
   /** How far off the result is. `known` compares with an exact value, and `estimated` does not. */
   error: { value: number; relative: number | null; kind: 'known' | 'estimated' } | null
   facts: Fact[]; notes: string[]; warnings: string[]
-  plots: Plot[]; tables: Table[]; field?: Field; /** More pictures, such as a signal before and after. */ fields?: Field[]; film?: Film; region?: Region; proof?: Proof; pattern?: Pattern; diagram?: Diagram; drawings?: Drawing[]; hues?: Hues; blocks?: Blocks; scheme?: Scheme
+  plots: Plot[]; tables: Table[]; field?: Field; /** More pictures, such as a signal before and after. */ fields?: Field[]; film?: Film; sheets?: Sheet[]; bars?: Bars[]; region?: Region; proof?: Proof; pattern?: Pattern; diagram?: Diagram; drawings?: Drawing[]; hues?: Hues; blocks?: Blocks; scheme?: Scheme
   /** The tables of a method that works by hand, in their order. */
   steps?: Table[]
   /** The formulas of the facts are part of the way, so they are not folded away. */

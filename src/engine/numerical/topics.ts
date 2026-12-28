@@ -12,8 +12,8 @@ import type { TopicId } from './types'
 export type Fields = Record<string, string>
 export interface Box {
   k: string; label: string
-  /** `math` takes textbook input, `lines` one equation on each line, `grid` rows of numbers, `area` plain text on several lines, and `whole` a whole number with arrows. */
-  kind: 'math' | 'lines' | 'grid' | 'whole' | 'number' | 'text' | 'choice' | 'area'
+  /** `math` takes textbook input, `lines` one equation on each line, `grid` rows of numbers, `area` plain text on several lines, `whole` a whole number with arrows, and `shape` the corners of a shape that can be drawn. */
+  kind: 'math' | 'lines' | 'grid' | 'whole' | 'number' | 'text' | 'choice' | 'area' | 'shape'
   or: string; hint?: string; min?: number; max?: number
   options?: [string, string][]
   /** Kept under "More settings". */

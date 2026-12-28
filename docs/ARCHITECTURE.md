@@ -169,6 +169,12 @@ Mechanical and Civil: [engine/mechanics](../src/engine/mechanics) holds both pag
 
 Chemical: [engine/chemistry](../src/engine/chemistry) holds the page. `chem.ts` lists the topics. `elements.ts` reads formulas, `reactions.ts` balances with exact numbers, and `basics.ts` has moles, yields, solutions and pH. `kinetics.ts` has rates, reactors and the stiff solver for several reactions, `states.ts` the cubic equations and phase equilibrium, `thermo.ts` heats and equilibrium of reactions, `flows.ts` the flowsheet, `columns.ts` distillation, absorption, extraction, drying and diffusion, and `data.ts` the tables.
 
+Bayesian analysis: [engine/bayes](../src/engine/bayes) holds the page. `laws.ts` has the laws with their slopes and quantiles, `basic.ts` the exact posteriors, `line.ts` regression and Bayes factors, `own.ts` reads and fits models that a person writes, and `mcmc.ts` has the samplers and the checks of the draws.
+
+Equations on 2D shapes: [engine/pde2](../src/engine/pde2) holds the page. `mesh.ts` fills shapes with triangles, `fem.ts` builds and solves the equations, `read.ts` reads shapes and edges and makes the pictures, `solve.ts` has the topics in one unknown and own equations, and `flow.ts` slow liquids. The answer carries `sheets`, which [Sheets.tsx](../src/ui/Sheets.tsx) paints. The drawing pad is there too.
+
+Uncertainty and sensitivity: [engine/unsure](../src/engine/unsure) holds the page. `inputs.ts` reads inputs and formulas and makes even points, `spread.ts` has runs through formulas and the sensitivity methods, and `curves.ts` models over time and with chance. The typed requests of all three pages are in [research.ts](../src/nl/research.ts).
+
 A page that is a list of topics is entered once, in [engine/workbenches.ts](../src/engine/workbenches.ts). [engine/model/](../src/engine/model) is the newest example. A box with `slide` gets a slider, and `runLive` in [state/actions.ts](../src/state/actions.ts) solves again while it moves. The charts of the data table are prepared in [state/charts.ts](../src/state/charts.ts), without drawing, and drawn in [Dataviz.tsx](../src/ui/Dataviz.tsx).
 
 1. Add functions to the registry in [src/engine/functions.ts](../src/engine/functions.ts). They become available in the calculator, graphs, matrices and natural language.

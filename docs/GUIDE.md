@@ -62,6 +62,9 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Civil | Civil engineering: beams, trusses, frames, sections, columns, surveying, earthworks and channels | Engineering menu |
 | Chemical | Chemical engineering: reactions, solutions, reactors, real gases, equilibrium, mass and energy balances, distillation, extraction, drying and diffusion | Engineering menu |
 | Modeling | Mathematical modeling: growth, motion, epidemics, waiting lines and your own equations, with sliders | Advanced menu |
+| Bayes | Bayesian analysis: shares, averages, rates, regression, your own models with MCMC, and comparison of models | Advanced menu |
+| Uncertainty | Uncertainty and sensitivity: random inputs through a formula or a model, and what matters most | Advanced menu |
+| Shapes and PDEs | Equations on 2D shapes: heat, waves, tones and slow flow on a shape that you draw | Advanced menu |
 | Numbers | Number theory: primes, remainders, whole-number equations | Advanced menu |
 | Networks | Graph theory: draw nodes and edges, find paths, trees and flows | Advanced menu |
 | Discrete | Counting, recurrences, proofs, logic, sets and orders | Advanced menu |
@@ -89,7 +92,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 | Menu | What is in it |
 |---|---|
 | Features | Every part of the app, and the page **All features** |
-| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
+| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, Bayesian analysis, uncertainty and sensitivity, equations on 2D shapes, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
 | Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems, electrical engineering, mechanical engineering, civil engineering, chemical engineering |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
@@ -1772,6 +1775,169 @@ These are models for learning. The epidemic and medicine models are too simple f
 5. To fit the model to measurements, paste them under **Data to compare with**, and name the letters to find.
 
 The table **What matters most** says how much the result moves when a letter grows by 1%. The search for letters starts from the values that you typed, so start near a sensible value.
+
+## Bayesian analysis
+
+Bayesian analysis starts with what you believe before the data, adds the data, and says what you can believe afterward. Open it from the **Advanced** menu.
+
+### Do your first Bayesian estimate
+
+1. Open **Advanced**, then **Bayesian Analysis**, and choose **Proportions**.
+2. Enter the successes and the tries, such as 18 and 25.
+3. Choose what you know **before the data**. The first choice says very little. With **my own** you give a beta prior: `a` counts like successes seen before, and `b` like failures.
+4. Select **Calculate**. You get the interval that holds the true share with a chance of 95%, a picture before and after the data, and a prediction for new tries.
+
+- Try: `credible interval for 18 of 25`
+- Try: `Bayesian A/B test 120 of 1000 and 150 of 1000`
+- Try: `Bayesian mean of 5.1, 4.9, 5.6, 5.8`
+
+### Which Bayesian topic?
+
+| You want to | Topic | How it is solved |
+|---|---|---|
+| Know a share, or compare two shares | Proportions | Formula |
+| Know an average and the next value, or compare two groups | Averages | Formula |
+| Know how often something happens | Rates | Formula |
+| Know the shares of three or more kinds | Several kinds | Formula, and random draws for the largest one |
+| Draw a line or a curve through data | Regression | Formula |
+| Use letters with priors of your own | Your own model | Random draws (MCMC) |
+| Choose between models, columns or a difference | Compare models | Formula or random draws |
+
+### Write your own Bayesian model
+
+Write one letter on each line. The sign `~` means "follows this law", and `=` defines a shorter name.
+
+```
+a ~ normal(0, 20)
+b ~ normal(0, 10)
+s ~ halfnormal(5)
+m = a + b x
+y ~ normal(m, s)
+```
+
+Below it, put the data with names above the columns. A name in the data, here `x` and `y`, is a column. Every other letter is unknown and is found.
+
+| You write | What it means |
+|---|---|
+| `normal(m, s)` | Mean and standard deviation |
+| `studentt(3, m, s)` | Like normal, but values far off count less |
+| `poisson(r)`, `binomial(n, p)` | Counts |
+| `z[school] ~ normal(0, 1)` | One letter for each name in the column `school` |
+| `if(x > 3, a, b)` | Two cases. Choose **Metropolis** as the method for these |
+
+Other laws are cauchy, laplace, logistic, uniform, triangular, lognormal, exponential, gamma, invgamma, beta, halfcauchy, weibull, bernoulli and negbinomial.
+
+In **Questions about the letters** you can ask for a chance, such as `b > 0`, or for a formula, such as `a + 10b`.
+
+### Can I trust the draws?
+
+| Sign | Good | What to do otherwise |
+|---|---|---|
+| R-hat | Below 1.01 | More draws, or tighter priors |
+| Independent draws | More than 400 | More draws |
+| The way of the chains | All chains cover the same range | Look for a letter that the data do not decide |
+| Paths that went wrong | None, or a few | Write groups as `mu + tau z[group]` with `z ~ normal(0, 1)` |
+
+The page warns you when one of these signs is bad. New data from the model is drawn next to your data, so that you can see whether the model fits.
+
+## Equations on 2D shapes
+
+Heat in a plate, waves in a room, a substance in a stream: these are partial differential equations. Here you draw a shape, and the page fills it with triangles and solves the equation on it (finite elements). Open it from the **Advanced** menu.
+
+### Solve your first equation on a shape
+
+1. Open **Advanced**, then **Equations on 2D Shapes**, and choose **Steady state**.
+2. Choose a shape. With **My own, with corners** a drawing pad opens. Drag a corner to move it, or click a side to add one. The arrow keys also move a corner, and **Remove this corner** deletes it.
+3. Add holes if you need them, one on each line, such as `disk 1, 0.5, 0.2`.
+4. Write one rule for each edge, and select **Solve**.
+
+You get a picture in colors. Move over it to read values. **Triangles** shows the mesh. For equations in time, the slider and the play button show how the answer moves.
+
+- Try: `Poisson equation on a disk with source 1`
+- Try: `heat equation on a 2 by 1 rectangle`
+- Try: `vibrations of an L-shaped drum`
+
+### Rules for the edges
+
+A rectangle has the edges `left`, `right`, `top` and `bottom`. A shape with corners has numbers, which you see in the picture. A disk has `edge`, and holes are `hole 1`, `hole 2` and so on. `all` means every edge.
+
+| You write | What it means |
+|---|---|
+| `left: u = 20` | A fixed value. It can use `x`, `y` and `t` |
+| `1, 3: flux = 5` | This much flows in |
+| `right: mixed 5, 10` | 5 (10 − u) flows in, as with air of 10 degrees |
+| `top: insulated` | Nothing passes. An edge without a rule does the same |
+| `left: flow = 4y(1 - y), 0` | Only for liquids: the speed to the right and up |
+| `left: pressure = 8`, `right: open` | Only for liquids |
+
+### Which equation topic?
+
+| You want to | Topic |
+|---|---|
+| Find the final temperature, or a substance at rest, also with flow and reactions | Steady state |
+| Follow heat or a substance in time | Heat and diffusion in time |
+| Follow waves, with damping | Waves |
+| Find the tones of a drum or a room | Vibrations and tones |
+| See slow liquids in channels and around bodies, with forces | Slow flow of liquids |
+| Write one or two equations yourself | Your own equations |
+
+In your own equations, `lap(u)` is the Laplacian, `u_x` and `u_y` are slopes, and `u_t` or `u_tt` is the change in time. An example is `u_t = 0.002 lap(u) + u - u^3`.
+
+### How exact is it?
+
+Every answer has an estimated error. The page solves the problem again with larger triangles and compares. If the error is too large, open **More settings** and ask for more triangles or more steps. Sharp corners that point inward and values that jump at a corner need more triangles.
+
+**Slow flow** leaves out the inertia of the liquid. Give the density, and the page tells you whether that is allowed.
+
+## Uncertainty and sensitivity
+
+Measured values are never exact. This page sends inputs with their spread through a formula or a model, many times, and shows what comes out. Open it from the **Advanced** menu.
+
+### Send your first inputs through a formula
+
+1. Open **Advanced**, then **Uncertainty and Sensitivity**, and choose **Through a formula**.
+2. Write each input with its law, one on each line.
+3. Write the formula, and select **Run**.
+
+| You write | What it means |
+|---|---|
+| `a = 10 ± 0.2` | Normal, with the standard deviation 0.2 |
+| `a ~ normal(10, 0.2)` | The same |
+| `b ~ uniform(2, 3)` | Every value from 2 to 3 is equally likely |
+| `c ~ triangular(18, 20, 25)` | Lowest, most likely and highest value |
+| `k = 5` | An exact value |
+
+You get the mean, the spread, percentiles, and the chance of passing a limit such as `y > 5`. The page also gives the quick rule for small errors, and tells you when that rule is wrong for your formula.
+
+- Try: `uncertainty of a b with a = 10 ± 0.5 and b ~ uniform(2, 3)`
+- Try: `Sobol indices of x y^2 with x ~ normal(1, 0.1), y ~ normal(2, 0.1)`
+- Try: `tornado chart`
+
+**Latin hypercube** spreads the runs evenly, so fewer runs give the same accuracy. If two inputs go together, write their correlation, such as `a, b: 0.6`.
+
+### What matters most
+
+| Method | What it tells you | Use it when |
+|---|---|---|
+| Sobol indices | The share of the spread that comes from each input, alone and together with others | You want the full answer |
+| Morris screening | Which inputs hardly matter | You have many inputs |
+| Tornado chart | The change when one input goes from low to high | You want a simple picture |
+
+### Models over time
+
+Choose **Models over time**, write the equations, and give letters or start values a law, such as `r ~ normal(0.5, 0.05)` and `x(0) ~ uniform(4, 6)`. The curve gets bands that hold half and 95% of the runs. Another picture shows which input matters at each time. You can add measured values.
+
+### Models with chance inside
+
+| Method | You write | Example |
+|---|---|---|
+| Single events | What changes, and how often | `x -> 2x, 0.5 x` |
+| Equations with noise | `noise` with its size | `x' = 2 - x + 0.5 noise` |
+| Steps with random numbers | Letters that are drawn in every step | `x(n+1) = x + z` with `z ~ normal(0, 1)` |
+
+In **Chance that this happens** you can ask for an event, such as `x = 0`. You get its chance and the mean time until then.
+
+All random runs begin from a start number. The same number gives the same runs. Change it in **More settings** to see how much the answer moves.
 
 ## Data visualization
 
