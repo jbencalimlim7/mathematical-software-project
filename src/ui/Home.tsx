@@ -35,6 +35,8 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
   { name: 'Data and chance', about: 'Results in plain words, from a table that you type or import.', list: [
     { id: 'stats', about: 'Averages, spread, charts, ten tests and twelve distributions.', try: 'histogram of score' },
     { id: 'stats', name: 'Curve fitting', about: 'Thirteen shapes or your own formula, robust and weighted fits, ridge and lasso, and a fair comparison of all shapes.', go: () => { S().fill({ tab: 'fit' }); S().set({ workspace: 'stats' }) }, try: 'compare linear and nonlinear regression' },
+    { id: 'statmodels', about: 'Logistic and Poisson regression, mixed effects for groups, survival curves and the Cox model, and time series with forecasts.', try: 'forecast 12, 15, 14, 18, 21, 20, 24, 27, 26, 31' },
+    { id: 'study', about: 'How many values you need, how large an effect is, rank tests, Tukey, corrections for many tests, bootstrap and permutation, and random plans.', try: 'sample size for difference 5 and standard deviation 8' },
     { id: 'bayes', about: 'What your data say about shares, averages, rates and lines, with priors and credible intervals. Write your own model and let MCMC solve it.', try: 'credible interval for 18 of 25' },
     { id: 'uncertain', about: 'Send inputs that are not known exactly through a formula or a model, see the spread, and find out which input matters most.', try: 'uncertainty of a b with a = 10 ± 0.5, b ~ uniform(2, 3)' },
     { id: 'charts', about: 'Import or type a table and draw bars, lines, areas, bubbles, shares, heat maps and more. Every chart can be saved as a picture.', try: 'bar chart of score' },
@@ -53,6 +55,7 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
   ] },
   { name: 'Advanced mathematics and programs', about: 'Workbenches for planning, theory and your own methods.', list: [
     { id: 'modeling', about: 'Growth, motion, springs, epidemics, species, tanks, medicine and waiting lines, or your own equations. Move a slider and watch the answer change.', try: 'epidemic with R0 = 3 and 10 days sick' },
+    { id: 'dynamics', about: 'Bifurcation diagrams, Lyapunov exponents, Poincaré sections, basins of attraction, fractals, and paths in space that you can turn.', try: 'bifurcation diagram of x(n+1) = r x (1 - x) for r from 2.8 to 4' },
     { id: 'pde2', about: 'Draw a shape, set its edges, and solve heat, waves, diffusion, slow flow or your own equations on it. The answer moves in time and comes with its error.', try: 'Poisson equation on an L shape with source 1' },
     { id: 'optimize', name: 'Linear programming', about: 'The best value under straight limits, with the region, every tableau and shadow prices.', go: () => openNumerical('linear'), try: 'maximize 3x + 5y subject to x <= 4, 2y <= 12, 3x + 2y <= 18' },
     { id: 'optimize', name: 'Whole-number programming', about: 'Whole numbers and yes-or-no choices, solved by branch and bound.', go: () => openNumerical('integer'), try: 'maximize 8x + 11y subject to 5x + 7y <= 17 and x, y are whole numbers' },
@@ -74,9 +77,9 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
 const BOXES: { tone: string; list: [Workspace, string][] }[] = [
   { tone: 'var(--p0)', list: [['calculator', 'Calculator'], ['cas', 'Solver'], ['matrix', 'Linear algebra'], ['numerical', 'Step by step']] },
   { tone: 'var(--p2)', list: [['graph', 'Curves'], ['graph3d', 'Surfaces'], ['geometry', 'Figures']] },
-  { tone: 'var(--p5)', list: [['stats', 'Data and tests'], ['bayes', 'What data say'], ['uncertain', 'Random inputs'], ['charts', 'Pictures of data'], ['mathbox', 'Experiments']] },
+  { tone: 'var(--p5)', list: [['stats', 'Data and tests'], ['statmodels', 'Regression and forecasts'], ['study', 'Plans and resampling'], ['bayes', 'What data say'], ['uncertain', 'Random inputs'], ['charts', 'Pictures of data'], ['mathbox', 'Experiments']] },
   { tone: 'var(--p3)', list: [['units', 'Convert and check'], ['signals', 'Spectra and filters'], ['transforms', 'Poles and zeros'], ['wavelets', 'Scales and pictures'], ['control', 'Loops and tuning'], ['circuits', 'Circuits and power'], ['mechanics', 'Forces, heat and flow'], ['civil', 'Beams and trusses'], ['chemical', 'Reactions and balances']] },
-  { tone: 'var(--p4)', list: [['modeling', 'Real situations'], ['pde2', 'Heat, waves and flow'], ['optimize', 'Best values'], ['numbers', 'Primes and more'], ['networks', 'Graph theory'], ['discrete', 'Count and prove'], ['shapes', 'Points and solids'], ['complex', 'Residues and more'], ['tensors', 'Curvature and stress'], ['abstract', 'Groups and fields'], ['special', 'Finance, codes, control'], ['automata', 'Machines'], ['programs', 'Your own code']] },
+  { tone: 'var(--p4)', list: [['modeling', 'Real situations'], ['dynamics', 'Chaos and fractals'], ['pde2', 'Heat, waves and flow'], ['optimize', 'Best values'], ['numbers', 'Primes and more'], ['networks', 'Graph theory'], ['discrete', 'Count and prove'], ['shapes', 'Points and solids'], ['complex', 'Residues and more'], ['tensors', 'Curvature and stress'], ['abstract', 'Groups and fields'], ['special', 'Finance, codes, control'], ['automata', 'Machines'], ['programs', 'Your own code']] },
 ]
 const LIVE = ['integral(x*e^x, x, 0, 1)', 'solve(x^2 = 5x - 6, x)', 'sqrt(8) + sqrt(18)', 'diff(x^2*sin(x), x)']
 const WORDS = ['what is 15% of 240', 'derivative of x^2 sin x', 'solve x + y = 3 and x - y = 1', 'area between x^2 and x + 2', 'convert 5 miles to km']

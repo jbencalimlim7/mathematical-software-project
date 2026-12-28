@@ -15,6 +15,7 @@ import { between, decades, PlotChart } from './Plot'
 import { Facts } from './form'
 import { Keyboard } from './GraphKeyboard'
 import { Spin, stepKey } from './Spin'
+import { OrbitChart, RasterChart } from './Rasters'
 import { BarsChart, ShapePad, SheetChart } from './Sheets'
 
 /** Numerical methods: one page for every topic, with the error and the convergence of each method. */
@@ -146,7 +147,7 @@ function Answer({ a, old, move }: { a: NumAnswer; old: boolean; move: (k: string
     {a.blocks && <BlockChart b={a.blocks} onEdit={move} />}
     {a.scheme && <CircuitChart c={a.scheme} onEdit={a.scheme.box ? move : undefined} />}
     {a.diagram && <DiagramChart d={a.diagram} />}
-    <div className="charts">{a.pattern && <PatternChart p={a.pattern} />}{a.drawings?.map(d => <DrawingChart key={d.title} d={d} onMove={move} />)}{a.hues && <HuesChart h={a.hues} />}{a.region && <RegionChart r={a.region} />}{a.sheets?.map(s => <SheetChart key={s.title} s={s} />)}{a.bars?.map(b => <BarsChart key={b.title} b={b} />)}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.fields?.map(f => <FieldChart key={f.title} f={f} />)}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
+    <div className="charts">{a.orbits?.map(o => <OrbitChart key={o.title} o={o} />)}{a.rasters?.map(q => <RasterChart key={q.title} r={q} />)}{a.pattern && <PatternChart p={a.pattern} />}{a.drawings?.map(d => <DrawingChart key={d.title} d={d} onMove={move} />)}{a.hues && <HuesChart h={a.hues} />}{a.region && <RegionChart r={a.region} />}{a.sheets?.map(s => <SheetChart key={s.title} s={s} />)}{a.bars?.map(b => <BarsChart key={b.title} b={b} />)}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.fields?.map(f => <FieldChart key={f.title} f={f} />)}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
     {a.notes.map(n => <p key={n} className="small dim">{n}</p>)}
     {[...a.tables].reverse().map((t, i) => i ? <details key={t.title} className="num-more"><summary>{t.title}</summary><Rows t={t} /></details> : <section key={t.title} className="stack"><h3>{t.title}</h3><Rows t={t} /></section>)}
     {a.steps && !a.open && forms.length > 0 && <details className="num-more"><summary>Other ways to write the problem</summary><div className="stack">{forms}</div></details>}

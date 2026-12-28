@@ -66,6 +66,12 @@ What exists after phase 1 (the base), phase 2 (3D graphing, statistics and proba
 
 **Equations on 2D shapes.** Six topics. Shapes are filled with curved triangles that have six points. Checked against exact answers: Poisson on a square, a disk and a ring, an equation that is not linear, heat, waves, the tones of a square, an L and a round drum, flow in a channel, and the center of a cavity with a moving lid. Halving the steps in time lowers the error by a factor of 4.
 
+**Dynamical systems.** Seven topics. Checked: the period of the van der Pol cycle, the exponents of Lorenz, Hénon and the logistic map, the first three doublings of the logistic map, folds and pitchforks against their formulas, and the dimensions of the triangle of Sierpiński and the curve of Koch.
+
+**Statistical models.** Five topics. Checked against published results of R: logistic, Poisson and gamma regression, the mixed model for batches of dye, survival in a leukemia trial, the airline ARIMA model, and smoothing of the Nile.
+
+**Study planning and resampling.** Eight topics. Checked against published results of R: sizes for averages, shares, ANOVA, tables and correlations, Tukey's comparisons, and the rank tests. The law of the studentized range was also checked with a separate calculation.
+
 **Uncertainty and sensitivity.** Four topics. Checked against exact answers: sums and differences with and without correlation, the Sobol indices of Ishigami’s function, births and deaths, and a price with noise.
 
 **Mathematical modeling.** Nine topics with sliders: growth with five laws and cooling, throws with and without air, falls, springs with damping and a push, pendulums, SIR, SEIR, SIRS and SIS epidemics, two species in four relations, tanks, repeated doses, Markov chains, Leslie matrices, M/M/c queues with and without a limit on room, order quantities, and your own differential or step equations with comparison, sensitivity and a fit to data.
@@ -134,6 +140,9 @@ Not checked: Firefox, Safari, a real phone, a screen reader, and the exported PD
 | Bayesian analysis | Up to 80 unknown numbers and 3000 rows of data in a model of your own. Unknown letters are decimals, not whole numbers, so mixtures must be written without them. Random draws can miss a second peak, and good signs are not a proof. |
 | Equations on 2D shapes | Flat shapes with straight sides, disks and ellipses, up to 12 holes and a few thousand triangles. Liquids are slow, without inertia. At most two unknowns. Strong flow with little diffusion needs many triangles, and the page warns about it. Errors are estimates. |
 | Uncertainty and sensitivity | Up to 20 uncertain inputs. Sobol indices need independent inputs. Rates of single events cannot depend on the time. Runs over time stop after some seconds, and the page then says how many it did. |
+| Dynamical systems | Up to 6 equations, and 5 where cycles are followed. Pictures of basins have a coarse grid when each path is slow. Exponents and dimensions from long runs are estimates, and chaos makes the exact place after a long time unsure. |
+| Statistical models | Up to 60 columns in a model. Mixed effects are linear with one grouping. P-values and intervals are for large samples, except where the page says so. Seasonal ARIMA goes up to order 2, 1, 2 for the season. Forecast intervals do not hold the error of the fitted numbers. |
+| Study planning and resampling | Sizes for shares and correlations use the usual formulas with the bell curve. Rank tests with ties use the bell curve too. Up to 20 groups and 5000 values. |
 | Mathematical modeling | Differential equations are solved step by step in double precision. The models are the standard ones of textbooks, without chance except in Markov chains and queues. The fit of your own model finds the best letters near the start values, not everywhere. Not for medical or safety decisions. |
 | Data visualization | At most eight colors, three in a cloud of points, and 30 bars; the rest goes together. Dates such as 3/4/2025 are not read, because their order differs between countries. No maps and no spreadsheet files, only CSV and pasted cells. |
 | Specialized solvers | Best curves have one unknown function and a first derivative; the curve is the best among curves nearby. Control is linear with quadratic cost and has no limits. Partial differential equations cover heat, waves and Laplace on simple shapes. Checks of statements can end as not decided. Finance uses the standard models with constant rates and volatility. |

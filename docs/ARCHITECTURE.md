@@ -173,7 +173,13 @@ Bayesian analysis: [engine/bayes](../src/engine/bayes) holds the page. `laws.ts`
 
 Equations on 2D shapes: [engine/pde2](../src/engine/pde2) holds the page. `mesh.ts` fills shapes with triangles, `fem.ts` builds and solves the equations, `read.ts` reads shapes and edges and makes the pictures, `solve.ts` has the topics in one unknown and own equations, and `flow.ts` slow liquids. The answer carries `sheets`, which [Sheets.tsx](../src/ui/Sheets.tsx) paints. The drawing pad is there too.
 
-Uncertainty and sensitivity: [engine/unsure](../src/engine/unsure) holds the page. `inputs.ts` reads inputs and formulas and makes even points, `spread.ts` has runs through formulas and the sensitivity methods, and `curves.ts` models over time and with chance. The typed requests of all three pages are in [research.ts](../src/nl/research.ts).
+Uncertainty and sensitivity: [engine/unsure](../src/engine/unsure) holds the page. `inputs.ts` reads inputs and formulas and makes even points, `spread.ts` has runs through formulas and the sensitivity methods, and `curves.ts` models over time and with chance. The typed requests of these three pages are in [research.ts](../src/nl/research.ts).
+
+Dynamical systems: [engine/dynamics](../src/engine/dynamics) holds the page. `core.ts` reads the equations and has the steps in time, resting places and exponents, `paths.ts` cycles, paths, exponents and sections, and `regions.ts` bifurcation diagrams, basins and fractals. The answer carries `rasters` and `orbits`, which [Rasters.tsx](../src/ui/Rasters.tsx) draws.
+
+Statistical models: [engine/statmodels](../src/engine/statmodels) holds the page. `core.ts` reads tables and terms, `glm.ts` has the generalized linear models, `mixed.ts` mixed effects, `survival.ts` curves and the Cox model, and `series.ts` time series and forecasts.
+
+Study planning: [engine/study](../src/engine/study) holds the page. `chance.ts` has the laws of tests when there is an effect, `power.ts` sizes and effects, `tests.ts` rank tests, comparisons and corrections, `again.ts` bootstrap and permutation, and `assign.ts` random plans. The typed requests of the last three pages are in [studies.ts](../src/nl/studies.ts).
 
 A page that is a list of topics is entered once, in [engine/workbenches.ts](../src/engine/workbenches.ts). [engine/model/](../src/engine/model) is the newest example. A box with `slide` gets a slider, and `runLive` in [state/actions.ts](../src/state/actions.ts) solves again while it moves. The charts of the data table are prepared in [state/charts.ts](../src/state/charts.ts), without drawing, and drawn in [Dataviz.tsx](../src/ui/Dataviz.tsx).
 

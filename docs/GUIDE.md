@@ -64,6 +64,9 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Modeling | Mathematical modeling: growth, motion, epidemics, waiting lines and your own equations, with sliders | Advanced menu |
 | Bayes | Bayesian analysis: shares, averages, rates, regression, your own models with MCMC, and comparison of models | Advanced menu |
 | Uncertainty | Uncertainty and sensitivity: random inputs through a formula or a model, and what matters most | Advanced menu |
+| Models of data | Statistical models: yes or no, counts, groups that belong together, survival, time series and forecasts | Advanced menu |
+| Studies | Study planning: sample size and power, effect sizes, rank tests, comparisons of groups, bootstrap, permutation and random plans | Advanced menu |
+| Dynamics | Dynamical systems: limit cycles, chaos, bifurcation diagrams, Poincaré sections, basins and fractals | Advanced menu |
 | Shapes and PDEs | Equations on 2D shapes: heat, waves, tones and slow flow on a shape that you draw | Advanced menu |
 | Numbers | Number theory: primes, remainders, whole-number equations | Advanced menu |
 | Networks | Graph theory: draw nodes and edges, find paths, trees and flows | Advanced menu |
@@ -92,7 +95,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 | Menu | What is in it |
 |---|---|
 | Features | Every part of the app, and the page **All features** |
-| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, Bayesian analysis, uncertainty and sensitivity, equations on 2D shapes, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
+| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, statistical models, study planning, Bayesian analysis, uncertainty and sensitivity, dynamical systems, equations on 2D shapes, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
 | Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems, electrical engineering, mechanical engineering, civil engineering, chemical engineering |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
@@ -1938,6 +1941,132 @@ Choose **Models over time**, write the equations, and give letters or start valu
 In **Chance that this happens** you can ask for an event, such as `x = 0`. You get its chance and the mean time until then.
 
 All random runs begin from a start number. The same number gives the same runs. Change it in **More settings** to see how much the answer moves.
+
+## Statistical models
+
+Use this page when a straight line does not fit your question: a result that is only yes or no, counts, several values from the same person, a time until something happens, or values that follow each other in time. Open it from the **Advanced** menu.
+
+### Fit your first logistic model
+
+1. Open **Advanced**, then **Statistical Models**, and choose **Yes or no, counts and rates**.
+2. Paste your data with the names above the columns. The result is 0 or 1, or a word such as yes and no.
+3. Write the name of the result and the terms, such as `hours`. Leave them empty to use the last column as the result and all others as terms.
+4. Select **Fit**.
+
+The answer tells you how the odds change when a term grows by 1, and whether this is clear. Under **Predict at**, write `hours = 4` to get the chance there.
+
+- Try: `logistic regression`
+- Try: `Kaplan-Meier`
+- Try: `forecast 12, 15, 14, 18, 21, 20, 24, 27, 26, 31`
+
+| Your result is | Choose |
+|---|---|
+| Yes or no, or successes out of some tries | Logistic, or probit |
+| A count | Poisson. Take negative binomial when the counts are more spread out than Poisson allows |
+| A time, a cost or another value above 0 with a long tail | Gamma |
+
+Terms can be powers, functions and products: `x, x^2, ln(dose), x*group`. A column with words becomes groups by itself.
+
+### Groups that belong together
+
+Rows from the same person, class or batch are alike. Choose **Groups and repeated measurements** and name the column with the groups. The page splits the spread into a part between the groups and a part inside them. You can also let a slope differ from group to group.
+
+### Time to an event
+
+1. Choose **Time until an event**.
+2. Give one column with the time, and one with 1 for an event or 0 if you stopped watching before it happened.
+3. Choose **Kaplan-Meier** for curves and the log-rank test, or **Cox model** to see how much each term raises the risk.
+
+### Values over time
+
+**Parts of a time series** splits the values into trend, season and rest, and shows how long the memory is. **Forecasts** has two families: exponential smoothing and ARIMA. Leave the order empty and the page chooses a model for you. For monthly values, write 12 as the length of the season. If the swings grow with the level, use logarithms.
+
+Every forecast shows an interval, and how well the same model would have done on the last part of your own data.
+
+## Study planning and resampling
+
+This page helps before a study, when you ask how many people you need, and after it, when the usual tests do not fit. Open it from the **Advanced** menu.
+
+### Find the number of people you need
+
+1. Open **Advanced**, then **Study Planning**. The first topic is **Sample size and power**.
+2. Choose the test, such as **Two averages**.
+3. Write the smallest difference that would matter to you, and the standard deviation.
+4. Select **Plan**.
+
+You get the size of each group and curves that show the power for other sizes and effects. Under **Find**, you can also ask for the power of a study with a given size, or for the smallest effect that it can find.
+
+- Try: `sample size for difference 5 and standard deviation 8`
+- Try: `sample size for two proportions 50% and 75% with 90% power`
+- Try: `power of a t test with n = 20, difference 5 and sd 8`
+
+### Tests that need no bell curve
+
+| Your data | Test | In words |
+|---|---|---|
+| Two groups | Mann-Whitney | `Mann-Whitney test of 1, 2, 3, 5 and 4, 6, 7, 8` |
+| Pairs | Wilcoxon signed-rank, or the sign test | `Wilcoxon test of 5, 7, 6, 9 and 6, 9, 9, 13` |
+| Several groups | Kruskal-Wallis | `Kruskal-Wallis test` |
+| Several treatments for each person | Friedman | `Friedman test` |
+
+### Which groups are different?
+
+ANOVA only says that some group differs. **Which groups differ?** compares all pairs. Take **Tukey** when the groups have a similar spread, and **Games-Howell** when they do not. Write one group on each line, such as `control: 4.2, 5.6, 5.2`.
+
+With many p-values, some are small by chance. **Many tests at once** corrects them. Holm keeps the chance of even one false find low. Benjamini-Hochberg keeps the share of false finds low, and finds more.
+
+- Try: `Holm correction of 0.01, 0.02, 0.04`
+
+### Use the data again and again
+
+- **Bootstrap intervals** draw new samples from your own data. They give an interval for numbers without a simple formula, such as a middle value or a ratio.
+- **Permutation tests** mix the groups at random and count how often the difference is as large as yours. With few values, every arrangement is counted, and the p-value is exact.
+
+- Try: `bootstrap interval for the median of 1, 4, 2, 8, 5, 7`
+- Try: `permutation test of 1, 2, 3, 4 against 4, 5, 6, 9`
+
+### Make a fair plan
+
+**Random assignment and designs** shares people out to groups, also in blocks and within layers such as men and women. It also makes Latin squares, plans with all combinations of several factors, and plans with only a part of them. For such a part, a table says which effects cannot be told apart.
+
+Write down the start number with your plan. The same number gives the same plan again.
+
+- Try: `assign 24 people to 3 groups`
+- Try: `5 by 5 Latin square`
+
+## Dynamical systems
+
+Some simple rules behave in surprising ways: they settle, repeat, or never repeat at all. This page draws and measures this. Open it from the **Advanced** menu.
+
+### Draw your first bifurcation diagram
+
+1. Open **Advanced**, then **Dynamical Systems**, and choose **Bifurcation diagrams**.
+2. Write a rule for the next step, such as `x(n+1) = r x (1 - x)`, or an equation such as `x' = r x - x^3`.
+3. Write the letter that changes, and its range, such as `2.8 to 4`.
+4. Select **Draw**.
+
+The picture shows where the steps settle for each value of the letter. The answer names the values where the behavior changes, and where chaos begins.
+
+- Try: `bifurcation diagram of x(n+1) = r x (1 - x) for r from 2.8 to 4`
+- Try: `Lyapunov exponent of x(n+1) = r x (1 - x) with r = 4`
+- Try: `Lorenz attractor`
+- Try: `Julia set of -0.8 + 0.156i`
+
+| Topic | What it answers |
+|---|---|
+| Limit cycles | Does the system end in a repeating cycle? How long is it, and does it attract? |
+| Paths in space | What does a path with three quantities look like? Drag the picture, or use the arrow keys, to turn it |
+| Bifurcation diagrams | What changes while one letter changes? |
+| Lyapunov exponents | Do close starts part? A largest exponent above 0 means chaos |
+| Poincaré sections | Where does a path cross a plane, or where is it once in every period of a drive? |
+| Basins of attraction | Which starts end where? Also for Newton's method |
+| Fractals and dimension | What is the dimension of a shape made of copies, of an attractor, or of your own points? Also the Mandelbrot and Julia sets |
+
+### Letters and start values
+
+Give letters their value in one box, such as `s = 10, r = 28, b = 8/3`. Start values look the same: `x = 1, y = 1, z = 1`. In **Paths in space** and **Poincaré sections** you can write several starts, one on each line.
+
+Chaos makes long paths unsure: a tiny error grows until the exact place is lost. The shape of the picture and the exponents stay right, but do not trust the exact place after a long time.
 
 ## Data visualization
 

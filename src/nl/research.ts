@@ -1,6 +1,7 @@
 import type { Fields } from '../engine/numerical/topics'
 import type { BayesId, Pde2Id, UnsureId } from '../engine/numerical/types'
 import type { Intent } from './interpret'
+import { studies } from './studies'
 
 type Id = BayesId | Pde2Id | UnsureId
 const go = (topic: Id, fields: Fields, say: string, run = true): Intent => ({ op: 'numerical', topic, fields, run, say })
@@ -33,6 +34,7 @@ export function research(s0: string): Intent | null {
   if (/^(?:bayesian\s+(?:analysis|statistics)|bayesian)(?:\s+page)?$/.test(low)) return { op: 'open', workspace: 'bayes', say: 'Open Bayesian Analysis' }
   if (/^(?:uncertainty\s+and\s+sensitivity)(?:\s+page)?$/.test(low)) return { op: 'open', workspace: 'uncertain', say: 'Open Uncertainty and Sensitivity' }
   if (/^(?:equations\s+on\s+(?:2d\s+)?shapes)(?:\s+page)?$/.test(low)) return { op: 'open', workspace: 'pde2', say: 'Open Equations on 2D Shapes' }
+  const other = studies(s, low); if (other) return other
   for (const [q, id, f, say] of NAMES) if (q.test(low)) return go(id, f, say, false)
   // Shares: credible interval for 18 of 25
   if ((m = /^(?:(\d+(?:\.\d+)?)\s*%\s+)?(?:bayesian\s+)?(?:credible\s+interval|posterior|bayesian\s+(?:proportion|share|estimate))\s+(?:for|of|from|with)\s+(\d+)\s+(?:successes\s+)?(?:out\s+of|of|in|from)\s+(\d+)(?:\s+(?:tries|trials))?$/.exec(low))) return go('bshare', { method: 'one', k: m[2], n: m[3], prior: 'flat', level: `${m[1] ?? 95}%`, limit: '0.5', next: '' }, 'What the data say about the share')
