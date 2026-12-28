@@ -6,6 +6,7 @@ import { keyOf, homeOf, numericalFields, OPTIMA } from '../state/numerical'
 import { spaceOf } from '../state/pages'
 import { BENCHES } from '../engine/workbenches'
 import { BlockChart } from './BlockChart'
+import { CircuitChart } from './CircuitChart'
 import { DiagramChart, DrawingChart, HuesChart, PatternChart } from './Figures'
 import { useStore } from '../state/store'
 import { GuideLink, Icon, IconBtn, MathField, type MathHandle, Tex } from './bits'
@@ -141,6 +142,7 @@ function Answer({ a, old, move }: { a: NumAnswer; old: boolean; move: (k: string
     {a.facts.some(f => !f.tex) && <Facts wide rows={a.facts.filter(f => !f.tex).map(f => [f.name, typeof f.value === 'number' ? fmt(f.value, f.digits) : f.value, f.tip])} />}
     {(!a.steps || a.open) && forms}
     {a.blocks && <BlockChart b={a.blocks} onEdit={move} />}
+    {a.scheme && <CircuitChart c={a.scheme} onEdit={a.scheme.box ? move : undefined} />}
     {a.diagram && <DiagramChart d={a.diagram} />}
     <div className="charts">{a.pattern && <PatternChart p={a.pattern} />}{a.drawings?.map(d => <DrawingChart key={d.title} d={d} onMove={move} />)}{a.hues && <HuesChart h={a.hues} />}{a.region && <RegionChart r={a.region} />}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.fields?.map(f => <FieldChart key={f.title} f={f} />)}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
     {a.notes.map(n => <p key={n} className="small dim">{n}</p>)}

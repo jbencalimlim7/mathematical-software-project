@@ -6,9 +6,10 @@ import { MEASURES, solveMeasure } from './measure/topics'
 import { MODELS, solveModel } from './model/topics'
 import type { Reader } from './numerical/read'
 import type { Topic } from './numerical/topics'
-import type { AbstractId, BenchId, ComplexId, ControlId, LaplaceId, ModelId, NumAnswer, NumberId, ShapeId, SignalId, SpecialId, TensorId, TopicId, UnitId, WaveletId } from './numerical/types'
+import type { AbstractId, BenchId, CircuitId, ComplexId, ControlId, LaplaceId, ModelId, NumAnswer, NumberId, ShapeId, SignalId, SpecialId, TensorId, TopicId, UnitId, WaveletId } from './numerical/types'
 import { SIGNALS, solveSignal } from './signals/topics'
 import { LAPLACE, solveLaplaceZ } from './transforms/topics'
+import { CIRCUIT, solveElectric } from './circuits/topics'
 import { CONTROL, solveControl } from './controls/topics'
 import { solveWave, WAVES } from './wavelets/topics'
 import { SHAPES, solveShape } from './shapes/topics'
@@ -37,6 +38,7 @@ export const BENCHES: Bench[] = [
   { id: 'transforms', k: 'lapl', name: 'Laplace and Z', list: LAPLACE, solve: (id, r) => solveLaplaceZ(id as LaplaceId, r), radians: true },
   { id: 'wavelets', k: 'wav', name: 'Wavelets', list: WAVES, solve: (id, r) => solveWave(id as WaveletId, r), radians: true },
   { id: 'control', k: 'con', name: 'Control', list: CONTROL, solve: (id, r) => solveControl(id as ControlId, r), radians: true },
+  { id: 'circuits', k: 'ckt', name: 'Electrical', list: CIRCUIT, solve: (id, r) => solveElectric(id as CircuitId, r), radians: true },
   { id: 'modeling', k: 'model', name: 'Mathematical modeling', list: MODELS, solve: (id, r) => solveModel(id as ModelId, r), radians: true },
   { id: 'numbers', k: 'nums', name: 'Number theory', list: NUMBERS, solve: (id, r) => solveNumber(id as NumberId, r) },
   { id: 'discrete', k: 'disc', name: 'Discrete mathematics', list: DISCRETE, solve: solveDiscrete },

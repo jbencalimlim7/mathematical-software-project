@@ -57,6 +57,7 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Laplace and Z | Laplace and Z-transforms, equations solved with them, and transfer functions | Engineering menu |
 | Wavelets | Wavelets, noise removal, compression, and the Hilbert, Mellin, Hankel, Radon and cosine transforms | Engineering menu |
 | Control | Control systems: block diagrams, stability, responses, Bode plots, root locus, PID and other controllers | Engineering menu |
+| Electrical | Electrical engineering: circuits with drawings, phasors, power, switching, three phases, transformers, transistors and amplifiers | Engineering menu |
 | Modeling | Mathematical modeling: growth, motion, epidemics, waiting lines and your own equations, with sliders | Advanced menu |
 | Numbers | Number theory: primes, remainders, whole-number equations | Advanced menu |
 | Networks | Graph theory: draw nodes and edges, find paths, trees and flows | Advanced menu |
@@ -86,7 +87,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 |---|---|
 | Features | Every part of the app, and the page **All features** |
 | Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
-| Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems |
+| Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems, electrical engineering |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -1381,6 +1382,87 @@ The **gain margin** tells how much more gain the loop can take before it becomes
 - Try: `sensitivity of 4/(s(s+2))`
 
 The results hold for the model that you type. A real machine has limits, friction and noise, so test a controller with care before you use it.
+
+## Electrical engineering
+
+This page calculates electric circuits, from Ohm’s law to transistor amplifiers. Open it from the **Engineering** menu. Values take prefixes and units, so `4.7k`, `4k7` and `4.7 kΩ` all mean 4700 ohms. A unit of the wrong kind is refused, for example a value in µF where a resistance is needed.
+
+### Draw and solve a circuit
+
+Give every joint of wires a name, such as `a` and `b`. The joint against which all voltages are measured is called `0`. Then write one part on each line: its name, its two joints and its value.
+
+1. Open **Engineering**, then **Electrical**, and choose **Circuit**.
+2. Type `V1 a 0 12`, then `R1 a b 1k` on the next line, then `R2 b 0 2k`.
+3. Select **Solve**. You see the drawing, with the voltage at every joint.
+4. Choose a part in the drawing to change its line, or select **Add a line**.
+5. Open **Every step of the method** for the voltage, current and power of every part.
+
+- Try: `circuit V1 a 0 12; R1 a b 1k; R2 b 0 2k`
+- Try: `nodal analysis of V1 a 0 10; R1 a b 2; R2 b 0 4; I1 0 b 2`
+
+### The parts of a circuit
+
+The first letter of a name says what the part is.
+
+| First letter | Part | Example line |
+|---|---|---|
+| R, L, C | Resistor, coil, capacitor | `C1 a b 10 uF` |
+| V, I | Voltage source, current source. The current flows from the first joint through the source to the second | `V1 a 0 12` |
+| S | Switch that closes or opens at a time | `S1 a b closes 1 ms` |
+| O | Ideal operational amplifier: plus input, minus input, output | `O1 0 m out` |
+| T | Ideal transformer: two joints of the input, two of the output, turns ratio | `T1 a 0 b 0 10` |
+| D | Diode, from its anode to its cathode | `D1 a b` |
+| Q | Bipolar transistor: collector, base, emitter, β. Add `pnp` for that kind | `Q1 c b e 100` |
+| M | MOSFET: drain, gate, source. Add `pmos` for that kind | `M1 d g s K=2m Vt=1` |
+| E, G | Voltage source and current source controlled by the voltage between two more joints | `E1 out 0 a b 10` |
+| F, H | Current source and voltage source controlled by the current through a voltage source | `F1 out 0 V1 50` |
+
+A source can also be a phasor, `230∠0°`, or a formula of the time, `10 sin(2 pi 50 t)`. For small waves on top of a steady voltage, write `dc 5 ac 10m`. A capacitor or a coil can start with a value: `C1 a 0 1u ic=5`.
+
+### What a circuit can tell you
+
+| You want | Method |
+|---|---|
+| Voltages, currents and powers when nothing changes | Steady current |
+| The equations of Kirchhoff’s laws | Node voltages, or Loop currents |
+| The part that every source plays | Superposition |
+| Phasors, impedance, real and reactive power | Alternating current |
+| The cutoff frequency, the gain and the transfer function | Over all frequencies |
+| Switches, pulses, rectifiers and transistors at work | In time |
+| A formula instead of numbers | With letters. Leave out a value, and its name is used |
+
+A transfer function from here can be used on the **Control** page.
+
+### Which electrical topic?
+
+| You want to | Topic |
+|---|---|
+| Get voltage, current, resistance or power, a wire or the color code | Ohm’s law |
+| Combine resistors, capacitors or coils, or divide a voltage | Series and parallel |
+| Replace a circuit by one source and find the best load | Thevenin and Norton |
+| Get an impedance, an effective value or a sum of waves | Alternating current |
+| Correct a power factor, or add loads | AC power |
+| Charge a capacitor, or switch an RLC circuit | Switching on and off |
+| Find a resonance, or parts for a filter | Resonance and filters |
+| Work with star and delta loads | Three phases |
+| Get Z, Y, ABCD, h and S matrices, or a reflection | Two-ports |
+| Find voltages, regulation and efficiency of a transformer | Transformers |
+| Measure distortion | Harmonics |
+| Find the working point of a diode, BJT or MOSFET | Diodes and transistors |
+| Get the gain and the resistances of an amplifier | Amplifiers |
+
+In a group, `+` means in series and `||` means side by side. Side by side binds first, so `100 + 200 || 300` is 100 ohms in series with the group of 200 and 300.
+
+- Try: `impedance of 30 + 100 mH + 50 uF at 50 Hz`
+- Try: `100 ohm parallel to 200 ohm`
+- Try: `resonance of 1 mH and 1 uF`
+- Try: `current through a 470 ohm resistor at 12 V`
+- Try: `power factor 0.8 to 0.95 with 4 kW at 230 V`
+- Try: `yellow violet red gold`
+
+### What the models leave out
+
+Parts are ideal unless you add their losses as resistors. Diodes and bipolar transistors follow the exponential law at 300 K, and MOSFETs follow the square law. Real parts differ from each other and change with temperature. The page is for learning and for first estimates. It does not replace the rules for safe electrical installations.
 
 ## Mathematical modeling
 
