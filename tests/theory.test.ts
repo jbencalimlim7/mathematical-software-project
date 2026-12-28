@@ -20,7 +20,7 @@ const ALL = BENCHES.flatMap(b => b.list), ask = (topic: TopicId, f: Fields) => s
 describe('every example', () => {
   it.each(ALL.flatMap(t => t.examples.map((_, i) => [t.id, i] as const)))('%s %i gives a clean answer, also from the page', (id, i) => {
     const t = topicOf(id), f = exampleOf(t, i), a = solveNumerical({ topic: id, fields: f }, emptyScope()), b = solveNumerical({ topic: id, fields: numericalFields(numericalForm(id, f), id) }, emptyScope())
-    expect(a.answer.length).toBeGreaterThan(0); expect(a.say.length).toBeGreaterThan(0); expect(all(a)).not.toMatch(/undefined|NaN|\[object/); expect(b.answer).toBe(a.answer); expect(b.asked).toBe(a.asked)
+    expect(a.answer.length).toBeGreaterThan(0); expect(a.say.length).toBeGreaterThan(0); expect(all(a)).not.toMatch(/undefined|NaN(?!O)|\[object/); expect(b.answer).toBe(a.answer); expect(b.asked).toBe(a.asked)
     expect(all([a.say, a.notes, a.warnings, a.facts.map(q => [q.name, q.tip]), a.proof])).not.toContain('—')
   })
   it('puts every topic on its own page', () => { for (const b of BENCHES) for (const t of b.list) expect(homeOf(t.id).workspace).toBe(b.id); for (const t of NUMBERS) expect(homeOf(t.id).workspace).toBe('numbers'); for (const t of DISCRETE) expect(homeOf(t.id).workspace).toBe('discrete'); for (const t of SHAPES) expect(homeOf(t.id).workspace).toBe('shapes'); for (const t of COMPLEX) expect(homeOf(t.id).workspace).toBe('complex'); for (const [l, w] of [[TENSORS, 'tensors'], [ABSTRACT, 'abstract'], [SPECIAL, 'special']] as const) for (const t of l) expect(homeOf(t.id).workspace).toBe(w); expect(new Set(ALL.map(t => t.id)).size).toBe(ALL.length) })

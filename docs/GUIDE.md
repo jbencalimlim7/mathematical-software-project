@@ -60,6 +60,7 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 | Electrical | Electrical engineering: circuits with drawings, phasors, power, switching, three phases, transformers, transistors and amplifiers | Engineering menu |
 | Mechanical | Mechanical engineering: forces, friction, energy, motion, rotation, vibration, stress, torsion, heat, gases, engines, steam and pipes | Engineering menu |
 | Civil | Civil engineering: beams, trusses, frames, sections, columns, surveying, earthworks and channels | Engineering menu |
+| Chemical | Chemical engineering: reactions, solutions, reactors, real gases, equilibrium, mass and energy balances, distillation, extraction, drying and diffusion | Engineering menu |
 | Modeling | Mathematical modeling: growth, motion, epidemics, waiting lines and your own equations, with sliders | Advanced menu |
 | Numbers | Number theory: primes, remainders, whole-number equations | Advanced menu |
 | Networks | Graph theory: draw nodes and edges, find paths, trees and flows | Advanced menu |
@@ -89,7 +90,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 |---|---|
 | Features | Every part of the app, and the page **All features** |
 | Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
-| Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems, electrical engineering, mechanical engineering, civil engineering |
+| Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems, electrical engineering, mechanical engineering, civil engineering, chemical engineering |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
 | Settings | Angle unit, decimal places, number of digits, form of complex numbers |
@@ -1638,6 +1639,94 @@ A shape of your own is a list, such as `rect 200 300 at 0 0` and `hole circle 10
 ### Limits of the civil models
 
 Beams bend by the rule of Euler and Bernoulli, with small movements and one section everywhere. Loads do not move and do not change with time. Safety factors of building codes are not applied. A column is checked for buckling as a whole, not for a thin wall that folds. Channels have steady, even flow.
+
+## Chemical engineering
+
+This page covers chemistry in numbers, reactions and reactors, mixtures, whole plants, and the usual ways to separate substances. Open it from the **Engineering** menu.
+
+> These are calculations for learning and for first estimates. They do not replace measured data, safety rules or a qualified engineer.
+
+### Balance a reaction and find the yield
+
+1. Open **Engineering**, then **Chemical**, and choose **Reactions**.
+2. Write the reaction with `->`, for example `C3H8 + O2 -> CO2 + H2O`. Write a charge after `^`, such as `Fe^2+`.
+3. Select **Solve**. You get the smallest whole counts and a check for every element.
+4. Choose the method **Amounts and yield** to write what you have, one substance on each line, such as `N2 28 g`. You see which one runs out first, what stays over, and the yield.
+
+- Try: `balance C3H8 + O2 -> CO2 + H2O`
+- Try: `molar mass of H2SO4`
+- Try: `how many moles are in 10 g of NaCl`
+- Try: `pH of 0.1 M acetic acid`
+- Try: `dilute 10 mL of 2 M to 0.5 M`
+
+A formula can have brackets and water, such as `Ca(OH)2` and `CuSO4·5H2O`. Large and small letters matter: `Co` is cobalt, and `CO` is carbon monoxide.
+
+### Follow reactions in time
+
+Choose **Several reactions**, and write each reaction with its rate constant.
+
+| What you want | How it looks |
+|---|---|
+| One direction | `A -> B 0.3` |
+| Both directions | `A + B <-> C 0.5 0.1` |
+| Order 2 | `2 A -> D 0.2` |
+| Start | `A 1, B 1.5` in mol/L |
+
+You get the curves, the conversion, the yield, the selectivity, and the best time for the product you want. The method **Stirred tank** shows what leaves a tank for each residence time.
+
+- Try: `kinetics: A -> B 0.3; B -> C 0.1; A 1`
+
+### Balance a plant
+
+Choose **Mass balances**. Write the streams and the units, one on each line, in any order. The page solves everything together and draws the flowsheet. Choose a stream or a unit in the drawing to change it.
+
+| Line | What it means |
+|---|---|
+| `F 100 kg/h, salt 10%, water rest` | A stream with its flow and its shares |
+| `W pure water` | A stream of one substance |
+| `mixer: F + R -> M` | A unit. Any name before the colon is fine |
+| `split S -> R 95% + G` | A splitter, for recycle, bypass and purge. A share can stay open |
+| `react M -> Q: N2 + 3 H2 -> 2 NH3, 25% of N2` | A reactor with its conversion |
+| `P has 98% of NH3 in Q` | How much of a substance goes to one stream |
+| `R = 3 F` | One flow as a multiple of another |
+
+If something is missing, the page says how many facts are needed and which streams are open. If facts contradict each other, it says so. With reactions, give the flows in moles.
+
+- Try: `mass balance: F 100 kg/h, salt 5%, water rest; evaporator: F -> W + P; W pure water; P salt 25%`
+
+The method **Tank that changes** follows the concentration in a tank from its start on.
+
+### Which chemical topic?
+
+| You want to | Topic |
+|---|---|
+| Get molar mass, moles, particles, or a formula from an analysis | Formulas and moles |
+| Balance a reaction, or find the limiting reactant and the yield | Reactions |
+| Get molarity, molality or normality, dilute, mix, or find pH and titration curves | Solutions and pH |
+| Use Arrhenius, a rate law or a half-life, or find the order from data | Reaction rates |
+| Get the size of a batch, stirred tank or tube reactor, or its steady states with heat | Reactors |
+| Follow several reactions at once | Several reactions |
+| Get volume, compressibility and fugacity of a real gas | Real gases |
+| Get boiling points, phase diagrams, azeotropes or a flash | Phase equilibrium |
+| Get heat, entropy, Gibbs energy and the equilibrium of a reaction | Reaction equilibrium |
+| Balance streams with recycle, bypass and purge | Mass balances |
+| Get the heat for a mixture or a reactor, or a flame temperature | Energy balances |
+| Count the stages of a distillation column | Distillation |
+| Wash a gas, or extract with a solvent | Absorption and extraction |
+| Get a drying time, or the state of moist air | Drying and moist air |
+| Get diffusion, evaporation, and coefficients of heat and mass transfer | Diffusion and transfer |
+
+- Try: `phase diagram of ethanol and water`
+- Try: `fugacity of carbon dioxide at 50 °C and 60 bar`
+- Try: `gibbs energy of N2 + 3 H2 -> 2 NH3 at 400 °C`
+- Try: `flame temperature of methane`
+- Try: `dew point of air at 30 °C and 60%`
+
+Heat through walls, heat exchangers, steam and flow in pipes are on the **Mechanical** page.
+
+### Limits of the chemical models
+
+The page has data for 25 gases, 21 liquids and about 60 substances with heats of formation. For others, give your own values where a box allows it. Mixtures of liquids are ideal unless you give the constants of van Laar. Gases in a reaction equilibrium are ideal. Columns have ideal stages with equal flows. A flame is calculated without the splitting of hot gases, so real flames are cooler. Every answer names its own assumptions.
 
 ## Mathematical modeling
 

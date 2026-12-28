@@ -51,6 +51,7 @@ const EXAMPLES: Record<Workspace, string> = {
   circuits: 'Ask in words: 100 ohm parallel to 200 ohm, impedance of 30 + 100 mH + 50 uF at 50 Hz, resonance of 1 mH and 1 uF, current at 12 V and 470 ohm',
   mechanics: 'Ask in words: resultant of 40 N at 30° and 60 N at 135°, torque of 7.5 kW at 1450 rpm, natural frequency of 10 kg and 4 kN/m, boiling point of water at 0.5 bar',
   civil: 'Ask in words: 6 m beam with 30 kN at 2 m and 5 kN/m, moment of inertia of a 100 x 200 mm rectangle, distance and bearing from 1000, 2000 to 1120, 2087',
+  chemical: 'Ask in words: balance C3H8 + O2 -> CO2 + H2O, molar mass of H2SO4, pH of 0.1 M acetic acid, phase diagram of ethanol and water, flame temperature of methane',
   signals: 'Ask in words: Fourier transform of e^(-t) u(t), Fourier series of x^2 from -pi to pi, FFT of 1, 2, 3, 4',
   units: 'Ask in words: convert 100 km/h to m/s, 1/2 m v^2 with m = 3 kg and v = 4 m/s, is F = m a dimensionally consistent',
   modeling: 'Ask in words: epidemic with R0 = 3 and 10 days sick, projectile at 20 m/s and 45 degrees, logistic growth with r = 0.5, K = 100, start 5',

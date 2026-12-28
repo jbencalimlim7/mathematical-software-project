@@ -47,6 +47,7 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
     { id: 'circuits', about: 'Write a circuit as a list of parts and get its drawing, voltages, currents and simulation in time. Also Ohm’s law, phasors, power, Thevenin, resonance, three phases, transformers, transistors and amplifiers.', try: 'impedance of 30 + 100 mH + 50 uF at 50 Hz' },
     { id: 'mechanics', about: 'Forces and free bodies, friction, energy, motion, gears, vibration, stress, torsion, heat, gases, engines, steam and pipes, with drawings and steps. Values take units, such as 20 kN or 3 bar.', try: 'torque of 7.5 kW at 1450 rpm' },
     { id: 'civil', about: 'Write a beam, truss or frame as a list and get its drawing, reactions, diagrams and deflection. Also sections, columns, surveying, cut and fill, and water in channels.', try: '6 m beam with 30 kN at 2 m and 5 kN/m' },
+    { id: 'chemical', about: 'Balance reactions, find yields and pH, size reactors, and follow reactions in time. Write a plant as a list of streams with recycle and purge. Also phase diagrams, distillation, drying and diffusion.', try: 'balance C3H8 + O2 -> CO2 + H2O' },
   ] },
   { name: 'Advanced mathematics and programs', about: 'Workbenches for planning, theory and your own methods.', list: [
     { id: 'modeling', about: 'Growth, motion, springs, epidemics, species, tanks, medicine and waiting lines, or your own equations. Move a slider and watch the answer change.', try: 'epidemic with R0 = 3 and 10 days sick' },
@@ -71,7 +72,7 @@ const BOXES: { tone: string; list: [Workspace, string][] }[] = [
   { tone: 'var(--p0)', list: [['calculator', 'Calculator'], ['cas', 'Solver'], ['matrix', 'Linear algebra'], ['numerical', 'Step by step']] },
   { tone: 'var(--p2)', list: [['graph', 'Curves'], ['graph3d', 'Surfaces'], ['geometry', 'Figures']] },
   { tone: 'var(--p5)', list: [['stats', 'Data and tests'], ['charts', 'Pictures of data'], ['mathbox', 'Experiments']] },
-  { tone: 'var(--p3)', list: [['units', 'Convert and check'], ['signals', 'Spectra and filters'], ['transforms', 'Poles and zeros'], ['wavelets', 'Scales and pictures'], ['control', 'Loops and tuning'], ['circuits', 'Circuits and power'], ['mechanics', 'Forces, heat and flow'], ['civil', 'Beams and trusses']] },
+  { tone: 'var(--p3)', list: [['units', 'Convert and check'], ['signals', 'Spectra and filters'], ['transforms', 'Poles and zeros'], ['wavelets', 'Scales and pictures'], ['control', 'Loops and tuning'], ['circuits', 'Circuits and power'], ['mechanics', 'Forces, heat and flow'], ['civil', 'Beams and trusses'], ['chemical', 'Reactions and balances']] },
   { tone: 'var(--p4)', list: [['modeling', 'Real situations'], ['optimize', 'Best values'], ['numbers', 'Primes and more'], ['networks', 'Graph theory'], ['discrete', 'Count and prove'], ['shapes', 'Points and solids'], ['complex', 'Residues and more'], ['tensors', 'Curvature and stress'], ['abstract', 'Groups and fields'], ['special', 'Finance, codes, control'], ['automata', 'Machines'], ['programs', 'Your own code']] },
 ]
 const LIVE = ['integral(x*e^x, x, 0, 1)', 'solve(x^2 = 5x - 6, x)', 'sqrt(8) + sqrt(18)', 'diff(x^2*sin(x), x)']
