@@ -96,6 +96,7 @@ export function App() {
         <IconBtn n="redo" label="Redo" onClick={s.redo} disabled={!s.future.length} />
         <button className="btn" title="Angle unit. Click to change." onClick={() => s.setting({ angle: s.settings.angle === 'deg' ? 'rad' : s.settings.angle === 'rad' ? 'grad' : 'deg' })}><span className="sr">Angle unit: </span>{s.settings.angle.toUpperCase()}</button>
       </header>
+      {s.workspace !== 'home' && s.workspace !== 'features' && <h2 className="title"><Icon n={s.workspace} size={20} />{spaceOf(s.workspace).title}</h2>}
       <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'optimize' ? <Optimize /> : s.workspace === 'features' ? <Features /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : s.workspace === 'numerical' ? <Numerical /> : s.workspace === 'numbers' ? <Numbers /> : s.workspace === 'networks' ? <Networks /> : s.workspace === 'discrete' ? <Discrete /> : s.workspace === 'shapes' ? <Shapes /> : s.workspace === 'complex' ? <Complex /> : s.workspace === 'automata' ? <Automata /> : <Matrix />}</Suspense></main>
       {s.palette && <Palette />}
       {s.guide !== null && <Suspense><Guide /></Suspense>}

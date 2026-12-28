@@ -57,6 +57,7 @@ UltraMath opens on **Home**, which has a small colored box for every feature nea
 
 All of them share the same memory. A number, a function, a matrix or a column of data that you store in one works in the others.
 
+- **Title**, at the top left: the name of the feature that is open.
 - **Words bar**, at the top: type a question in plain English and press Enter.
 - **RAD / DEG / GRAD**, at the top right: the angle unit. Check it before you use sin, cos or tan.
 - **Undo and redo** cover variables, graphs, matrices, data, figures, programs, automata and the graphs of Graph Theory.

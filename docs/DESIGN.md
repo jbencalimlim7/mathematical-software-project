@@ -45,7 +45,7 @@ The gradient orbs and grid overlay sit behind the app shell at low opacity and n
 
 ## Layout
 
-The app opens on Home, which shows real results from the engine and never a mock-up. A slim rail switches between the main workspaces, and people choose which ones it shows. The rest is on the All features page and in the menu bar, so that new features do not crowd the screen. A bar at the top accepts words anywhere. Under 980px the menus are behind one Menu button. Under 1100px side panels stack, and in Statistics the data table comes first. Under 820px the rail moves to the bottom of the screen.
+The app opens on Home, which shows real results from the engine and never a mock-up. A slim rail switches between the main workspaces, and people choose which ones it shows. The rest is on the All features page and in the menu bar, so that new features do not crowd the screen. A bar at the top accepts words anywhere. Under it, at the left, a title names the open feature, with the same name and icon as the menu. The title comes from `SPACES` in [src/state/pages.ts](../src/state/pages.ts), so a new feature gets one without more work. Home and All features have a headline of their own instead. Under 980px the menus are behind one Menu button. Under 1100px side panels stack, and in Statistics the data table comes first. Under 820px the rail moves to the bottom of the screen.
 
 ## Mathematics on screen
 
