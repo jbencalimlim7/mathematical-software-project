@@ -15,6 +15,8 @@ import { between, decades, PlotChart } from './Plot'
 import { Facts } from './form'
 import { Keyboard } from './GraphKeyboard'
 import { Spin, stepKey } from './Spin'
+import { BoardChart, GanttChart, PlayChart } from './Plays'
+import { save } from './download'
 import { OrbitChart, RasterChart } from './Rasters'
 import { BarsChart, ShapePad, SheetChart } from './Sheets'
 
@@ -52,7 +54,7 @@ function Page({ topic }: { topic: Topic }) {
     if (b.kind === 'lines') return <Lines key={b.k} label={b.label} each={b.each ?? 'Equation'} most={b.most ?? 6} value={v} put={x => put(b.k, x)} go={go} active={h => { active.current = h }} first={first} />
     if (b.kind === 'math') return <div className="lab-group" key={b.k}><span className="small dim" aria-hidden>{b.label}</span><MathLine label={b.label} value={v} onChange={x => put(b.k, x)} onEnter={go} onActive={h => { active.current = h }} first={b.k === 'f' ? first : undefined} /></div>
     if (b.kind === 'grid') return <label className="lab" key={b.k}>{b.label}<textarea className="field grid-in num" rows={Math.max(3, Math.min(12, v.split('\n').length + 1))} value={v} spellCheck={false} autoComplete="off" onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go() } }} /><span className="small dim">One row on each line, with commas between the numbers. You can also paste from a spreadsheet, or type the name of a stored matrix.</span></label>
-    if (b.kind === 'area') return <label className="lab" key={b.k}>{b.label}<textarea className="field grid-in" rows={Math.max(2, Math.min(10, v.split('\n').length + 1))} value={v} spellCheck={false} autoComplete="off" autoCapitalize="off" onFocus={e => { typed.current = [b.k, e.target] }} onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go() } }} />{b.hint && <span className="small dim">{b.hint}</span>}</label>
+    if (b.kind === 'area') return <label className="lab" key={b.k}>{b.label}<textarea className={b.mono ? 'field grid-in mono' : 'field grid-in'} rows={Math.max(2, Math.min(10, v.split('\n').length + 1))} value={v} spellCheck={false} autoComplete="off" autoCapitalize="off" onFocus={e => { typed.current = [b.k, e.target] }} onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go() } }} />{b.hint && <span className="small dim">{b.hint}</span>}{b.file && <OpenFile types={b.file} got={t => put(b.k, t)} />}</label>
     if (b.kind === 'choice') return <label className="lab" key={b.k}>{b.label}<select className="field" value={v} onChange={e => change(b.k, e.target.value)}>{b.options!.map(([o, t]) => <option key={o} value={o}>{t}</option>)}</select></label>
     if (b.kind === 'shape') return <div className="stack" key={b.k}><ShapePad value={v} set={x => put(b.k, x)} /><label className="lab full">{b.label}<input className="field" value={v} placeholder={b.hint} spellCheck={false} autoComplete="off" onChange={e => put(b.k, e.target.value)} /></label></div>
     const input = <input className="field" value={v} placeholder={b.hint} inputMode={b.kind === 'whole' ? 'numeric' : undefined} spellCheck={false} autoComplete="off" autoCapitalize="off" onFocus={e => { typed.current = b.kind === 'text' ? [b.k, e.target] : null }} onChange={e => put(b.k, e.target.value)} onKeyDown={e => { if (b.kind === 'whole') stepKey(e, x => put(b.k, x), b.min, b.max) }} />
@@ -146,6 +148,9 @@ function Answer({ a, old, move }: { a: NumAnswer; old: boolean; move: (k: string
     {(!a.steps || a.open) && forms}
     {a.blocks && <BlockChart b={a.blocks} onEdit={move} />}
     {a.scheme && <CircuitChart c={a.scheme} onEdit={a.scheme.box ? move : undefined} />}
+    {a.plays?.map(p => <PlayChart key={p.title} p={p} />)}
+    {a.boards?.map(b => <BoardChart key={b.title} b={b} />)}
+    {a.gantt && <GanttChart g={a.gantt} />}
     {a.diagram && <DiagramChart d={a.diagram} />}
     <div className="charts">{a.orbits?.map(o => <OrbitChart key={o.title} o={o} />)}{a.rasters?.map(q => <RasterChart key={q.title} r={q} />)}{a.pattern && <PatternChart p={a.pattern} />}{a.drawings?.map(d => <DrawingChart key={d.title} d={d} onMove={move} />)}{a.hues && <HuesChart h={a.hues} />}{a.region && <RegionChart r={a.region} />}{a.sheets?.map(s => <SheetChart key={s.title} s={s} />)}{a.bars?.map(b => <BarsChart key={b.title} b={b} />)}{a.film && <FilmChart f={a.film} />}{a.field && <FieldChart f={a.field} />}{a.fields?.map(f => <FieldChart key={f.title} f={f} />)}{a.plots.map(p => <PlotChart key={p.title} p={p} />)}</div>
     {a.notes.map(n => <p key={n} className="small dim">{n}</p>)}
@@ -156,9 +161,14 @@ function Answer({ a, old, move }: { a: NumAnswer; old: boolean; move: (k: string
       {!!a.graph.length && <button className="btn s" onClick={() => showGraph({ items: a.graph, three: a.graph[0].startsWith('z') })}><Icon n="graph" size={15} />Graph</button>}
       {a.store && <button className="btn s" onClick={() => { useStore.getState().set({ workspace: 'calculator' }); void calculate(a.store) }}><Icon n="calculator" size={15} />Send to UltraCalc</button>}
       {a.store && <button className="btn quiet s" onClick={() => copy(a.store.replace(/approx\(([^()]*(?:\([^()]*\))?)\)/g, '$1'))}>Copy</button>}
+      {a.files?.map(f => <button key={f.name} className="btn quiet s" onClick={() => save(f.text, f.name, 'text/plain')}><Icon n="download" size={15} />{f.label}</button>)}
       <button className="btn quiet s" onClick={() => copy([...a.tables, ...(a.steps ?? [])].map(t => [t.title, t.head.join('\t'), ...t.rows.map(r => r.join('\t'))].join('\n')).join('\n\n'))}>Copy the tables</button>
     </div>
   </article>
+}
+/** Puts a text file into a box. */
+function OpenFile({ types, got }: { types: string; got: (t: string) => void }) {
+  return <span className="open-file"><input type="file" accept={types} aria-label="Open a file" onChange={async e => { const f = e.target.files?.[0], at = e.target; if (!f) return; if (f.size > 8e6) useStore.getState().say('This file is too large. The limit is 8 MB.'); else got((await f.text()).replace(/\r/g, '')); at.value = '' }} /></span>
 }
 export function Rows({ t }: { t: Table }) {
   return <><div className="scroll-x num-rows" tabIndex={0} role="region" aria-label={t.title}><table className="data"><thead><tr>{t.head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>

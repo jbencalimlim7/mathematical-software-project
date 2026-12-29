@@ -11,7 +11,7 @@ import { BENCHES } from '../engine/workbenches'
 import { KINDS } from '../state/charts'
 import { JOBS } from '../engine/graphs/algos'
 
-const GROUPS: [string, Workspace[]][] = [['Calculate and solve', ['calculator', 'cas', 'matrix', 'numerical']], ['Draw', ['graph', 'graph3d', 'geometry']], ['Data and chance', ['stats', 'statmodels', 'study', 'bayes', 'uncertain', 'charts', 'mathbox']], ['Engineering', ['units', 'signals', 'transforms', 'wavelets', 'control', 'circuits', 'mechanics', 'civil', 'chemical']], ['Advanced mathematics', ['modeling', 'dynamics', 'pde2', 'optimize', 'numbers', 'networks', 'discrete', 'shapes', 'complex', 'tensors', 'abstract', 'special', 'automata']], ['Build your own', ['programs']]]
+const GROUPS: [string, Workspace[]][] = [['Calculate and solve', ['calculator', 'cas', 'matrix', 'numerical']], ['Draw', ['graph', 'graph3d', 'geometry']], ['Data and chance', ['stats', 'statmodels', 'learn', 'study', 'bayes', 'uncertain', 'charts', 'mathbox']], ['Engineering', ['units', 'signals', 'transforms', 'wavelets', 'control', 'circuits', 'mechanics', 'civil', 'chemical']], ['Advanced mathematics', ['modeling', 'dynamics', 'pde2', 'optimize', 'numbers', 'networks', 'discrete', 'logic', 'algorithms', 'shapes', 'complex', 'tensors', 'abstract', 'special', 'automata']], ['Build your own', ['programs']]]
 interface Part { name: string; hint: string; /** Other words that find it. */ also?: string; run: () => void }
 const S = useStore.getState
 /** The names of the methods of a topic, so that a search finds them. */

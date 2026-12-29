@@ -23,6 +23,7 @@ export function PatternChart({ p }: { p: Pattern }) {
     </svg><p className="small dim">{say}</p></figure>
 }
 /** Named circles joined by lines or arrows, such as a Hasse diagram. */
+const HUE = ['var(--p0)', 'var(--p5)', 'var(--p2)', '#e5484d', 'var(--p4)', '#9a6b4f', 'var(--p1)', 'var(--text2)']
 export function DiagramChart({ d }: { d: Diagram }) {
   const [on, setOn] = useState(-1), W = 56, H = 52, long = Math.max(...d.nodes.map(n => n.name.length)), wide = Math.max(26, long * 7.4 + 12), X = (i: number) => d.nodes[i].x * Math.max(W, wide + 8) + wide / 2 + 6, Y = (i: number) => d.nodes[i].y * H + 34
   const w = Math.max(...d.nodes.map((_, i) => X(i))) + wide / 2 + 6, h = Math.max(...d.nodes.map((_, i) => Y(i))) + 20, near = new Set(on < 0 ? [] : d.edges.flatMap(e => (e.from === on || e.to === on ? [e.from, e.to] : []))), both = new Set(d.edges.map(e => `${e.from} ${e.to}`))
@@ -35,7 +36,7 @@ export function DiagramChart({ d }: { d: Diagram }) {
   return <figure className="diagram"><figcaption><b>{d.title}</b></figcaption><div className="scroll-x"><svg viewBox={`0 0 ${w} ${h}`} width={w} style={{ maxWidth: w > 900 ? undefined : '100%' }} role="img" aria-label={`${d.title}: ${d.edges.slice(0, 40).map(e => `${d.nodes[e.from].name} to ${d.nodes[e.to].name}`).join(', ')}`} onPointerLeave={() => setOn(-1)}>
     <defs><marker id="dia-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 .6L7 4 0 7.4z" fill="context-stroke" /></marker></defs>
     {d.edges.map((e, i) => { const hot = e.from === on || e.to === on; return <path key={i} d={path(e.from, e.to)} fill="none" stroke={hot ? 'var(--c2)' : 'var(--text2)'} strokeWidth={hot ? 2.2 : 1.3} strokeOpacity={on >= 0 && !hot ? 0.3 : 1} markerEnd={d.directed ? 'url(#dia-arrow)' : undefined} /> })}
-    {d.nodes.map((n, i) => <g key={i} opacity={on >= 0 && on !== i && !near.has(i) ? 0.4 : 1} onPointerEnter={() => setOn(i)}><rect x={X(i) - wide / 2} y={Y(i) - 12} width={wide} height={24} rx={12} fill="var(--surface)" stroke={i === on ? 'var(--c2)' : n.look === 'main' ? 'var(--c1)' : 'var(--text2)'} strokeWidth={n.look === 'main' || i === on ? 2.2 : 1.2} /><text x={X(i)} y={Y(i) + 4.5} textAnchor="middle" fontSize={13} fill="var(--text)">{n.name}</text></g>)}
+    {d.nodes.map((n, i) => <g key={i} opacity={on >= 0 && on !== i && !near.has(i) ? 0.4 : 1} onPointerEnter={() => setOn(i)}><rect x={X(i) - wide / 2} y={Y(i) - 12} width={wide} height={24} rx={12} fill={n.hue === undefined ? 'var(--surface)' : `color-mix(in srgb, ${HUE[n.hue % HUE.length]} 36%, var(--surface))`} stroke={i === on ? 'var(--c2)' : n.hue !== undefined ? HUE[n.hue % HUE.length] : n.look === 'main' ? 'var(--c1)' : 'var(--text2)'} strokeWidth={n.look === 'main' || i === on ? 2.2 : 1.2} /><text x={X(i)} y={Y(i) + 4.5} textAnchor="middle" fontSize={13} fill="var(--text)">{n.name}</text></g>)}
   </svg></div>{d.note && <p className="small dim">{d.note}</p>}</figure>
 }
 const LOOK = { main: 'var(--c1)', other: 'var(--c2)', third: 'var(--p2)', dim: 'var(--text2)' } as Record<string, string>

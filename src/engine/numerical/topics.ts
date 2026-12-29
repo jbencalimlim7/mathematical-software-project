@@ -16,6 +16,10 @@ export interface Box {
   kind: 'math' | 'lines' | 'grid' | 'whole' | 'number' | 'text' | 'choice' | 'area' | 'shape'
   or: string; hint?: string; min?: number; max?: number
   options?: [string, string][]
+  /** Text files that can be opened into the box. */
+  file?: string
+  /** Letters of one width, for programs and grids. */
+  mono?: boolean
   /** Kept under "More settings". */
   more?: boolean
   when?: (f: Fields) => boolean

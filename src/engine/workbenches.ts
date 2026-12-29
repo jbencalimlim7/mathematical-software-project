@@ -1,5 +1,8 @@
 import { ABSTRACT, solveAbstract } from './abstract/topics'
+import { ALGOS, solveAlgo } from './algos/topics'
 import { BAYES, solveBayes } from './bayes/bayes'
+import { LEARN, solveLearn } from './learn/topics'
+import { LOGICS, solveLogic } from './sat/topics'
 import { PDE2, solvePde2 } from './pde2/pde2'
 import { solveUnsure, UNSURE } from './unsure/unsure'
 import { COMPLEX, solveComplex } from './complex/topics'
@@ -12,7 +15,7 @@ import { MEASURES, solveMeasure } from './measure/topics'
 import { MODELS, solveModel } from './model/topics'
 import type { Reader } from './numerical/read'
 import type { Topic } from './numerical/topics'
-import type { AbstractId, BayesId, BenchId, CircuitId, ChemId, CivilId, MechId, ComplexId, ControlId, DynId, LaplaceId, ModelId, NumAnswer, NumberId, Pde2Id, ShapeId, SignalId, SpecialId, StatId, StudyId, TensorId, TopicId, UnitId, UnsureId, WaveletId } from './numerical/types'
+import type { AbstractId, AlgoId, BayesId, LearnId, SatId, BenchId, CircuitId, ChemId, CivilId, MechId, ComplexId, ControlId, DynId, LaplaceId, ModelId, NumAnswer, NumberId, Pde2Id, ShapeId, SignalId, SpecialId, StatId, StudyId, TensorId, TopicId, UnitId, UnsureId, WaveletId } from './numerical/types'
 import { SIGNALS, solveSignal } from './signals/topics'
 import { LAPLACE, solveLaplaceZ } from './transforms/topics'
 import { CIRCUIT, solveElectric } from './circuits/topics'
@@ -57,6 +60,9 @@ export const BENCHES: Bench[] = [
   { id: 'statmodels', k: 'stm', name: 'Statistical models', list: STATMODELS, solve: (id, r) => solveStat(id as StatId, r), radians: true },
   { id: 'study', k: 'stu', name: 'Study planning', list: STUDY, solve: (id, r) => solveStudy(id as StudyId, r), radians: true },
   { id: 'dynamics', k: 'dyn', name: 'Dynamical systems', list: DYNAMICS, solve: (id, r) => solveDynamic(id as DynId, r), radians: true },
+  { id: 'learn', k: 'lea', name: 'Machine learning', list: LEARN, solve: (id, r) => solveLearn(id as LearnId, r), radians: true },
+  { id: 'algorithms', k: 'alg', name: 'Algorithm lab', list: ALGOS, solve: (id, r) => solveAlgo(id as AlgoId, r), radians: true },
+  { id: 'logic', k: 'sat', name: 'Logic and SAT solver', list: LOGICS, solve: (id, r) => solveLogic(id as SatId, r), radians: true },
   { id: 'pde2', k: 'pds', name: 'Equations on 2D shapes', list: PDE2, solve: (id, r) => solvePde2(id as Pde2Id, r), radians: true },
   { id: 'numbers', k: 'nums', name: 'Number theory', list: NUMBERS, solve: (id, r) => solveNumber(id as NumberId, r) },
   { id: 'discrete', k: 'disc', name: 'Discrete mathematics', list: DISCRETE, solve: solveDiscrete },

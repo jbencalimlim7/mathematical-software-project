@@ -173,7 +173,9 @@ const METHODS: Record<string, string[]> = {
 }
 
 /** Runs a program. It ends by itself after `limit` milliseconds and keeps what it has printed so far. */
-export function runPython(src: string, inputs: Record<string, string>, s: Scope, limit = 10000): Run {
+/** Looks at a program before each of its lines runs: the line, and the names with their values, from the innermost function out. */
+export type Watch = (line: number, vars: { name: string; of: string; v: string }[], run: Run) => void
+export function runPython(src: string, inputs: Record<string, string>, s: Scope, limit = 10000, watch?: Watch): Run {
   const run: Run = { out: [], plots: [], points: [], saved: [], decimals: false }, until = Date.now() + limit
   let line = 1, steps = 0, depth = 0, open: string | null = null, D10 = false, drawing = false
   settings = s.settings
@@ -648,11 +650,13 @@ export function runPython(src: string, inputs: Record<string, string>, s: Scope,
       fail(w instanceof Tup ? 'A tuple cannot be changed. Use a list with square brackets instead.' : typeof w === 'string' ? 'Text cannot be changed in place. Build a new text instead.' : `Square brackets need a list, but this is ${kind(w)}`)
     }
   }
+  const quoted = (v: Val) => { try { return str(v, true) } catch { return '…' } }
+  const see = (f: Frame) => { const vars: { name: string; of: string; v: string }[] = []; for (let q: Frame | null = f; q; q = q.up) for (const [name, v] of q.v) if (!(v instanceof Func) && !(v instanceof Module) && !(v instanceof Built)) vars.push({ name, of: q.up ? 'function' : '', v: quoted(v).slice(0, 160) }); watch!(line, vars, run) }
   const seq = (body: St[], c: Ctx): ((f: Frame) => Flow) => { const a = body.filter(x => x.t !== 'pass').map(x => statement(x, c)); return f => { for (const g of a) { const r = g(f); if (r) return r } return undefined } }
   function statement(x: St, c: Ctx): (f: Frame) => Flow {
     const at = x.line
     line = at
-    const step = (g: (f: Frame) => Flow) => (f: Frame) => { line = at; tick(); return g(f) }
+    const step = (g: (f: Frame) => Flow) => (f: Frame) => { line = at; tick(); if (watch) see(f); return g(f) }
     switch (x.t) {
       case 'expr': {
         const g = make(x.x, c), quiet = c.fn || x.x.k === 'str' || (x.x.k === 'call' && (x.x.f.k !== 'name' || c.sc.find(x.x.f.n) >= 0))
@@ -670,13 +674,13 @@ export function runPython(src: string, inputs: Record<string, string>, s: Scope,
       }
       case 'while': {
         const t = make(x.c, c), body = seq(x.body, { ...c, loop: true }), other = seq(x.other, c)
-        return step(f => { while (truth(t(f))) { tick(); const r = body(f); if (r === 'break') return undefined; if (typeof r === 'object') return r; line = at } return other(f) })
+        return step(f => { while (truth(t(f))) { tick(); const r = body(f); if (r === 'break') return undefined; if (typeof r === 'object') return r; line = at; if (watch) see(f) } return other(f) })
       }
       case 'for': {
         const of = make(x.of, c), put = target(x.to, c), body = seq(x.body, { ...c, loop: true }), other = seq(x.other, c)
         return step(f => {
-          let end: Flow
-          each(of(f), v => { line = at; tick(); put(f, v); const r = body(f); if (r === 'break' || typeof r === 'object') { end = r; return true } return false })
+          let end: Flow, again = false
+          each(of(f), v => { line = at; tick(); if (watch && again) see(f); again = true; put(f, v); const r = body(f); if (r === 'break' || typeof r === 'object') { end = r; return true } return false })
           return end === 'break' ? undefined : end ?? other(f)
         })
       }
@@ -714,6 +718,6 @@ export function runPython(src: string, inputs: Record<string, string>, s: Scope,
     else if (e instanceof MathError) run.error = { message: e.message[0].toUpperCase() === e.message[0] || !/^(?:a|an|text|None) /.test(e.message) ? e.message : e.message[0].toUpperCase() + e.message.slice(1), line }
     else if (e instanceof RangeError) run.error = { message: /stack/i.test(e.message) ? 'The functions call each other too many times. Do they have a case where they stop?' : 'A number has become too large', line }
     else throw e
-  } finally { flush() }
+  } finally { flush(); run.steps = steps }
   return run
 }

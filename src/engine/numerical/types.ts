@@ -1,7 +1,7 @@
 /** What a numerical method gives back. It is plain data, because it crosses from the worker to the page. */
-export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId | SignalId | LaplaceId | WaveletId | ControlId | CircuitId | MechId | CivilId | ChemId | BayesId | Pde2Id | UnsureId | DynId | StatId | StudyId
+export type TopicId = 'roots' | 'interpolate' | 'derivative' | 'integral' | 'optimum' | 'ode' | 'pde' | OptId | NumberId | DiscreteId | ShapeId | ComplexId | TensorId | AbstractId | SpecialId | ModelId | UnitId | SignalId | LaplaceId | WaveletId | ControlId | CircuitId | MechId | CivilId | ChemId | BayesId | Pde2Id | UnsureId | DynId | StatId | StudyId | LearnId | AlgoId | SatId
 /** The pages that are lists of topics, as in workbenches.ts. */
-export type BenchId = 'dynamics' | 'statmodels' | 'study' | 'bayes' | 'pde2' | 'uncertain' | 'units' | 'signals' | 'transforms' | 'wavelets' | 'control' | 'circuits' | 'mechanics' | 'civil' | 'chemical' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
+export type BenchId = 'learn' | 'algorithms' | 'logic' | 'dynamics' | 'statmodels' | 'study' | 'bayes' | 'pde2' | 'uncertain' | 'units' | 'signals' | 'transforms' | 'wavelets' | 'control' | 'circuits' | 'mechanics' | 'civil' | 'chemical' | 'modeling' | 'numbers' | 'discrete' | 'shapes' | 'complex' | 'tensors' | 'abstract' | 'special'
 /** The topics of the Engineering Units page. */
 export type UnitId = 'uconvert' | 'uwork' | 'ucheck' | 'usolve' | 'ugroups' | 'udigits' | 'ulist'
 /** The topics of the Civil Engineering page. */
@@ -20,6 +20,12 @@ export type DynId = 'dycycle' | 'dyspace' | 'dybif' | 'dylyap' | 'dysect' | 'dyb
 export type StatId = 'sglm' | 'smixed' | 'ssurv' | 'sparts' | 'sforecast'
 /** The topics of the Study Planning page. */
 export type StudyId = 'tpower' | 'teffect' | 'tranks' | 'tafter' | 'tmany' | 'tboot' | 'tperm' | 'tassign'
+/** The topics of the Machine Learning page. */
+export type LearnId = 'lparts' | 'lgroups' | 'lclass' | 'lnumber' | 'lcompare' | 'lscore'
+/** The topics of the Algorithm Lab. */
+export type AlgoId = 'asort' | 'asearch' | 'astruct' | 'adynamic' | 'atrace' | 'agrowth'
+/** The topics of the Logic Solver page. */
+export type SatId = 'zsat' | 'zwhole' | 'zpuzzle' | 'zcolor' | 'zplan'
 /** The topics of the Mechanical Engineering page. */
 export type MechId = 'forces' | 'friction' | 'energy' | 'moving' | 'turning' | 'vibration' | 'strain' | 'torsion' | 'heat' | 'gas' | 'engine' | 'steam' | 'pressure' | 'pipeflow'
 /** The topics of the Electrical Engineering page. */
@@ -65,7 +71,7 @@ export interface Proof { level: 'proved' | 'local' | 'found'; text: string; /** 
 /** Small colored squares in rows. A cell of -1 stays empty. */
 export interface Pattern { title: string; cells: number[][]; colors: number; names?: [string, string]; /** Puts a frame around the cells with this value. */ mark?: number; labels?: string[][]; legend?: string[]; note?: string }
 /** Circles joined by lines, such as a Hasse diagram or a recursion tree. Places are in steps of one circle, with y going down. */
-export interface Diagram { title: string; nodes: { name: string; x: number; y: number; look?: 'main' | 'dim' }[]; edges: { from: number; to: number; label?: string }[]; directed?: boolean; note?: string }
+export interface Diagram { title: string; nodes: { name: string; x: number; y: number; look?: 'main' | 'dim'; /** A color with this number, from 0. */ hue?: number }[]; edges: { from: number; to: number; label?: string }[]; directed?: boolean; note?: string }
 export type Look = Series['look'] | 'dim'
 /** Points, lines and areas in the plane, with the same scale in both directions. `stretch` gives up that rule, and `bare` leaves out the axes. */
 export interface Drawing { title: string; shapes: ({ t: 'dot'; p: [number, number]; name?: string; look: Look; /** A pole is a cross, and a zero is a ring. */ mark?: 'cross' | 'ring' } | { t: 'line'; p: [number, number][]; closed?: boolean; fill?: boolean; /** Only the area, without its border. */ soft?: boolean; look: Look; name?: string; arrow?: boolean; /** The line of the box from which it comes. */ line?: number } | { t: 'text'; p: [number, number]; text: string; look: Look; anchor: 'start' | 'middle' | 'end'; /** Moves the word down by this many pixels. */ dy: number } | { t: 'sign'; p: [number, number]; kind: 'pin' | 'roller' | 'fixed' | 'hinge' | 'ccw' | 'cw' | 'spring'; /** Degrees, counterclockwise. */ turn: number; look: Look; line?: number })[]; /** The lines of a box that can be changed from the drawing. */ edit?: { box: string; lines: string[]; what: string; hint: string }; /** What to show, as left, bottom, right, top. */ box?: [number, number, number, number]; stretch?: boolean; bare?: boolean; /** The width in points for a long drawing. */ w?: number; note?: string; /** The points that can be moved, and the box they were typed in. */ move?: { k: string; at: [number, number][]; names?: string[] } }
@@ -79,6 +85,18 @@ export interface Scheme { title: string; w: number; h: number; parts: { k: strin
 export interface Bars { title: string; what: string; base: number; rows: { name: string; from: number; to: number; more?: number; tip: string }[]; legend: [string, string]; note?: string }
 /** A picture of small cells, from the bottom row up. A cell is the number of a group, or how often it was visited. -1 is empty. */
 export interface Raster { title: string; box: [number, number, number, number]; w: number; h: number; px: number[]; kind: 'groups' | 'count'; names?: string[]; xLabel: string; yLabel: string; /** `g` is the group of a point. A ring marks a point that stands out. */ dots?: { at: [number, number]; g: number; ring?: boolean; text?: string }[]; lines?: { name: string; points: [number, number][] }[]; note?: string }
+/** What a place means in one step of a method. */
+export type Mark = 'look' | 'move' | 'done' | 'best' | 'dim'
+/** One step: what happens, the counts so far, and what is drawn. Marks belong to a place in the list, or to "row,column". */
+export interface PlayStep { say: string; n?: number[]; /** Heights of bars, with the text of each one. */ bars?: number[]; text?: string[]; rows?: { name: string; cells: string[] }[]; marks?: Record<string, Mark>; nodes?: { t: string; x: number; y: number; m?: Mark; sub?: string }[]; edges?: [number, number][]; /** Line of the program that runs next, from 1. */ line?: number; vars?: { name: string; of: string; v: string; hot?: boolean }[]; out?: string[] }
+/** A method that can be played step by step. */
+export interface Play { title: string; steps: PlayStep[]; /** Names of the counts. */ counts: string[]; code?: string[]; /** Heads of the columns of a grid. */ head?: string[]; keys: [Mark, string][]; note?: string; /** The steps after the most that are kept were left out. */ cut?: boolean }
+/** A square of cells, such as a sudoku or a chessboard. */
+export interface Board { title: string; cells: { t: string; look?: 'given' | 'new' | 'bad' }[][]; /** Rows and columns between thick lines. */ thick?: [number, number]; checker?: boolean }
+/** Work on several machines along the time. */
+export interface Gantt { title: string; end: number; rows: { name: string; bars: { t: string; from: number; to: number; /** A delay here delays the end. */ hot?: boolean }[] }[] }
+/** A file that the answer offers. */
+export interface Download { name: string; label: string; text: string }
 /** Paths in space that can be turned. */
 export interface Orbit { title: string; names: [string, string, string]; lines: { name: string; points: [number, number, number][]; hue: number }[]; dots?: { at: [number, number, number]; name: string }[]; note?: string }
 /** Values on triangles that fill a shape, in one picture or in several with a slider. */
@@ -99,7 +117,7 @@ export interface NumAnswer {
   /** How far off the result is. `known` compares with an exact value, and `estimated` does not. */
   error: { value: number; relative: number | null; kind: 'known' | 'estimated' } | null
   facts: Fact[]; notes: string[]; warnings: string[]
-  plots: Plot[]; tables: Table[]; field?: Field; /** More pictures, such as a signal before and after. */ fields?: Field[]; film?: Film; sheets?: Sheet[]; bars?: Bars[]; rasters?: Raster[]; orbits?: Orbit[]; region?: Region; proof?: Proof; pattern?: Pattern; diagram?: Diagram; drawings?: Drawing[]; hues?: Hues; blocks?: Blocks; scheme?: Scheme
+  plots: Plot[]; tables: Table[]; field?: Field; /** More pictures, such as a signal before and after. */ fields?: Field[]; film?: Film; sheets?: Sheet[]; bars?: Bars[]; rasters?: Raster[]; orbits?: Orbit[]; plays?: Play[]; boards?: Board[]; gantt?: Gantt; files?: Download[]; region?: Region; proof?: Proof; pattern?: Pattern; diagram?: Diagram; drawings?: Drawing[]; hues?: Hues; blocks?: Blocks; scheme?: Scheme
   /** The tables of a method that works by hand, in their order. */
   steps?: Table[]
   /** The formulas of the facts are part of the way, so they are not folded away. */

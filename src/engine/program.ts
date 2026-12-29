@@ -34,6 +34,7 @@ export type Part = { s: string } | (Shown & { about?: boolean })
 export interface Run {
   out: { line: number; parts: Part[] }[]; plots: string[]; points: [number, number][]; saved: { name: string; text: string }[]
   decimals: boolean; error?: { message: string; line: number }; /** Why the program was ended early. */ stopped?: string
+  /** How many steps a program in the style of Python took. */ steps?: number
 }
 export class ProgramError extends MathError { constructor(message: string, readonly line: number) { super(message, 'syntax') } }
 
