@@ -1,3 +1,4 @@
+import { chance } from './random'
 import { ALIASES, FUNCTIONS, reserved } from './functions'
 import { MathError, trace } from './errors'
 import { compileReal } from './compile'
@@ -338,7 +339,7 @@ export function runPython(src: string, inputs: Record<string, string>, s: Scope,
     if (how === undefined) return fail(`${m} has no ${n}.${hint(n, Object.keys(MODULES[m]))}`)
     if (how !== '*') return new Built(n, a => engine(how, a, true))
     const b = (lo: number, hi: number, f: (a: Val[]) => Val) => new Built(n, a => { if (a.length < lo || a.length > hi) fail(`${n} takes ${lo === hi ? lo : `${lo} to ${hi}`} value${hi === 1 ? '' : 's'}, but got ${a.length}`); return f(a) })
-    const any = (lo: number, hi: number) => lo + Math.floor(Math.random() * (hi - lo + 1))
+    const any = (lo: number, hi: number) => lo + Math.floor(chance() * (hi - lo + 1))
     switch (n) {
       case 'log': return b(1, 2, a => (a.length === 1 ? engine('ln', a) : engine('log', a)))
       case 'log2': return b(1, 1, a => engine('log', [a[0], N(2)])); case 'log10': return b(1, 1, a => engine('log', a))
@@ -348,7 +349,7 @@ export function runPython(src: string, inputs: Record<string, string>, s: Scope,
       case 'degrees': return b(1, 1, a => arith('/', arith('*', a[0], N(180)), pi())); case 'radians': return b(1, 1, a => arith('/', arith('*', a[0], pi()), N(180)))
       case 'isclose': return b(2, 2, a => { const x = realOf(a[0], 'The first value'), y = realOf(a[1], 'The second value'); return Math.abs(x - y) <= 1e-9 * Math.max(Math.abs(x), Math.abs(y)) })
       case 'pi': return pi(); case 'e': return toVal(sym('e')); case 'tau': return arith('*', N(2), pi()); case 'inf': return Infinity
-      case 'random': return b(0, 0, () => Math.random()); case 'uniform': return b(2, 2, a => { const x = realOf(a[0], 'The first value'), y = realOf(a[1], 'The second value'); return x + (y - x) * Math.random() })
+      case 'random': return b(0, 0, () => chance()); case 'uniform': return b(2, 2, a => { const x = realOf(a[0], 'The first value'), y = realOf(a[1], 'The second value'); return x + (y - x) * chance() })
       case 'randint': return b(2, 2, a => { const x = intOf(a[0], 'The first value'), y = intOf(a[1], 'The second value'); return x > y ? fail('randint needs the smaller number first') : N(any(x, y)) })
       case 'choice': return b(1, 1, a => { const v = items(a[0]); return v.length ? v[any(0, v.length - 1)] : fail('choice needs a list with items') })
       case 'shuffle': return b(1, 1, a => { const v = a[0]; if (!Array.isArray(v)) return fail('shuffle needs a list'); for (let i = v.length - 1; i > 0; i--) { const j = any(0, i); [v[i], v[j]] = [v[j], v[i]] } return null })

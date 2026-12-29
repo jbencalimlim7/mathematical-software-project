@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Orbit, Raster } from '../engine/numerical/types'
 import { useStore } from '../state/store'
 import { IconBtn } from './bits'
-import { Chart, fmt, savePicture } from './charts'
+import { Chart, fmt } from './charts'
+import { savePicture } from './pictures'
 
 type P = [number, number]
 const hue = (i: number) => `var(--s${(((i % 8) + 8) % 8) + 1})`

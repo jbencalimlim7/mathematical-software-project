@@ -2,7 +2,7 @@
 
 by JB Calimlim
 
-A mathematical software package: a scientific calculator (UltraCalc), a computer algebra system, numerical methods, 2D and 3D graphs, a matrix workbench, statistics, probability and curve fitting, data visualization, engineering units, Fourier transforms and signals, Laplace and Z-transforms, wavelets, control systems, electric circuits, mechanical, civil and chemical engineering, mathematical modeling, statistical models with forecasts, study planning and resampling, Bayesian analysis, dynamical systems, partial differential equations on 2D shapes, uncertainty and sensitivity, optimization, number theory, graph theory, discrete mathematics, interactive and computational geometry, complex analysis, tensors, abstract algebra, specialized solvers, programs, automata, and a Math Box for experiments with chance, all on one engine. Type mathematics in textbook notation, or ask in words.
+A mathematical software package: a scientific calculator (UltraCalc), a computer algebra system, numerical methods, 2D and 3D graphs, a matrix workbench, statistics, probability and curve fitting, data visualization, engineering units, Fourier transforms and signals, Laplace and Z-transforms, wavelets, control systems, electric circuits, mechanical, civil and chemical engineering, mathematical modeling, statistical models with forecasts, machine learning, study planning and resampling, Bayesian analysis, dynamical systems, partial differential equations on 2D shapes, uncertainty and sensitivity, optimization, number theory, graph theory, discrete mathematics, an algorithm lab, a logic and SAT solver, interactive and computational geometry, complex analysis, tensors, abstract algebra, specialized solvers, programs, automata, a Math Box for experiments with chance, and a research notebook with export to LaTeX, PDF, Python and R, all on one engine. Type mathematics in textbook notation, or ask in words.
 
 ## Run it
 
@@ -31,6 +31,7 @@ Then open http://localhost:5178. It starts on the home page. Each workspace has 
 - On the Fit page of Statistics: select **Compare all shapes**
 - In Geometry: open a ready-made figure and drag its points. In Programs: run an example and change it. In the words bar: `roll 2 dice 500 times`
 - In Automata, from the Features menu: play an example, then draw your own. In the words bar: `dfa for (a|b)*abb`
+- In the Research Notebook, from the Advanced menu: open the example and change a number
 - Ctrl+K opens all commands. Alt+0 to Alt+9 switch workspaces. `/` jumps to the words bar.
 
 ## Documents

@@ -3,7 +3,7 @@ import { type Arrow, arrange, arrows, extent, R } from '../engine/automata/layou
 import { BLANK, EPS, freeId, freeName, type Kind, type Machine, type Move, type Node, type Rule, ruleText, symbol, symbols } from '../engine/automata/machine'
 import { useStore } from '../state/store'
 import { Field, Icon, IconBtn } from './bits'
-import { savePicture } from './charts'
+import { savePicture } from './pictures'
 import { attempt, Bad } from './form'
 
 export type Sel = { state: number } | { from: number; to: number } | null

@@ -3,7 +3,7 @@ import { arrange, type Edge, type Layout, type Net, nextId, nextName, type Node,
 import type { Look, Paint } from '../engine/graphs/algos'
 import { useStore } from '../state/store'
 import { Icon, IconBtn } from './bits'
-import { savePicture } from './charts'
+import { savePicture } from './pictures'
 import { Bad } from './form'
 
 export type Pick = { node: number } | { edge: number } | null

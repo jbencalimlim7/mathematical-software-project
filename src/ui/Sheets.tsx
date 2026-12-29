@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Bars, Sheet } from '../engine/numerical/types'
 import { useStore } from '../state/store'
 import { IconBtn } from './bits'
-import { Chart, fmt, savePicture } from './charts'
+import { Chart, fmt } from './charts'
+import { savePicture } from './pictures'
 
 type P = [number, number]
 const BANDS = 15
@@ -43,7 +44,7 @@ export function SheetChart({ s }: { s: Sheet }) {
   const net = useMemo(() => { if (!mesh) return ''; let d = ''; const q = (i: number) => `${X(s.xy[2 * i]).toFixed(1)},${Y(s.xy[2 * i + 1]).toFixed(1)}`; for (let t = 0; t + 11 < s.tri.length; t += 12) d += `M${q(s.tri[t])}L${q(s.tri[t + 1])}L${q(s.tri[t + 4])}L${q(s.tri[t + 7])}L${q(s.tri[t + 8])}L${q(s.tri[t + 2])}Z`; return d }, [s, mesh, W, H])
   const fast = useMemo(() => { let m = 0; for (const q of s.own ? [f] : s.frames) for (const v of q.arrows ?? []) m = Math.max(m, Math.hypot(v[2], v[3])); return m }, [s, s.own ? f : null])
   const value = useMemo(() => { if (!tip) return null; const x = size.x0 + (tip[0] - left) / scale, y = size.y1 - (tip[1] - top) / scale; for (let t = 0; t < s.tri.length; t += 3) { const [i, j, l] = [s.tri[t], s.tri[t + 1], s.tri[t + 2]], ax = s.xy[2 * i], ay = s.xy[2 * i + 1], bx = s.xy[2 * j] - ax, by = s.xy[2 * j + 1] - ay, cx = s.xy[2 * l] - ax, cy = s.xy[2 * l + 1] - ay, d = bx * cy - cx * by, p = ((x - ax) * cy - cx * (y - ay)) / d, q = (bx * (y - ay) - (x - ax) * by) / d; if (p >= -1e-9 && q >= -1e-9 && p + q <= 1 + 1e-9) return { x, y, v: f.z[i] + p * (f.z[j] - f.z[i]) + q * (f.z[l] - f.z[i]) } } return null }, [tip, f, s, W, H])
-  const save = () => { const el = svg.current, c = paint.current; if (!el || !c) return; const im = document.createElementNS('http://www.w3.org/2000/svg', 'image'); im.setAttribute('href', c.toDataURL()); im.setAttribute('width', String(W)); im.setAttribute('height', String(H)); el.prepend(im); savePicture(el, f.name ? `${s.title}, ${f.name}` : s.title); im.remove() }
+  const save = () => { if (svg.current) savePicture(svg.current, f.name ? `${s.title}, ${f.name}` : s.title) }
   return <figure className="chart shape-map" aria-label={s.title}>
     <figcaption className="row"><b className="grow">{s.title}</b><button type="button" className="btn quiet s" aria-pressed={mesh} onClick={() => setMesh(!mesh)}>Triangles</button><IconBtn small n="download" label={`Save "${s.title}" as a picture`} onClick={save} /></figcaption>
     <div ref={box}>{full > 60 && <div className="sheet-pic" style={{ width: W, height: H }}><canvas ref={paint} aria-hidden />

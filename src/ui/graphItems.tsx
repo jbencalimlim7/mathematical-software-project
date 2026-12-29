@@ -10,7 +10,7 @@ import { Spin } from './Spin'
 
 /** What the 2D and the 3D graph share: the list of expressions, sliders, colours and export. */
 export interface Shown { item: GraphItem; plot: Plot | null; error: string }
-export type Exporter = (kind: 'png' | 'svg' | 'pdf') => void
+export type Exporter = () => void
 export const numberOf = (t: string, s: Scope, or: number) => { try { const r = evaluate(t, { ...s, settings: { ...s.settings, digits: 16, notation: 'norm' } }), v = Number((r.approx ?? r.main).text); return Number.isFinite(v) ? v : or } catch { return or } }
 const css = () => { const s = getComputedStyle(document.documentElement); return (n: string) => s.getPropertyValue(n).trim() }
 export function useThemeColors(): { theme: Theme; colors: string[]; accent2: string } {
@@ -44,10 +44,7 @@ export function useAnimation() {
 }
 
 const KINDS: Partial<Record<Plot['kind'], string>> = { functionY: 'x as a function of y', implicit: 'Implicit curve', inequality: 'Inequality', polar: 'Polar curve', polarInequality: 'Polar inequality', parametric: 'Parametric curve', points: 'Points', field2: 'Vector field', surface: 'Surface', psurface: 'Parametric surface', implicit3: 'Implicit surface', curve3: 'Space curve', spherical: 'Spherical', cylindrical: 'Cylindrical', field3: 'Vector field', points3: 'Points' }
-export function Export({ run, three }: { run: (k: 'png' | 'svg' | 'pdf') => void; three: boolean }) {
-  const [open, setOpen] = useState(false)
-  return <div style={{ position: 'relative' }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}><IconBtn n="download" label="Export the graph" onClick={() => setOpen(!open)} aria-expanded={open} />{open && <div className="pop" style={{ right: 0, top: 40, padding: 6, display: 'grid', width: 160 }}>{(three ? ['png'] as const : ['png', 'svg', 'pdf'] as const).map(k => <button key={k} className="btn quiet" style={{ justifyContent: 'start' }} onClick={() => { run(k); setOpen(false) }}>Save as {k.toUpperCase()}</button>)}</div>}</div>
-}
+export const Export = ({ run }: { run: () => void }) => <IconBtn n="download" label="Save the graph as a picture" onClick={run} />
 function Item({ x: { item, plot, error }, colors, scope, on, onEnter, three }: { x: Shown; colors: string[]; scope: Scope; on: boolean; onEnter: () => void; three: boolean }) {
   const s = useStore(), [open, setOpen] = useState(false), typed = useRef<string | null>(null), tex = useMemo(() => (item.src === typed.current ? item.src : itemLatex(item.src, scope)), [item.src]), typing = on && !item.src.trim(), list = LIST(three), sel = SEL(three)
   const put = (p: Partial<GraphItem>) => patch(item.id, p, three), swap = (k: -1 | 1) => s.edit(d => { const l = [...d[list]], i = l.findIndex(q => q.id === item.id), j = i + k; if (l[j]) [l[i], l[j]] = [l[j], l[i]]; return { [list]: l } })

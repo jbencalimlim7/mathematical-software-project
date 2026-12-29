@@ -10,6 +10,7 @@ import { sheet } from '../state/sheet'
 import { lineSet } from '../engine/numberline'
 import { sequence, type Letter, type Term } from '../engine/sequence'
 import { toText } from '../engine/print'
+import { seeded } from '../engine/random'
 import { runScript } from '../engine/script'
 import { type CasQuery, solveCas } from '../engine/cas'
 import { contest, fitShape, type ShapeId } from '../engine/fitmore'
@@ -22,7 +23,7 @@ import type { NumQuery } from '../engine/numerical/types'
 /** Everything the interface can ask the engine to do. Each job is plain data in and plain data out. */
 export type Job =
   | { t: 'ask'; text: string; ctx: NlContext }
-  | { t: 'eval'; src: string; scope: Scope }
+  | { t: 'eval'; src: string; scope: Scope; /** The start of random numbers. */ seed?: string }
   | { t: 'intent'; intent: Intent; scope: Scope }
   | { t: 'analyze'; src: string; scope: Scope; sliders: Record<string, number>; a: number; b: number }
   | { t: 'cross'; f: string; g: string; scope: Scope; sliders: Record<string, number>; box: [number, number, number, number] }
@@ -33,7 +34,7 @@ export type Job =
   | { t: 'net'; net: Net; id: string; from?: number; to?: number }
   | { t: 'fit'; /** A shape from the list, or a formula. */ shape?: ShapeId; f: string; start: string; limits?: string; ways?: OwnWays; x: number[]; y: number[]; level: number; scope: Scope }
   | { t: 'contest'; x: number[]; y: number[]; w?: number[] }
-  | { t: 'program'; src: string; py: boolean; inputs: Record<string, string>; scope: Scope }
+  | { t: 'program'; src: string; py: boolean; inputs: Record<string, string>; scope: Scope; seed?: string }
   | { t: 'sequence'; rules: Partial<Record<Letter, string>>; starts: Partial<Record<Letter, string>>; first: number; count: number; scope: Scope }
   | { t: 'lines'; src: string[]; scope: Scope }
   | { t: 'sheet'; cells: Record<string, string>; scope: Scope }
@@ -47,7 +48,7 @@ export function work(j: Job): unknown {
   switch (j.t) {
     case 'ask': return run(interpret(j.text, j.ctx), j.ctx.scope)
     case 'net': return askNet(j.net, j.id, { from: j.from, to: j.to })
-    case 'eval': return evaluate(j.src, j.scope)
+    case 'eval': return seeded(j.seed, () => evaluate(j.src, j.scope))
     case 'intent': return run(j.intent, j.scope)
     case 'analyze': {
       const p = classify(j.src, j.scope, j.sliders)
@@ -72,7 +73,7 @@ export function work(j: Job): unknown {
     case 'fit': { if (j.shape) return fitShape(j.shape, j.x, j.y, j.level, j.ways); const m = readModel(j.f); return fitOwn(m, j.x, j.y, readGuess(j.start, m.params, j.scope), j.level, { ...j.ways, box: readBox(j.limits ?? '', m.params, j.scope) }) }
     case 'contest': return contest(j.x, j.y, j.w)
     case 'numerical': return solveNumerical(j.q, j.scope)
-    case 'program': return runScript(j.src, j.inputs, j.scope, j.py)
+    case 'program': return seeded(j.seed, () => runScript(j.src, j.inputs, j.scope, j.py))
     case 'sequence': { const r = sequence(j.rules, j.starts, j.first, j.count, j.scope); return { rules: r.rules.map(q => q.tex), terms: r.terms, stopped: r.stopped, map: r.map && toText(r.map) } satisfies SequenceOut }
     case 'lines': return j.src.map(t => { try { return lineSet(t, j.scope) } catch (e) { if (e instanceof MathError) return { error: e.message }; throw e } })
     case 'sheet': return sheet(j.cells, j.scope)

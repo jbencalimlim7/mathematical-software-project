@@ -86,7 +86,7 @@ function Page({ topic }: { topic: Topic }) {
   </section>
 }
 /** The methods of a topic, under their headings where the topic has some. */
-function Methods({ list }: { list: Choice[] }) {
+export function Methods({ list }: { list: Choice[] }) {
   const one = (m: Choice) => <option key={m.id} value={m.id}>{m.name}</option>, groups = [...new Set(list.map(m => m.group))]
   return groups.length < 2 ? <>{list.map(one)}</> : <>{groups.map(g => <optgroup key={g ?? ''} label={g ?? 'Other'}>{list.filter(m => m.group === g).map(one)}</optgroup>)}</>
 }
@@ -119,12 +119,12 @@ function Dials({ text, set }: { text: string; set: (v: string) => void }) {
     return <label key={k} className="slider"><b className="num">{k}</b><input type="range" min={lo} max={hi} step={(hi - lo) / 200} value={v} onChange={e => set(text.slice(0, m.index) + m[0].replace(m[2], String(+(+e.target.value).toPrecision(6))) + text.slice(m.index + m[0].length))} /><span className="num small dim">{m[2]}</span></label>
   })}</div>
 }
-function MathLine({ first, onActive, ...p }: { label: string; value: string; onChange: (v: string) => void; onEnter: () => void; onActive: (h: MathHandle | null) => void; first?: { current: MathHandle | null } }) {
+export function MathLine({ first, onActive, ...p }: { label: string; value: string; onChange: (v: string) => void; onEnter: () => void; onActive: (h: MathHandle | null) => void; first?: { current: MathHandle | null } }) {
   const own = useRef<MathHandle>(null)
   return <div className="math-in"><MathField {...p} handle={h => { own.current = h; if (first) first.current = h }} onFocus={() => onActive(own.current)} /></div>
 }
 /** One differential equation or limit on each line. */
-function Lines({ label, each, most, value, put, go, active, first }: { label: string; each: string; most: number; value: string; put: (v: string) => void; go: () => void; active: (h: MathHandle | null) => void; first: { current: MathHandle | null } }) {
+export function Lines({ label, each, most, value, put, go, active, first }: { label: string; each: string; most: number; value: string; put: (v: string) => void; go: () => void; active: (h: MathHandle | null) => void; first: { current: MathHandle | null } }) {
   const lines = value.split('\n'), edit = (i: number, v: string | null) => put((v === null ? lines.filter((_, j) => j !== i) : lines.map((l, j) => (j === i ? v : l))).join('\n'))
   return <div className="lab-group"><span className="small dim">{each === 'Equation' ? (lines.length > 1 ? 'Equations' : 'Equation') : label}</span>
     {lines.map((l, i) => <div className="row" key={i}><div className="grow"><MathLine label={lines.length > 1 ? `${each} ${i + 1}` : each} value={l} onChange={v => edit(i, v)} onEnter={go} onActive={active} first={i || each !== 'Equation' ? undefined : first} /></div>{lines.length > 1 && <IconBtn small n="x" label={`Remove ${each.toLowerCase()} ${i + 1}`} onClick={() => edit(i, null)} />}</div>)}
@@ -134,7 +134,7 @@ function Lines({ label, each, most, value, put, go, active, first }: { label: st
 
 export const SURE: Record<Proof['level'], [string, string]> = { proved: ['Proved', 'exact'], local: ['Best nearby', 'approximate'], found: ['Best found', 'approximate'] }
 const tiny = (v: number) => (v < 2e-16 ? 'less than 2e−16' : fmt(v, 2))
-function Answer({ a, old, move }: { a: NumAnswer; old: boolean; move: (k: string, text: string) => void }) {
+export function Answer({ a, old, move }: { a: NumAnswer; /** The inputs have changed since. */ old: boolean; move: (k: string, text: string) => void }) {
   const e = a.error, forms = a.facts.filter(f => f.tex).map(f => <div key={f.name}><span className="small dim">{f.name}</span><Tex s={f.tex!} block /></div>)
   return <article className={`card panel-body stack cas-answer${old ? ' old' : ''}`} aria-label="Answer">
     {old && <p className="small warn">The input has changed since this answer. Select the button again.</p>}

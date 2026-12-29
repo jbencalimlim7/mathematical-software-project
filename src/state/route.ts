@@ -1,4 +1,5 @@
 import { SPACES } from './pages'
+import { startNotes } from './notes'
 import { type State, useStore, type Workspace } from './store'
 
 /** Each workspace has its own address, such as #cas, so it can be opened in its own window and the Back button works. */
@@ -6,6 +7,7 @@ const here = (): Workspace => SPACES.find(s => s.id === location.hash.slice(1))?
 const shared = (s: State) => JSON.stringify([s.vars, s.fns, s.mats, s.items, s.items3, s.sliders, s.data, s.figure, s.programs, s.machines, s.graphs])
 
 export function startRouting() {
+  void startNotes()
   useStore.setState({ workspace: here() })
   history.replaceState(null, '', `#${here()}`)
   addEventListener('hashchange', () => { if (here() !== useStore.getState().workspace) useStore.setState({ workspace: here() }) })

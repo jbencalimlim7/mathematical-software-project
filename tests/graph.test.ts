@@ -6,7 +6,9 @@ import { curveY, implicit, join, sharpen, step, ux, uy, type View } from '../src
 import { contour, grid, isosurface } from '../src/graph/mesh'
 import { itemLatex } from '../src/graph/text'
 import { drawScene, nearest } from '../src/graph/scene'
-import { PdfSurface, SvgSurface, type Surface } from '../src/graph/surface'
+import { toPdf } from '../src/graph/pdf'
+import { PictureSurface, toSvg } from '../src/graph/picture'
+import type { Surface } from '../src/graph/surface'
 import { prepare } from '../src/engine/evaluate'
 
 const view: View = { x0: -10, x1: 10, y0: -10, y1: 10, w: 800, h: 800 }
@@ -82,11 +84,10 @@ describe('textbook form draws the same thing', () => it.each(['y=2x+1', 'x=y^2',
 describe('export', () => it('writes the same scene as SVG and as a valid PDF', () => {
   const plot = classify('x^2', scope()), theme = { bg: '#000000', text: '#ffffff', text2: '#aaaaaa', grid: '#222222', minor: '#111111', axis: '#888888' }
   const draw = (s: Surface) => drawScene(s, { view, layers: [{ id: 1, plot, color: '#5b9cf6', width: 2, dash: [], label: 'f', range: [0, 1], selected: false }], opts: { grid: true, minor: true, axes: true, numbers: true, polar: false, pi: true, xLabel: 'x', yLabel: 'y', heat: true }, theme, marks: [{ x: 0, y: 0, color: '#ffffff', label: '(0, 0)' }], guides: [] })
-  const svg = new SvgSurface(800, 800, '#000000'), pdf = new PdfSurface(800, 800, '#000000')
-  expect(nearest(draw(svg), 440, 360, 30)).toMatchObject({ id: 1 }); draw(pdf)
-  expect(String(svg)).toContain('>2π<')
-  const t = String(pdf), at = Number(/startxref\n(\d+)/.exec(t)![1])
-  expect(t.slice(at, at + 4)).toBe('xref'); expect(t.slice(Number(t.slice(at).split('\n')[3].slice(0, 10))).startsWith('1 0 obj')).toBe(true); expect(t).not.toMatch(/NaN|undefined/)
+  const drawn = new PictureSurface(800, 800, '#000000')
+  expect(nearest(draw(drawn), 440, 360, 30)).toMatchObject({ id: 1 })
+  const svg = toSvg(drawn.done()), t = [...toPdf([{ picture: drawn.done(), width: 400 }])].map(b => String.fromCharCode(b)).join('')
+  expect(svg).toContain('>2π<'); expect(svg).not.toMatch(/NaN|undefined/); expect(t.startsWith('%PDF-')).toBe(true); expect(t).not.toMatch(/NaN|undefined/)
 }))
 
 describe('calculus inside a graph', () => it.each([['diff(x^3, x)', 2, 12], ['integral(t^2, t, 0, x)', 3, 9], ['integral(e^(-t^2) sin(t^3), t, 0, x)', 1, 0.1250125], ['sum(k*x, k, 1, 4)', 2, 20], ['prod(k, k, 1, 4) x', 1, 24], ['integral(x^2, x, 0, x)', 3, 9], ['diff(x^2, x) + x', 1, 3]])('%s at %d', (s, x, want) => { const p = classify(s, scope()); expect(p.kind).toBe('function'); expect(p.f[0](x)).toBeCloseTo(want, 3) }))

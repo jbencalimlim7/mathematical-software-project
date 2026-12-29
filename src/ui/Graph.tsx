@@ -9,8 +9,10 @@ import { classify, type Plot } from '../graph/model'
 import type { Analysis, Pt } from '../graph/analysis'
 import { drawScene, type Layer, type Mark, nearest, type Scene, type Theme, type Traced } from '../graph/scene'
 import { inv, sx, sy, ux, uy, type View } from '../graph/sample'
-import { CanvasSurface, PdfSurface, SvgSurface } from '../graph/surface'
-import { save } from './download'
+import { PictureSurface } from '../graph/picture'
+import { CanvasSurface } from '../graph/surface'
+import { openFigure } from './pictures'
+import { inks, titled } from './graphPicture'
 import { Export, type Exporter, Expressions, numberOf, patch, short, type Shown, useAnimation, useThemeColors } from './graphItems'
 import { GuideLink, IconBtn, Seg, Split, Tex } from './bits'
 import { Spin, stepKey } from './Spin'
@@ -84,13 +86,16 @@ function Plane({ shown, theme, colors, scope, pin, setPin, analysis, extra, expo
     return () => cancelAnimationFrame(id)
   }, [scene, size, hover, pin, colors, theme, v, shown])
   useEffect(() => {
-    exporter.current = kind => {
-      const { w, h } = size
-      if (kind === 'png') { const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d')!; g.scale(2, 2); g.fillStyle = theme.bg; g.fillRect(0, 0, w, h); drawScene(new CanvasSurface(g), scene); c.toBlob(b => b && save(b, 'graph.png')) }
-      else if (kind === 'svg') { const s = new SvgSurface(w, h, theme.bg); drawScene(s, scene); save(String(s), 'graph.svg', 'image/svg+xml') }
-      else { const s = new PdfSurface(w, h, theme.bg); drawScene(s, scene); save(String(s), 'graph.pdf', 'application/pdf') }
+    exporter.current = () => {
+      const { w, h } = size, k = w / Math.max(1, h)
+      openFigure({ title: 'Graph', w, h, flows: true, make: o => {
+        // The same part of the plane in another size, with the colors for paper
+        const W = o.w ?? w, H = W / k, c = o.light ? inks(true) : { theme, colors }, own = new Map(shown.map(x => [x.item.id, c.colors[x.item.color]])), p = new PictureSurface(W, H, c.theme.bg)
+        drawScene(p, { ...scene, coarse: false, theme: c.theme, view: { ...scene.view, w: W, h: H }, layers: scene.layers.map(l => ({ ...l, color: own.get(l.id) ?? l.color, selected: false })), marks: scene.marks.map(m => ({ ...m, color: o.light ? c.theme.text : m.color })) })
+        return titled(p.done(), o.title, c.theme.text)
+      } })
     }
-  }, [scene, size, theme, exporter])
+  }, [scene, size, theme, exporter, shown, colors])
   const busy = () => { setMoving(true); clearTimeout(idle.current); idle.current = window.setTimeout(() => setMoving(false), 160) }
   const zoom = (k: number, px = v.w / 2, py = v.h / 2, axis: 'x' | 'y' | 'both' = 'both') => {
     const z = (c: number, p: number, size: number, a: number, b: number, log?: boolean): [number, number] => { const u = p / size, l = inv(u - u * k, a, b, log), r = inv(u + (1 - u) * k, a, b, log); void c; return [l, r] }
@@ -165,7 +170,7 @@ function Side({ shown, scope, colors, an, pin, setPin, setMarks, exporter }: { s
   const s = useStore(), [tab, setTab] = useState<'items' | 'analysis' | 'view'>('items')
   useEffect(() => { if (s.toast?.text.startsWith('The analysis is')) setTab('analysis') }, [s.toast])
   return <aside className="card panel" aria-label="Graph controls">
-    <div className="panel-head"><Seg label="Panel" value={tab} onChange={setTab} options={[['items', 'Expressions'], ['analysis', 'Analysis'], ['view', 'View']]} /><span className="spring" /><GuideLink to="2D Graph" /><Export run={k => exporter.current?.(k)} three={false} /></div>
+    <div className="panel-head"><Seg label="Panel" value={tab} onChange={setTab} options={[['items', 'Expressions'], ['analysis', 'Analysis'], ['view', 'View']]} /><span className="spring" /><GuideLink to="2D Graph" /><Export run={() => exporter.current?.()} /></div>
     <div className="panel-body stack">
       {tab === 'items' && <Expressions shown={shown} scope={scope} colors={colors} three={false} onClear={() => { setPin(null); s.set({ shade: null }) }} />}
       {tab === 'analysis' && <Analyse shown={shown} an={an} pin={pin} setPin={setPin} setMarks={setMarks} scope={scope} />}

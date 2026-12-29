@@ -1,3 +1,4 @@
+import { chance } from './random'
 import { MathError, trace } from './errors'
 import { FUNCTIONS, reserved } from './functions'
 import { compileReal } from './compile'
@@ -294,8 +295,8 @@ export const FAST: Record<string, (a: Num[]) => Num | undefined> = {
   gcd: a => (a.every(x => x instanceof Q && x.isInt()) ? new Q((a as Q[]).map(x => x.n).reduce(bgcd)) : undefined),
   isprime: ([a]) => { const n = a instanceof Q ? (a.isInt() ? a.n : null) : Number.isInteger(a) ? BigInt(a) : null; if (n === null) throw new MathError('isprime needs a whole number'); return isPrime(n) ? Q1 : Q0 },
   sqrt: ([a]) => { if (!(a instanceof Q)) return a >= 0 ? Math.sqrt(a) : undefined; if (a.sign() < 0) return undefined; const n = isqrt(a.n), d = isqrt(a.d); return n * n === a.n && d * d === a.d ? new Q(n, d) : undefined },
-  random: () => Math.random(),
-  randint: ([a, b]) => { const x = whole(a), y = whole(b); if (x === null || y === null || x > y) throw new MathError('randint needs whole numbers a ≤ b'); return Q.of(x + Math.floor(Math.random() * (y - x + 1))) },
+  random: () => chance(),
+  randint: ([a, b]) => { const x = whole(a), y = whole(b); if (x === null || y === null || x > y) throw new MathError('randint needs whole numbers a ≤ b'); return Q.of(x + Math.floor(chance() * (y - x + 1))) },
 }
 /** The short cut for real numbers. It gives undefined for everything that the engine has to do. */
 function quick(e: Expr, decimals: boolean): (g: Get) => Fast {

@@ -72,6 +72,16 @@ What exists after phase 1 (the base), phase 2 (3D graphing, statistics and proba
 
 **Study planning and resampling.** Eight topics. Checked against published results of R: sizes for averages, shares, ANOVA, tables and correlations, Tukey's comparisons, and the rank tests. The law of the studentized range was also checked with a separate calculation.
 
+**Machine learning.** Six topics. Checked against R: naive Bayes, trees, trees of joins, k-means, principal components, neighbors and the straight line, on the irises and on cars. The scores come from cross-validation and from test rows.
+
+**Algorithm lab.** Six topics: nine ways to sort, searches in lists and texts, eight data structures, eight kinds of tables of dynamic programming, programs traced line by line, and measured growth. Checked against JavaScript's own sort and against textbook values.
+
+**Logic and SAT solver.** Five topics on one solver with learned clauses. Checked against trying every possibility on 1500 random questions, and with known counts: 92 ways for 8 queens, 8 magic squares.
+
+**Research notebook.** Text, formulas, calculations, tables, graphs, matrices, programs, every solver and every topic as blocks that depend on each other. Changed inputs reach only what uses them. Random draws repeat with their start number. Files open again on another computer, and the answers are compared with the saved ones. Pages without a block of their own add a saved copy.
+
+**Export.** From every page and from a whole notebook: LaTeX, Python and R; charts as PNG, SVG and PDF with a chosen width, letter size and resolution, in colors for paper or in grays.
+
 **Uncertainty and sensitivity.** Four topics. Checked against exact answers: sums and differences with and without correlation, the Sobol indices of Ishigami’s function, births and deaths, and a price with noise.
 
 **Mathematical modeling.** Nine topics with sliders: growth with five laws and cooling, throws with and without air, falls, springs with damping and a push, pendulums, SIR, SEIR, SIRS and SIS epidemics, two species in four relations, tanks, repeated doses, Markov chains, Leslie matrices, M/M/c queues with and without a limit on room, order quantities, and your own differential or step equations with comparison, sensitivity and a fit to data.
@@ -101,8 +111,9 @@ What exists after phase 1 (the base), phase 2 (3D graphing, statistics and proba
 - For number theory, graph theory and discrete mathematics: every example runs as a test, and values are compared with published ones. The graph answers are compared with trying every possibility on hundreds of small random graphs. In the development build: drawing, playing the steps, the way to the Matrix page, both themes, and 375 pixels.
 - For computational geometry and complex analysis: every example runs as a test. Hulls, triangulations, cells and overlaps are compared with their definitions on random points, exact solids with the hull of their corners, complex functions with the exact engine, and integrals with textbook values. In the development build: every topic, dragging points, both themes, and 375 pixels.
 - For tensors, abstract algebra and the specialized solvers: every example runs as a test. Index sums, groups made by permutations, knapsacks and edit distances are compared with plain counting on random cases, factors are multiplied back, decompositions are put together again, control rules and portfolios are compared with other choices, trees with the Black-Scholes formula, and curvatures, homology groups and channel capacities with textbook values.
+- For the notebook and the export: about 560 examples of the pages were exported in both languages. All R programs ran in R 4.6, and their values were compared with the app. The Python programs were only checked for correct syntax, not run, because the packages were not installed. In the development build: every kind of block, adding from 34 pages, a file opened again, print, dark mode, and 375 pixels.
 
-Not checked: Firefox, Safari, a real phone, a screen reader, and the exported PDF in a range of viewers.
+Not checked: Firefox, Safari, a real phone, a screen reader, the exported PDF in a range of viewers, the exported Python programs in Python with its packages, and the exported LaTeX in a LaTeX program.
 
 ## Known limits
 
@@ -143,6 +154,11 @@ Not checked: Firefox, Safari, a real phone, a screen reader, and the exported PD
 | Dynamical systems | Up to 6 equations, and 5 where cycles are followed. Pictures of basins have a coarse grid when each path is slow. Exponents and dimensions from long runs are estimates, and chaos makes the exact place after a long time unsure. |
 | Statistical models | Up to 60 columns in a model. Mixed effects are linear with one grouping. P-values and intervals are for large samples, except where the page says so. Seasonal ARIMA goes up to order 2, 1, 2 for the season. Forecast intervals do not hold the error of the fitted numbers. |
 | Study planning and resampling | Sizes for shares and correlations use the usual formulas with the bell curve. Rank tests with ties use the bell curve too. Up to 20 groups and 5000 values. |
+| Machine learning | Up to 5000 rows and 60 columns, and fewer for the slower methods. Empty cells are not filled in. Neural networks are small, with up to four layers of 64 units. The scores are estimates from your table and say nothing about data of another kind. |
+| Algorithm lab | Short lists, so that each step can be seen. The growth law is read from measured counts and is not a proof. Programs have the same limits as on the Programs page. |
+| Logic and SAT solver | Problems of puzzles and textbooks are quick. Hard random problems with thousands of letters can run out of time, and are then called not decided. |
+| Research notebook | Notebooks are saved in one browser until they are saved as files. Saved copies do not follow changes. |
+| Export to Python and R | Some functions have no counterpart, among them step-by-step algebra in R and a few special functions. The code says so. Random numbers differ from the app, because each language draws its own. |
 | Mathematical modeling | Differential equations are solved step by step in double precision. The models are the standard ones of textbooks, without chance except in Markov chains and queues. The fit of your own model finds the best letters near the start values, not everywhere. Not for medical or safety decisions. |
 | Data visualization | At most eight colors, three in a cloud of points, and 30 bars; the rest goes together. Dates such as 3/4/2025 are not read, because their order differs between countries. No maps and no spreadsheet files, only CSV and pasted cells. |
 | Specialized solvers | Best curves have one unknown function and a first derivative; the curve is the best among curves nearby. Control is linear with quadratic cost and has no limits. Partial differential equations cover heat, waves and Laplace on simple shapes. Checks of statements can end as not decided. Finance uses the standard models with constant rates and volatility. |
@@ -153,9 +169,9 @@ Not checked: Firefox, Safari, a real phone, a screen reader, and the exported PD
 | Logistic and sine fits | The quick fit has no standard errors. Fit the curve directly to get them. Sine finds up to 200 waves in the data, and needs at least a third of one. |
 | Fits with your own formula | One input and up to 8 letters. The search starts from many places but can still miss the best values, and then start values help. Standard errors are approximate. |
 | Comparing shapes | One input. It covers the shapes in the list, not a formula of your own. AICc assumes errors of equal size, and with few rows the choice is uncertain. Ridge, lasso and elastic net give no standard errors. |
-| Statistics | Double precision. Up to 5000 rows and 30 columns. The statistics use columns of numbers only, so groups go in separate columns. No multiple comparisons after ANOVA and no tests based on ranks. |
+| Statistics | Double precision. Up to 5000 rows and 30 columns. The statistics use columns of numbers only, so groups go in separate columns. Comparisons after ANOVA and tests based on ranks are on the Study Planning page. |
 | Spreadsheet | Columns A to H, 20 rows. |
 | Two windows | The last change wins when both windows change the same thing. A change in one window clears undo in the other. |
 | Undo | Covers variables, graphs, matrices, data, figures, programs, automata and the graphs of Graph Theory, not the calculation history. |
-| Storage | The session is saved in this browser only. |
+| Storage | The session is saved in this browser only. A notebook can be saved as a file. |
 | Words | English, and the phrases the rules know. |

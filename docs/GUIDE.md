@@ -95,7 +95,7 @@ The menu bar is at the top. On a narrow screen, select **Menu** to see all of it
 | Menu | What is in it |
 |---|---|
 | Features | Every part of the app, and the page **All features** |
-| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, statistical models, study planning, Bayesian analysis, uncertainty and sensitivity, dynamical systems, equations on 2D shapes, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers and automata |
+| Advanced | Curve fitting, interpolation, roots of equations, every topic of the Optimization page, mathematical modeling, data visualization, statistical models, machine learning, study planning, Bayesian analysis, uncertainty and sensitivity, dynamical systems, equations on 2D shapes, number theory, graph theory, discrete mathematics, logic and the SAT solver, the algorithm lab, computational geometry, complex analysis, tensors, abstract algebra, the specialized solvers, automata, and the research notebook |
 | Engineering | Engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems, electrical engineering, mechanical engineering, civil engineering, chemical engineering |
 | Edit | Undo, redo, copy the last answer, clear the history |
 | View | Dark or light mode, this page in a new window, what the side bar shows |
@@ -2068,6 +2068,158 @@ The picture shows where the steps settle for each value of the letter. The answe
 Give letters their value in one box, such as `s = 10, r = 28, b = 8/3`. Start values look the same: `x = 1, y = 1, z = 1`. In **Paths in space** and **Poincaré sections** you can write several starts, one on each line.
 
 Chaos makes long paths unsure: a tiny error grows until the exact place is lost. The shape of the picture and the exponents stay right, but do not trust the exact place after a long time.
+
+## Machine learning
+
+Here a table of data teaches the computer to name a class, predict a number or find groups. Every method is judged on rows that it has not seen, because a method can be perfect on its own rows and still be useless on new ones. Open the page from the **Advanced** menu.
+
+### Teach your first classifier
+
+1. Open **Advanced**, then **Machine Learning**. The first topic is **Classification**.
+2. Keep the table of irises, or paste your own. The first line holds the names of the columns.
+3. Choose a method, such as **Nearest neighbors**, and the column to name.
+4. Write a new row if you want its class.
+5. Select **Train**.
+
+The answer says which share was right in the cross-validation. Below it are the test rows, a table of which classes were confused, and a picture of the borders between the classes.
+
+- Try: `compare classifiers`
+- Try: `random forest classifier`
+- Try: `k-means clustering`
+- Try: `principal component analysis`
+
+### Which learning topic?
+
+| Topic | What it answers |
+|---|---|
+| Classification | Which class does a row belong to? Seven methods, from neighbors to a small neural network |
+| Predicting numbers | What number belongs to a row? A line, neighbors, a tree, a forest or a network |
+| Clustering | Which rows belong together, when nobody has named the groups? |
+| Principal components | How can many columns become two or three without losing much? |
+| Compare methods | Which method does best on this table? All get the same parts of the data |
+| Judge predictions | How good is a list of predictions from anywhere? With the ROC curve and the confusion table |
+
+### Read the score with care
+
+- **Cross-validation** is the fairest number for a small table: each row is judged by a model that was made without it.
+- The **95% interval of the test** is wide when the test has few rows. Two methods inside the same interval are not really different.
+- If one class is much larger than the others, look at **Kappa** and the average **F1**, not at the share alone.
+- Forests, networks and k-means use random numbers. The start number is shown, and the same number gives the same answer.
+
+## Algorithm lab
+
+Watch how well-known algorithms work, one step at a time, with every comparison counted. Open the page from the **Advanced** menu.
+
+### Play your first sort
+
+1. Open **Advanced**, then **Algorithm Lab**. The first topic is **Sorting**.
+2. Write a list, such as `29, 10, 14, 37, 13`, and choose a method.
+3. Select **Sort**. Use the arrows below the picture to go step by step, or the play button to watch it.
+
+A table compares all sorting methods on the same list.
+
+- Try: `sort 5, 2, 9, 1, 7 with quicksort`
+- Try: `edit distance table of kitten and sitting`
+- Try: `ways to pay 100 with 1, 5, 10, 25 and 50`
+- Try: `AVL tree`
+
+### Trace your own program
+
+Choose **Trace a program** and write a program in the style of Python. Each step shows the line that runs and the value of every name. A table says how often each line ran, which shows where the time goes.
+
+### How fast does the work grow?
+
+**Growth of work** runs an algorithm, or your own program with the size `n`, for growing sizes. It counts the steps and finds the law that fits best, such as O(n log n).
+
+This is an estimate from measured runs, not a proof. A program can behave differently for larger sizes, or for other input.
+
+- Try: `time complexity`
+
+## Logic and SAT solver
+
+Write conditions, and the page finds out if all of them can be true together. If they can, it shows an example. If not, it shows a smallest group that already contradicts itself. Open it from the **Advanced** menu.
+
+### Solve your first conditions
+
+1. Open **Advanced**, then **Logic and SAT Solver**. The first topic is **Conditions**.
+2. Write one condition on each line, such as `ana implies carla` or `at least 2 of (ana, ben, carla)`.
+3. Select **Solve**.
+
+You can use `and`, `or`, `not`, `xor`, `implies`, `iff`, and `at least`, `at most` or `exactly` with a number. Under the method, you can also ask for all solutions, or if a conclusion follows. Files in the DIMACS form open here too.
+
+- Try: `can a or b, not a, b implies c all be true`
+- Try: `SEND + MORE = MONEY`
+- Try: `8 queens`
+- Try: `sudoku`
+
+### Which logic topic?
+
+| Topic | What to write |
+|---|---|
+| Conditions | Letters or words that are true or false |
+| Whole numbers | `x + y + z = 20`, `x < y`, `all different(x, y, z)`, and `maximize 3x + 2y` for the best choice |
+| Puzzles | A sudoku, a letter sum, or queens on a board |
+| Coloring | Neighbors, such as `WA-NT, WA-SA`. It finds the fewest colors |
+| Schedules | Exams with their people, or tasks with their machines |
+
+"No" is a proof: every possibility was ruled out. If the time runs out, the page says that it is not decided.
+
+## Research notebook
+
+A notebook keeps text, formulas, data, graphs and answers together on one page, like a report that can still calculate. When you change a number, everything that depends on it is worked out again. Open it from the **Advanced** menu.
+
+### Make your first notebook
+
+1. Open **Advanced**, then **Research Notebook**.
+2. Select **See an example** to look around, or **New notebook** to start empty.
+3. Select the plus sign below a block, then what you want to add, such as **Text** or **Calculation**.
+4. In a calculation, write `R = 21`. In the next one, write `2 pi R`.
+5. Change 21 to 30. The second answer follows.
+
+| Block | What it is for |
+|---|---|
+| Text | Your words. `#` makes a heading, `-` a list, `**bold**`, and `$x^2$` a formula |
+| Formula | A formula to look at, which is not worked out |
+| Calculation | Everything that the UltraCalc line can do. `a = 5` and `f(x) = x^2` give names to use below |
+| Table | Your data. Each column is a list that you can use by its name below, such as `mean(height)` |
+| Graph | One or more curves, also with your own names and functions |
+| Matrix | An operation on one or two matrices |
+| Program | A program in the style of Python |
+| Solver or topic | Any solver, and any topic of the other pages. Type a few letters to find it |
+
+Blocks are worked out from top to bottom, so a name counts from its place on. Move, copy or delete a block with the buttons beside it.
+
+### Bring in work from other pages
+
+Select **Add to notebook** at the top of a page. The answer goes to the end of your notebook with everything that was filled in, so it can be worked out again there. In UltraCalc, the history has the same button for each line.
+
+Some pages, such as Geometry or a turned 3D graph, add a **saved copy**. It shows how things looked, and does not change when other blocks do. You can open it on its page again.
+
+### What stays the same, and what is marked
+
+- Each block remembers its inputs, the angle unit and the number of digits.
+- Random numbers have a **start number**. The same start number gives the same draw. Select **Another draw** for a new one.
+- Quick answers follow a change at once. Slow ones are marked as old, and wait until you select **Run all**. You can choose this in the settings of the notebook.
+
+### Keep it and share it
+
+Notebooks are saved in this browser. To keep one safe or to send it to someone, select **Save as a file**. The file opens again with **Open a file**, also on another computer. The answers are then worked out again and compared with the ones in the file.
+
+Under **Export** there are more ways:
+
+| Choice | What you get |
+|---|---|
+| PDF or print | The printed page. Choose "Save as PDF" in the window that opens |
+| LaTeX | A document for papers, with every chart as a PDF file, in one zip file |
+| Python, R | A program that repeats the calculations, fits, tests and charts |
+
+The Python code needs the free packages SymPy, NumPy, SciPy and Matplotlib. The R code uses R itself and a few packages, which the file names at the top. Where a block has no counterpart, the code says so in a comment, and the page tells you.
+
+### Export from any page
+
+The **Export** button at the top of a page does the same for one answer: copy it as LaTeX, save it as a LaTeX document, or save Python or R code.
+
+**Save a chart as PNG, SVG or PDF** lets you choose the width in millimeters, the size of the letters, the resolution, and colors for paper or only grays. SVG and PDF stay sharp at every size. Choose the width of a column of your paper, and the letters get the size that you ask for.
 
 ## Data visualization
 

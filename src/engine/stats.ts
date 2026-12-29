@@ -1,3 +1,4 @@
+import { chance } from './random'
 import { MathError } from './errors'
 import { compileReal } from './compile'
 import { D } from './numeric'
@@ -72,11 +73,11 @@ rules.poissoncdf = (k, l) => {
   if (K > 2000) throw new MathError('k is too large for an exact sum', 'limit')
   return add_(...Array.from({ length: K + 1 }, (_, i) => fn_('poissonpdf', num(i), l)))
 }
-rules.random = () => dec(new D(Math.floor(Math.random() * 1e10)).div(1e10))
+rules.random = () => dec(new D(Math.floor(chance() * 1e10)).div(1e10))
 rules.randint = (a, b) => {
   const [x, y] = [intOf(a), intOf(b)]
   if (x === null || y === null || x > y) throw new MathError('randint needs whole numbers a ≤ b')
-  return num(x + Math.floor(Math.random() * (y - x + 1)))
+  return num(x + Math.floor(chance() * (y - x + 1)))
 }
 
 // ------------------------------------------------------------- data tables

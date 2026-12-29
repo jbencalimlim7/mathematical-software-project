@@ -67,7 +67,7 @@ function Editor({ src, py, onChange, bad, onRun }: { src: string; py: boolean; o
     <div className="code"><div className="code-in" style={{ '--rows': Math.max(lines, 14) } as React.CSSProperties}><ol aria-hidden>{Array.from({ length: lines }, (_, i) => <li key={i} className={bad === i + 1 ? 'bad' : ''}>{i + 1}</li>)}</ol><div className="code-text"><pre aria-hidden dangerouslySetInnerHTML={{ __html: `${html}\n` }} />
       <textarea ref={area} aria-label="Program" value={src} onChange={e => onChange(e.target.value)} onKeyDown={key} spellCheck={false} autoCapitalize="off" autoComplete="off" wrap="off" /></div></div></div></>
 }
-const Out = ({ p, plain }: { p: Part; plain: boolean }) => ('s' in p ? <span className={/ {2}/.test(p.s) ? 'fixed' : undefined}>{p.s}</span> : <span className="num">{p.about && '≈ '}{plain || /^-?[\d.]+$/.test(p.text) ? p.text.replace(/-/g, '−') : <Tex s={p.latex} />}</span>)
+export const Out = ({ p, plain }: { p: Part; plain: boolean }) => ('s' in p ? <span className={/ {2}/.test(p.s) ? 'fixed' : undefined}>{p.s}</span> : <span className="num">{p.about && '≈ '}{plain || /^-?[\d.]+$/.test(p.text) ? p.text.replace(/-/g, '−') : <Tex s={p.latex} />}</span>)
 
 const inline = (s: string) => s.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((p, i) => (p[0] === '`' ? <code key={i}>{p.slice(1, -1)}</code> : p.startsWith('**') ? <b key={i}>{p.slice(2, -2)}</b> : p))
 /** The language guide: short lessons with code that can be put into a program. */

@@ -33,6 +33,7 @@ export function MenuBar() {
       ...SPACES.filter(p => p.id !== 'features').map(p => ({ name: p.title, icon: p.id, key: p.key === undefined ? undefined : `Alt ${p.key}`, on: p.id === s.workspace || undefined, run: () => s.set({ workspace: p.id }) })),
     ] },
     { name: 'Advanced', items: [
+      { name: 'Research Notebook', icon: 'notebook', on: s.workspace === 'notebook' || undefined, run: () => s.set({ workspace: 'notebook' }) },
       { name: 'Curve fitting', icon: 'stats', run: () => { s.fill({ tab: 'fit' }); s.set({ workspace: 'stats' }) } },
       ...['interpolate', 'roots'].map(topicOf).map(t => ({ name: t.name, icon: 'numerical', on: (s.workspace === 'numerical' && topicOf(s.form.num) === t) || undefined, run: () => openNumerical(t.id) })), null,
       ...OPTIMA.map(t => ({ name: t.name, icon: 'optimize', on: (s.workspace === 'optimize' && topicOf(s.form.opt ?? OPTIMA[0].id) === t) || undefined, run: () => { s.fill({ opt: t.id }); s.set({ workspace: 'optimize' }) } })), null,

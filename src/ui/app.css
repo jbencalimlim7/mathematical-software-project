@@ -219,3 +219,11 @@ a { color: var(--accent); text-underline-offset: 3px; } a.btn { color: inherit; 
 .fn-group { border-bottom: 1px solid var(--line); } .fn-group h3 { margin: 0; font-size: 15px; } .fn-head { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 40px; padding: 8px; text-align: left; border-radius: 8px; font: inherit; color: var(--text); } .fn-head:not(:disabled):hover { background: var(--line); }
 .fn-row { display: flex; align-items: center; gap: 4px; min-width: 0; } .fn-row .pick { flex: 1; min-width: 0; overflow-wrap: anywhere; } .fn-row .btn { flex: none; color: var(--text2); }
 .panel-body > .fn-group { margin: -8px 0 0; }
+
+/* The tools of every page: add to the notebook, export */
+.page-tools { position: relative; display: flex; gap: 6px; flex: none; font-size: 15px; }
+.page-menu { right: 0; top: calc(100% + 6px); display: grid; gap: 2px; min-width: 270px; max-width: min(360px, calc(100vw - 24px)); max-height: min(520px, 70dvh); overflow: auto; padding: 6px; } .page-menu > .btn { justify-content: flex-start; height: auto; padding: 6px 10px; white-space: normal; text-align: left; color: var(--text); } .page-menu > .btn svg { flex: none; color: var(--text2); } .page-menu > p { padding: 8px 10px 2px; border-top: 1px solid var(--line); margin-top: 4px; } .page-menu small { display: block; color: var(--text2); font-weight: 400; font-size: 12.5px; }
+.figure-box { width: min(880px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; color: var(--text); background: var(--surface); border: 1px solid var(--line2); border-radius: var(--r); box-shadow: var(--shadow); } .figure-box::backdrop { background: rgba(0, 0, 0, 0.5); }
+.figure-body .lab { display: grid; gap: 4px; justify-items: start; } .figure-body .lab > :is(.field, .spin) { width: 100%; }
+.figure-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 18px; padding: 16px; } .figure-view { display: grid; place-items: center; align-self: start; padding: 12px; border-radius: 10px; background: var(--bg2); } .figure-view img { max-width: 100%; max-height: 60dvh; height: auto; }
+@media (max-width: 760px) { .figure-body { grid-template-columns: minmax(0, 1fr); } .figure-view img { max-height: 34dvh; } }

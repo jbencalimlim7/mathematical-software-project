@@ -48,8 +48,11 @@ export const showRules = (rules: Step[]): Working[] => rules.map(r => ({ title: 
 
 function read(src: string | undefined, what: string, s: Scope): Expr {
   if (!src?.trim()) throw new MathError(`Enter ${what}`, 'syntax')
+  return equationIn(src, s)
+}
+/** With a stored function f, "f(x) = 0" is an equation and not a new definition. */
+export function equationIn(src: string, s: Scope): Expr {
   const e = readInput(src, s)
-  // With a stored function f, "f(x) = 0" is an equation and not a new definition.
   return e.k === 'assign' && e.params && Object.hasOwn(s.fns, e.name) && !/:=|coloneq/.test(src) ? rel('=', fn(e.name, ...e.params.map(sym)), e.value) : e
 }
 /** The function in "y = x^2", "f(x) = x^2" or "x^2". */

@@ -83,7 +83,7 @@ function Outcome({ a, b }: { a: string; b: string }) {
 }
 const seen = new WeakMap<OpResult, Record<string, Mat>>()
 const fresh = (n: string, m: Mat, r: OpResult) => { const o = seen.get(r) ?? {}; if (!o[n]) { o[n] = m; seen.set(r, o) } return o[n] === m }
-function Result({ r }: { r: OpResult }) {
+export function Result({ r }: { r: OpResult }) {
   const s = useStore(), keep = (text: string) => { const n = freshName(s.mats), m = toMat(text); if (m) { s.edit(d => ({ mats: { ...d.mats, [n]: m } })); s.say(`Saved as ${n}. Use ${n} anywhere in the app.`) } }
   return <div className="stack">
     <div className="outs">{r.items.map((it, i) => <div className="out" key={i}><div className="row">{it.label}{it.text && <><IconBtn small n="copy" label={`Copy ${it.label}`} onClick={() => copy(it.text!)} />{it.kind === 'matrix' && it.text.startsWith('[') && <button className="btn quiet s" onClick={() => keep(it.text!)}>Save</button>}</>}</div>{it.latex.length > 9000 ? <Big text={it.text} /> : <Tex s={it.latex} block />}</div>)}</div>
@@ -94,7 +94,7 @@ function Result({ r }: { r: OpResult }) {
 }
 function Big({ text }: { text?: string }) { return <div className="scroll-x" style={{ maxHeight: 360, overflow: 'auto' }}><table className="data"><tbody>{(text ? toMat(text) ?? [] : []).map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c.replace(/approx\((.*)\)/, '$1')}</td>)}</tr>)}</tbody></table></div> }
 /** Plays row operations one at a time. Changed entries are tinted and the pivot is outlined. */
-function Player({ r }: { r: OpResult }) {
+export function Player({ r }: { r: OpResult }) {
   const f = r.frames!, [i, setI] = useState(0), [play, setPlay] = useState(false)
   useEffect(() => { setI(0); setPlay(false) }, [r])
   useEffect(() => { if (!play) return; if (i >= f.length - 1) { setPlay(false); return } const t = setTimeout(() => setI(i + 1), 1300); return () => clearTimeout(t) }, [play, i, f.length])

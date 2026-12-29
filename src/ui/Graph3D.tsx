@@ -1,3 +1,4 @@
+import { openFigure } from './pictures'
 import { type RefObject, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -42,11 +43,13 @@ export function Graph3D({ shown, exporter, pick, setPick }: { shown: Shown[]; ex
     let from: [number, number] | null = null
     const down = (e: PointerEvent) => { from = e.isPrimary ? [e.clientX, e.clientY] : null }
     const up = (e: PointerEvent) => { if (!from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 5 || e.button) return; from = null; const r = renderer.domElement.getBoundingClientRect(); live.current.setPick(built.current ? find(camera, group, built.current, live.current.shown, e.clientX - r.left, e.clientY - r.top, r.width, r.height) : null) }
+    // Its picture is only there right after it was drawn
+    renderer.domElement.addEventListener('still', () => renderer.render(scene, camera))
     renderer.domElement.addEventListener('pointerdown', down); renderer.domElement.addEventListener('pointerup', up)
     stage.current = { renderer, scene, camera, controls, group, mark, draw }
     return () => { o.disconnect(); cancelAnimationFrame(pending); controls.dispose(); clear(group); clear(mark); renderer.dispose(); renderer.domElement.remove(); stage.current = null }
   }, [])
-  useEffect(() => { exporter.current = () => { const s = stage.current; if (!s) return; s.renderer.render(s.scene, s.camera); save(s.renderer.domElement.toDataURL('image/png'), 'graph-3d.png') } }, [exporter])
+  useEffect(() => { exporter.current = () => { const s = stage.current; if (!s) return; const c = s.renderer.domElement, w = c.clientWidth, h = c.clientHeight; openFigure({ title: '3D graph', w, h, flows: false, make: () => { s.renderer.render(s.scene, s.camera); return { w, h, items: [{ t: 'image', x: 0, y: 0, w, h, href: c.toDataURL('image/png') }] } } }) } }, [exporter])
   const plots = useMemo(() => shown.filter(x => x.plot?.three), [shown])
   useEffect(() => {
     const s = stage.current

@@ -1,3 +1,4 @@
+import { chance } from '../random'
 import { dec, type Expr, HALF, isConst, list, mat, num, type Of, ONE, ZERO } from '../ast'
 import { MathError, trace } from '../errors'
 import { approx } from '../evalnum'
@@ -59,7 +60,7 @@ def('augment', 2, 'Two matrices side by side', 'augment([1, 2; 3, 4], [5; 6])', 
 def('stack', 2, 'One matrix on top of another', 'stack([1, 2], [3, 4])', (p, q) => { const a = matrix(p, 'stack'), b = matrix(q, 'stack'); return a[0].length === b[0].length ? mat([...a, ...b]) : fail('Both matrices need the same number of columns') })
 const sized = (name: string, doc: string, eg: string, f: (i: number, j: number) => Expr) => def(name, [1, 2], doc, eg, (r, c = r) => { const n = whole(r, 'The number of rows', 1, 200), m = whole(c, 'The number of columns', 1, 200); return mat(Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => f(i, j)))) })
 sized('zeros', 'Matrix of zeros', 'zeros(2, 3)', () => ZERO); sized('ones', 'Matrix of ones', 'ones(2, 3)', () => ONE)
-sized('randmat', 'Random whole numbers from -9 to 9', 'randmat(2, 3)', () => num(Math.floor(Math.random() * 19) - 9)); sized('hilbert', 'Hilbert matrix with entries 1/(i + j - 1)', 'hilbert(3)', (i, j) => num(1, i + j + 1))
+sized('randmat', 'Random whole numbers from -9 to 9', 'randmat(2, 3)', () => num(Math.floor(chance() * 19) - 9)); sized('hilbert', 'Hilbert matrix with entries 1/(i + j - 1)', 'hilbert(3)', (i, j) => num(1, i + j + 1))
 define('Matrix', 'rotmat', 1, 'Matrix that turns the plane by an angle', 'rotmat(pi/2)', t => mat([[fn_('cos', t), neg_(fn_('sin', t))], [fn_('sin', t), fn_('cos', t)]]), { angle: 'in' })
 def('leastsquares', 2, 'Closest answer to A X = B when there is no exact one', 'leastsquares([1, 1; 1, 2; 1, 3], [1; 2; 2])', (p, q) => { const a = matrix(p, 'leastsquares'), b = matrix(q, 'leastsquares'); return a.length === b.length ? mat(X.mmul(matrix(rules.pinv(mat(a))!, 'leastsquares'), b)) : fail('Both matrices need the same number of rows') })
 

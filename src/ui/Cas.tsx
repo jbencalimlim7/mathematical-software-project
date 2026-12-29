@@ -24,10 +24,10 @@ export function Cas() {
 const PLACEHOLDER: Partial<Record<CasField, string>> = { v: 'automatic', n: '1', c: 'y(0) = 1' }
 /** Boxes that take a whole number, with their smallest and largest value. */
 const WHOLE: Partial<Record<SolverId, [number, number]>> = { derivative: [1, 20], series: [0, 30] }
-const COORDINATES = [['', 'x, y (z)'], ['polar', 'polar: r, θ'], ['cylindrical', 'cylindrical: r, θ, z'], ['spherical', 'spherical: ρ, φ, θ']] as const
+export const COORDINATES = [['', 'x, y (z)'], ['polar', 'polar: r, θ'], ['cylindrical', 'cylindrical: r, θ, z'], ['spherical', 'spherical: ρ, φ, θ']] as const
 /** The usual region in each coordinate system, for the ranges when the coordinates change. */
 const USUAL: Record<string, [string, string, string]> = { '': ['y\nx', '0\n0', 'x\n1'], polar: ['r\ntheta', '0\n0', '1\n2pi'], cylindrical: ['z\nr\ntheta', '0\n0\n0', '1\n1\n2pi'], spherical: ['rho\nphi\ntheta', '0\n0\n0', '1\npi\n2pi'] }
-const SIDES = [['', 'both sides'], ['right', 'the right (+)'], ['left', 'the left (-)']] as const
+export const SIDES = [['', 'both sides'], ['right', 'the right (+)'], ['left', 'the left (-)']] as const
 
 function Page({ solver }: { solver: Solver }) {
   const form = useStore(s => s.form), fill = useStore(s => s.fill), last = useStore(s => s.cas), busy = useStore(s => s.busy), keyboard = useStore(s => s.keyboard), set = useStore(s => s.set)
@@ -76,7 +76,7 @@ function MathLine({ first, onActive, ...p }: { label: string; value: string; onC
 }
 
 const NEXT: [SolverId, string][] = [['simplify', 'Simplify'], ['factor', 'Factor'], ['expand', 'Expand'], ['derivative', 'Differentiate'], ['indefinite', 'Integrate']]
-function Answer({ id, shown, old }: { id: SolverId; shown: { answer?: CasAnswer; error?: string; busy?: boolean }; old: boolean }) {
+export function Answer({ id, shown, old }: { id: SolverId; shown: { answer?: CasAnswer; error?: string; busy?: boolean }; old: boolean }) {
   const flip = useStore(s => s.decimalFirst), radians = useStore(s => s.settings.angle === 'rad'), a = shown.answer
   if (shown.busy) return <p className="card panel-body dim" aria-busy>Working on it…</p>
   if (shown.error) return <p className="card panel-body bad" role="alert">{shown.error}</p>

@@ -142,6 +142,18 @@ The fields of the Statistics pages live in the store as one record of text (`for
 
 [state/pages.ts](../src/state/pages.ts) lists the workspaces. The menu bar, the All features page, the side bar and the command search are all built from it, and `RAIL` holds what the side bar shows by default. [state/route.ts](../src/state/route.ts) keeps the workspace in the address (`#cas`, `#graph`), so Back works and any workspace can have its own window. The workspace is not saved in the session. When one window saves, the others load the shared data through the browser's `storage` event.
 
+## Notebook and export
+
+[src/notes](../src/notes) has no drawing and no React.
+
+- `plan.ts` goes through the blocks from the top, gives each the names defined above it, and makes a key from the block, the names that it uses and the settings. An answer with another key is old. So there is no graph of dependencies to keep up to date.
+- `file.ts` writes and reads `.umnb` files. A file is untrusted: every field is checked, and unknown blocks are left out and counted.
+- `latex.ts` has one list of parts (formulas, facts, tables, pictures) for every kind of answer, used by LaTeX and by saved copies.
+- `code/` writes Python and R. `writer.ts` keeps the imports and names, `blocks.ts` the kinds of blocks, `topics.ts` and `stats.ts` the pages. Names inside a block stay inside a function, so that they cannot change the notebook's own.
+- Charts of every page are read from the screen as a `Picture` ([picture.ts](../src/graph/picture.ts)) by [capture.ts](../src/ui/capture.ts), and written as SVG or by [pdf.ts](../src/graph/pdf.ts) as PDF.
+- Random numbers of the engine come from [random.ts](../src/engine/random.ts), which can be given a start number.
+- [state/notes.ts](../src/state/notes.ts) keeps notebooks in IndexedDB, and [state/collect.ts](../src/state/collect.ts) turns the page on the screen into a block.
+
 ## Conventions
 
 - Statistics: `stdev` and `variance` are the population versions, and `sstdev` and `svariance` divide by n − 1. Percentiles interpolate between ordered values, as spreadsheets do, and quartiles follow the fx-991.
@@ -180,6 +192,12 @@ Dynamical systems: [engine/dynamics](../src/engine/dynamics) holds the page. `co
 Statistical models: [engine/statmodels](../src/engine/statmodels) holds the page. `core.ts` reads tables and terms, `glm.ts` has the generalized linear models, `mixed.ts` mixed effects, `survival.ts` curves and the Cox model, and `series.ts` time series and forecasts.
 
 Study planning: [engine/study](../src/engine/study) holds the page. `chance.ts` has the laws of tests when there is an effect, `power.ts` sizes and effects, `tests.ts` rank tests, comparisons and corrections, `again.ts` bootstrap and permutation, and `assign.ts` random plans. The typed requests of the last three pages are in [studies.ts](../src/nl/studies.ts).
+
+Machine learning: [engine/learn](../src/engine/learn) holds the page. `data.ts` reads tables, `models.ts` has the methods, `groups.ts` clustering and principal components, and `score.ts` cross-validation and scores.
+
+Algorithm lab: [engine/algos](../src/engine/algos) holds the page. Each method records its steps while it runs, and `play.ts` turns them into frames. `growth.ts` fits laws to counted work.
+
+Logic: [engine/sat](../src/engine/sat) holds the page. `cdcl.ts` is the solver with learned clauses, `logic.ts` turns conditions into clauses, `ints.ts` whole numbers, and `plan.ts` schedules. The typed requests of these three pages are in [learning.ts](../src/nl/learning.ts).
 
 A page that is a list of topics is entered once, in [engine/workbenches.ts](../src/engine/workbenches.ts). [engine/model/](../src/engine/model) is the newest example. A box with `slide` gets a slider, and `runLive` in [state/actions.ts](../src/state/actions.ts) solves again while it moves. The charts of the data table are prepared in [state/charts.ts](../src/state/charts.ts), without drawing, and drawn in [Dataviz.tsx](../src/ui/Dataviz.tsx).
 

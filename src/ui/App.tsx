@@ -12,6 +12,8 @@ import { JOBS } from '../engine/graphs/algos'
 import { OPS } from '../engine/linalg/index'
 import { Icon, IconBtn } from './bits'
 import { MenuBar } from './Menu'
+import { FigureDialog } from './FigureDialog'
+import { PageTools } from './PageTools'
 import { Calculator } from './Calculator'
 import { TOOLS } from './tools'
 const Graph = lazy(() => import('./Graph').then(m => ({ default: m.Graph })))
@@ -30,6 +32,7 @@ const Bench = lazy(() => import('./Numerical').then(m => ({ default: m.BenchPage
 const Charts = lazy(() => import('./Dataviz'))
 const Networks = lazy(() => import('./Networks').then(m => ({ default: m.Networks })))
 const Automata = lazy(() => import('./Automata').then(m => ({ default: m.Automata })))
+const Notebook = lazy(() => import('./Notebook').then(m => ({ default: m.Notebook })))
 const Matrix = lazy(() => import('./Matrix').then(m => ({ default: m.Matrix })))
 
 const EXAMPLES: Record<Workspace, string> = {
@@ -74,6 +77,7 @@ const EXAMPLES: Record<Workspace, string> = {
   abstract: 'Ask in words: study the group S4, factor x^8 + x + 1 modulo 2, homology of the torus',
   special: 'Ask in words: entropy of mississippi, net present value of -1000, 300, 420, 680 at 10%, is sin(3x) = 3sin(x) - 4sin(x)^3 an identity',
   automata: 'Ask in words: dfa for (a|b)*abb, does a*b accept aab',
+  notebook: 'Ask in words, or put together your work below',
   matrix: 'Ask in words: determinant of A, solve A X = B, eigenvalues of A',
 }
 export function App() {
@@ -114,8 +118,9 @@ export function App() {
         <IconBtn n="redo" label="Redo" onClick={s.redo} disabled={!s.future.length} />
         <button className="btn" title="Angle unit. Click to change." onClick={() => s.setting({ angle: s.settings.angle === 'deg' ? 'rad' : s.settings.angle === 'rad' ? 'grad' : 'deg' })}><span className="sr">Angle unit: </span>{s.settings.angle.toUpperCase()}</button>
       </header>
-      {s.workspace !== 'home' && s.workspace !== 'features' && <h2 className="title"><Icon n={s.workspace} size={20} />{spaceOf(s.workspace).title}</h2>}
-      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'optimize' ? <Optimize /> : s.workspace === 'features' ? <Features /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : s.workspace === 'numerical' ? <Numerical /> : s.workspace === 'networks' ? <Networks /> : s.workspace === 'automata' ? <Automata /> : s.workspace === 'charts' ? <Charts /> : BENCHES.some(b => b.id === s.workspace) ? <Bench id={s.workspace} /> : <Matrix />}</Suspense></main>
+      {s.workspace !== 'home' && s.workspace !== 'features' && <div className="title"><Icon n={s.workspace} size={20} /><h2>{spaceOf(s.workspace).title}</h2><span className="spring" />{s.workspace !== 'notebook' && <PageTools />}</div>}
+      <main className="main"><Suspense fallback={<p className="empty">Loading…</p>}>{s.workspace === 'home' ? <Home /> : s.workspace === 'notebook' ? <Notebook /> : s.workspace === 'optimize' ? <Optimize /> : s.workspace === 'features' ? <Features /> : s.workspace === 'cas' ? <Cas /> : s.workspace === 'calculator' ? <Calculator /> : s.workspace === 'graph' ? <Graph /> : s.workspace === 'graph3d' ? <Space /> : s.workspace === 'stats' ? <Stats /> : s.workspace === 'geometry' ? <Geometry /> : s.workspace === 'programs' ? <Programs /> : s.workspace === 'mathbox' ? <MathBox /> : s.workspace === 'numerical' ? <Numerical /> : s.workspace === 'networks' ? <Networks /> : s.workspace === 'automata' ? <Automata /> : s.workspace === 'charts' ? <Charts /> : BENCHES.some(b => b.id === s.workspace) ? <Bench id={s.workspace} /> : <Matrix />}</Suspense></main>
+      <FigureDialog />
       {s.palette && <Palette />}
       {s.guide !== null && <Suspense><Guide /></Suspense>}
       <div role="status" aria-live="polite">{s.toast && <div key={s.toast.key} className={`toast${s.toast.bad ? ' bad' : ''}`}>{s.toast.text}</div>}</div>

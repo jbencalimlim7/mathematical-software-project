@@ -37,6 +37,7 @@ export const SPACES: { id: Workspace; name: string; title: string; key?: number;
   { id: 'abstract', name: 'Algebra', title: 'Abstract Algebra', guide: 'Abstract algebra', about: 'Groups, permutations, rings, polynomials modulo a prime, finite fields, Gröbner bases, finite topology and the holes of a shape.' },
   { id: 'special', name: 'Special', title: 'Specialized Solvers', guide: 'Specialized solvers', about: 'Best curves, optimal control, dynamic programming, heat and waves, information and codes, financial mathematics, and checks of statements.' },
   { id: 'automata', name: 'Automata', title: 'Automata', guide: 'Automata', about: 'Draw state machines, run words through them step by step, and convert between automata, regular expressions and grammars.' },
+  { id: 'notebook', name: 'Notebook', title: 'Research Notebook', guide: 'Research notebook', about: 'Text, formulas, calculations, data, graphs and answers of every page together. Change an input, and what depends on it is worked out again. Save it as a file, LaTeX, PDF, Python or R.' },
   { id: 'features', name: 'Features', title: 'All features', guide: 'Menu bar and side bar', about: 'Everything in the app, and what the side bar shows.' },
 ]
 /** Text as a search compares it, so that specialized and specialised find the same things. */

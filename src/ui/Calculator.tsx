@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ask, calculate, copy, memory, runIntent, showGraph } from '../state/actions'
 import { compute } from '../state/client'
+import { ofEntry } from '../state/collect'
+import { addBlock } from '../state/notes'
 import { type Entry, scopeOf, useStore } from '../state/store'
 import type { Result, Shown } from '../engine/evaluate'
 import { fieldLatex } from '../engine/print'
@@ -106,6 +108,7 @@ function HistoryEntry({ e }: { e: Entry }) {
       {!!r.forms.length && <button className="btn quiet s" aria-expanded={open === 'forms'} onClick={() => setOpen(open === 'forms' ? null : 'forms')}>Other forms</button>}
       {!!e.steps?.length && <button className="btn quiet s" aria-expanded={open === 'steps'} onClick={() => setOpen(open === 'steps' ? null : 'steps')}>Steps</button>}
       <button className="btn quiet s" onClick={() => insert(r.kind === 'definition' ? r.assign!.name : fieldLatex(big.latex))}>Use</button>
+      <IconBtn small n="notebook" label="Add to the notebook" onClick={() => void addBlock(ofEntry(e)).then(() => useStore.getState().say('Added to the notebook'))} />
       <IconBtn small n="copy" label="Copy the result as text" onClick={() => copy(swap ? r.approx!.text : r.main.text)} />
       <button className="btn quiet s" title="Copy as LaTeX" onClick={() => copy(big.latex.replace(/\\relax(?=\{)/g, ''))}>LaTeX</button>
       <IconBtn small n="x" label="Remove from history" onClick={() => useStore.setState(s => ({ history: s.history.filter(h => h.id !== e.id) }))} />

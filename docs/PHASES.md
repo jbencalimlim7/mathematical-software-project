@@ -10,9 +10,9 @@ The long-term goal is one mathematical environment in which every tool shares th
 | **2. 3D graphing, statistics and probability** | A 3D Graph section and a Statistics section | Done |
 | **3. Algebra, calculus, geometry and programs** | Interactive geometry, programs and a Math Box, and a Computer Algebra System page for the solvers, limits, series, integration steps, multiple integrals, vector calculus, differential equations | Done |
 | **4. Numerical methods** | Root finders, interpolation, differentiation, quadrature, optimisation, ODE and PDE solvers, nonlinear least squares | Done |
-| **5. Engineering, transforms and specialized mathematics** | Subphases 5.1 to 5.32. Done: curve fitting, linear and nonlinear programming, the first part of advanced optimization, automata, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, specialized solvers, mathematical modeling, data visualization, engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems, electrical engineering, mechanical and civil engineering, chemical engineering. Bayesian analysis, partial differential equations on 2D shapes, uncertainty and sensitivity, dynamical systems, statistical models, study planning and resampling. Next: the other tools for research, 5.30 to 5.32 | Started |
+| **5. Engineering, transforms and specialized mathematics** | Subphases 5.1 to 5.32. Done: curve fitting, linear and nonlinear programming, the first part of advanced optimization, automata, number theory, graph theory, discrete mathematics, computational geometry, complex analysis, tensors, abstract algebra, specialized solvers, mathematical modeling, data visualization, engineering units, Fourier and signals, Laplace and Z-transforms, wavelets and other transforms, control systems, electrical engineering, mechanical and civil engineering, chemical engineering. Bayesian analysis, partial differential equations on 2D shapes, uncertainty and sensitivity, dynamical systems, statistical models, study planning and resampling, machine learning, the algorithm lab, and the logic and SAT solver. Next: the parts that are still open, and the audit 5.21 | Started |
 | **6. Tutor and richer input** | Hints, practice, answer checking, handwriting, image and voice | Planned |
-| **7. Workspace, export and public launch** | Research notebook, export to LaTeX, Python and R, sessions, panels, reports, desktop packaging, search engine optimisation (SEO) | Planned |
+| **7. Workspace, export and public launch** | Research notebook, export to LaTeX, Python and R, sessions, panels, reports, desktop packaging, search engine optimisation (SEO) | Started: the notebook and the export are done |
 
 Commit messages use these numbers: `phase 2: activity description`.
 
@@ -78,13 +78,16 @@ The project owner set out this phase as subphases 5.1 to 5.21, and added 5.22 an
 | **5.27** Dynamical systems | **Done** | See below | Following a cycle while a letter changes, also where it repels; maps and equations with a delay; basins in three dimensions |
 | **5.28** Advanced statistical models | **Done** | See below | Mixed effects for yes-or-no results and counts, several groupings at once; survival with terms that change over time; time series with other inputs, and several series together |
 | **5.29** Study planning and resampling | **Done** | See below | Power for regression, survival and repeated measurements; designs for curved surfaces |
-| **5.30** Machine learning workbench | Planned | Cross-validation in Curve fitting, singular values in the Matrix workbench, minimum search | Principal components; clustering (k-means, hierarchical, DBSCAN); nearest neighbors, naive Bayes, decision trees and forests, support vector machines, small neural networks; training and test sets, cross-validation, confusion matrix and ROC curve; pictures of the boundaries between classes |
-| **5.31** Algorithm lab | Partly there | The master theorem for divide and conquer, steps that can be played in Graph theory and Automata, and Programs | Sorting, searching, data structures and dynamic programming played step by step, with counts of comparisons and moves; your own programs traced line by line; time and steps measured for growing inputs, with the Big-O growth that fits best, marked as an estimate and not a proof |
-| **5.32** Logic and SAT solver | Partly there | Truth tables, normal forms, equivalence and arguments, with up to 14 letters | A SAT solver (DPLL with learned clauses) for many more letters, with an example when the conditions can all be true and the smallest set found that contradicts itself when they cannot; DIMACS files; limits on whole numbers; puzzles, coloring and schedules turned into conditions |
+| **5.30** Machine learning workbench | **Done** | See below | Large tables, boosted trees, deep networks, pictures and text as data |
+| **5.31** Algorithm lab | **Done** | See below | Red-black trees and B-trees; algorithms on graphs are in Graph theory |
+| **5.32** Logic and SAT solver | **Done** | See below | Statements with "for all" and "there is" over endless sets; very hard random problems with thousands of letters |
 
-**Suggested order for the research features.** The project owner can change it.
-1. **Research notebook and export**, from phase 7. They make every page that exists more useful for research, so they can start before the rest of phase 7.
-2. The others, 5.30 to 5.32, in the order of their numbers. 5.24 to 5.29 are done.
+**The research features** 5.24 to 5.32 are done, and so are the research notebook and the export of phase 7.
+
+**Tools for data, algorithms and logic** (5.30 to 5.32):
+- **Machine learning:** classification with seven methods, predicting numbers, clustering with k-means, trees of joins and DBSCAN, principal components, a comparison of all methods on the same parts of the data, and ROC curves. Every score comes from rows that the model has not seen.
+- **Algorithm lab:** sorting, searching, data structures and dynamic programming step by step with counts, own programs traced line by line, and the growth law that fits measured work best, marked as an estimate.
+- **Logic and SAT solver:** a solver with learned clauses for conditions, whole numbers, puzzles, colorings and schedules, with an example or a smallest group that contradicts itself, and DIMACS files.
 
 **What was built first** (5.2, 5.4, 5.5 and part of 5.6):
 - **Curve fitting**, on the Fit page of Statistics: eleven curves beside the line and the polynomial, among them Gaussian, rational and two lines that meet; weights, two robust methods, errors in x, limits on letters; ridge, lasso and elastic net with cross-validation; confidence and prediction bands; four tests of the residuals; sliders for the letters; and a comparison of all shapes that never rests on R² alone.
@@ -130,13 +133,13 @@ An optional language model that emits `Intent` objects, hints, practice problems
 ### Phase 7: Workspace, export and public launch
 Several sessions and tabs, split and floating panels, a research notebook, export, custom shortcuts and toolbars, desktop packaging.
 
-**Research notebook** (planned, first in the suggested order above)
+**Research notebook** (done)
 - Text, formulas, calculations, data, graphs and results of any page together on one page, in an order that you choose.
 - Each result keeps its inputs, its settings and the starting number of its random numbers, so that it can be run again with the same outcome. When an input changes, the results that depend on it are marked or worked out again.
-- Notebooks are saved as files that can be opened on another computer. Now the session is saved in one browser only.
+- Notebooks are saved as files that can be opened on another computer.
+- Still open: work by several people on one notebook, and a list of earlier versions.
 
-**Export** (planned, together with the notebook)
-- **There now:** LaTeX for single answers in UltraCalc and the Computer Algebra System, PNG, SVG and PDF for 2D graphs, PNG for other charts and 3D, CSV for data.
+**Export** (done, together with the notebook)
 - **LaTeX** for the answers, working and tables of every page, and a whole notebook as a LaTeX or PDF report.
 - **Python and R code** that repeats a calculation, a fit, a test or a chart, with a clear message where a feature has no counterpart.
 - **Figures for papers:** SVG and PDF for every chart, with a chosen width, font size and resolution, and colors that also work in print.

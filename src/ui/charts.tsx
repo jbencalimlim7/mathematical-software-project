@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { step } from '../graph/sample'
 import type { Bin, Described } from '../engine/describe'
 import { type Dist, type Area, window as rangeOf } from '../engine/distributions'
-import { save } from './download'
+import { savePicture } from './pictures'
 import { IconBtn } from './bits'
 
 /** Statistical charts, drawn as SVG. One axis each, one colour per meaning, and a tooltip for every mark. */
@@ -24,7 +24,7 @@ export function Chart({ title, x, y, xLabel, yLabel, height = 250, yTicks, xTick
     <figcaption className="row"><b className="grow">{title}</b><IconBtn small n="download" label={`Save "${title}" as a picture`} onClick={() => savePicture(svg.current!, title)} /></figcaption>
     {!!legend?.length && <ul className="keys">{legend.map(([c, name, kind]) => <li key={name}><i className={kind ?? 'box'} style={{ '--c': c } as React.CSSProperties} />{name}</li>)}</ul>}
     <div ref={box} style={{ position: 'relative' }}>
-      {w > 60 && <svg ref={svg} width={w} height={height} viewBox={`0 0 ${w} ${height}`} role="img" aria-label={title} onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); setAt([e.clientX - r.left, e.clientY - r.top]) }} onPointerLeave={() => setAt(null)}>
+      {w > 60 && <svg ref={svg} data-flow="" width={w} height={height} viewBox={`0 0 ${w} ${height}`} role="img" aria-label={title} onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); setAt([e.clientX - r.left, e.clientY - r.top]) }} onPointerLeave={() => setAt(null)}>
         {!bare && ticks.map(q => <g key={q.v}>{(!yTicks || lines) && <line x1={left} x2={right} y1={g.Y(q.v)} y2={g.Y(q.v)} stroke="var(--line)" />}<text x={left - 7} y={g.Y(q.v) + 4} textAnchor="end">{q.t}</text></g>)}
         {!bare && below.map(({ v, t }) => <g key={v}>{upright && <line x1={g.X(v)} x2={g.X(v)} y1={top} y2={bottom} stroke="var(--line)" />}<line x1={g.X(v)} x2={g.X(v)} y1={bottom} y2={bottom + 4} stroke="var(--line2)" /><text x={g.X(v)} y={bottom + 17} textAnchor="middle">{t}</text></g>)}
         {!bare && <line x1={left} x2={right} y1={bottom} y2={bottom} stroke="var(--line2)" />}
@@ -37,14 +37,6 @@ export function Chart({ title, x, y, xLabel, yLabel, height = 250, yTicks, xTick
     </div>
     {yLabel && <p className="small dim">{yLabel}</p>}
   </figure>
-}
-/** Saves the chart as it looks now. Colour names become real colours, because the file has no style sheet. */
-export function savePicture(svg: SVGSVGElement, title: string) {
-  const css = getComputedStyle(document.documentElement), v = (n: string) => css.getPropertyValue(n).trim(), w = svg.clientWidth, h = svg.clientHeight, esc = title.replace(/[&<>]/g, '')
-  const body = svg.outerHTML.replace(/^<svg[^>]*>/, `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h + 30}" viewBox="0 -30 ${w} ${h + 30}"><style>text{font:12.5px sans-serif;fill:${v('--text2')}}</style><rect y="-30" width="${w}" height="${h + 30}" fill="${v('--surface')}"/><text x="12" y="-10" style="font-weight:600;fill:${v('--text')}">${esc}</text>`).replace(/var\((--[\w-]+)\)/g, (_, n) => v(n)).replace(/color-mix\([^)]*\)/g, v('--c1'))
-  const img = new Image(), url = URL.createObjectURL(new Blob([body], { type: 'image/svg+xml' }))
-  img.onload = () => { const c = document.createElement('canvas'); c.width = w * 2; c.height = (h + 30) * 2; c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); c.toBlob(b => b && save(b, `${esc.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'chart'}.png`)) }
-  img.src = url
 }
 const pad = (a: number, b: number, k = 0.06): [number, number] => { const m = (b - a || Math.abs(a) || 1) * k; return [a - m, b + m] }
 const path = (f: (x: number) => number, g: G, a: number, b: number, lo: number, hi: number, n = 240) => { let s = '', on = false; for (let i = 0; i <= n; i++) { const x = a + ((b - a) * i) / n, y = f(x); if (!Number.isFinite(y)) { on = false; continue } s += `${on ? 'L' : 'M'}${g.X(x).toFixed(1)},${g.Y(Math.max(lo, Math.min(hi, y))).toFixed(1)}`; on = true } return s }

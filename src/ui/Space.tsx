@@ -36,7 +36,7 @@ export function Space() {
         : <p className="readout dim">{visible.length ? 'Drag to turn, scroll to zoom, click a surface to read a point.' : 'Add a surface such as z = sin(x) cos(y). Drag to turn the view.'}</p>}
     </section>
   } side={<aside className="card panel" aria-label="3D graph controls">
-    <div className="panel-head"><Seg label="Panel" value={tab} onChange={setTab} options={[['items', 'Expressions'], ['study', 'Study'], ['view', 'View']]} /><span className="spring" /><GuideLink to="3D Graph" /><Export run={k => exporter.current?.(k)} three /></div>
+    <div className="panel-head"><Seg label="Panel" value={tab} onChange={setTab} options={[['items', 'Expressions'], ['study', 'Study'], ['view', 'View']]} /><span className="spring" /><GuideLink to="3D Graph" /><Export run={() => exporter.current?.()} /></div>
     <div className="panel-body stack">
       {tab === 'items' && <Expressions shown={shown} scope={scope} colors={colors} three onClear={() => setPick(null)} />}
       {tab === 'study' && <StudyPanel shown={shown} scope={scope} sliders={sliders} pick={pick} setPick={choose} />}

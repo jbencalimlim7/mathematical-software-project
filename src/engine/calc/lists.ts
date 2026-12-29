@@ -1,6 +1,7 @@
 import { dec, type Expr, freeSyms, HALF, key, list, mat, num, ONE, subst, ZERO } from '../ast'
 import { solveLinear } from '../linalg/exact'
 import { D } from '../numeric'
+import { chance } from '../random'
 import { add_, decide, div_, fn_, mul_, pow_, rules, simplify, sub_ } from '../simplify'
 import { fromPoly } from '../algebra'
 import { gather } from '../stats'
@@ -53,7 +54,7 @@ def(S, 'polyfit', 3, 'Polynomial in x of degree n that fits points best', 'polyf
 })
 def(S, 'lagrange', 2, 'The polynomial in x that goes through all points', 'lagrange({0, 1, 2}, {1, 2, 5})', (xs, ys) => rules.polyfit(xs, ys, num(items(xs, 'lagrange').length - 1)))
 
-const P = 'Probability' as const, uniform = () => { const v = new Uint32Array(2); crypto.getRandomValues(v); return ((v[0] >>> 5) * 67108864 + (v[1] >>> 6)) / 9007199254740992 }
+const P = 'Probability' as const, uniform = () => Math.min(1 - 2 ** -53, chance() + chance() / 4294967296)
 def(P, 'randnorm', [0, 3], 'Random value of a normal variable with mean and standard deviation. A third number gives a list', 'randnorm(100, 15)', (m = ZERO, s = ONE, n) => {
   if (value(s, 'randnorm') < 0) fail('The standard deviation cannot be negative')
   const one = () => add_(m, mul_(s, dec(new D((Math.sqrt(-2 * Math.log(1 - uniform())) * Math.cos(2 * Math.PI * uniform())).toPrecision(10)))))

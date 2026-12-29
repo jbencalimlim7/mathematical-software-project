@@ -26,6 +26,7 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
     { id: 'cas', about: `${SOLVERS.length} solvers for equations, algebra, calculus and differential equations.`, try: 'factor x^4 - 1' },
     { id: 'matrix', about: 'Inverse, determinant, eigenvalues and decompositions, up to 50 × 50, with every row operation.', try: 'eigenvalues of A' },
     { id: 'numerical', about: 'Roots, interpolation, integrals, minima and differential equations by the classic methods, with the error of every step.', try: "newton's method for x^3 - 2x - 5 starting at 2" },
+    { id: 'notebook', about: 'Text, formulas, data, graphs and the answers of every page on one page. Change a number, and what depends on it is worked out again. Export as LaTeX, PDF, Python or R.' },
   ] },
   { name: 'Draw', about: 'Graphs and figures that you can move, measure and export.', list: [
     { id: 'graph', about: 'Functions, inequalities, polar and parametric curves, with sliders, tracing and areas.', try: 'plot sin x and cos x from -pi to pi' },
@@ -78,7 +79,7 @@ const CARDS: { name: string; about: string; list: Tile[] }[] = [
 ]
 /** The small boxes above the cards: every feature once, in the colour of its group, with what it is in a word or two. */
 const BOXES: { tone: string; list: [Workspace, string][] }[] = [
-  { tone: 'var(--p0)', list: [['calculator', 'Calculator'], ['cas', 'Solver'], ['matrix', 'Linear algebra'], ['numerical', 'Step by step']] },
+  { tone: 'var(--p0)', list: [['calculator', 'Calculator'], ['cas', 'Solver'], ['matrix', 'Linear algebra'], ['numerical', 'Step by step'], ['notebook', 'Reports that you can rerun']] },
   { tone: 'var(--p2)', list: [['graph', 'Curves'], ['graph3d', 'Surfaces'], ['geometry', 'Figures']] },
   { tone: 'var(--p5)', list: [['stats', 'Data and tests'], ['statmodels', 'Regression and forecasts'], ['learn', 'Classes and groups'], ['study', 'Plans and resampling'], ['bayes', 'What data say'], ['uncertain', 'Random inputs'], ['charts', 'Pictures of data'], ['mathbox', 'Experiments']] },
   { tone: 'var(--p3)', list: [['units', 'Convert and check'], ['signals', 'Spectra and filters'], ['transforms', 'Poles and zeros'], ['wavelets', 'Scales and pictures'], ['control', 'Loops and tuning'], ['circuits', 'Circuits and power'], ['mechanics', 'Forces, heat and flow'], ['civil', 'Beams and trusses'], ['chemical', 'Reactions and balances']] },
