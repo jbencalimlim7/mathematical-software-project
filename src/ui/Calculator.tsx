@@ -44,6 +44,7 @@ export function Calculator() {
         <div className="line-foot"><Hints tex={tex} /><Preview tex={tex} /></div>
       </div>
       <div className="pads">
+        <CursorKeys />
         <div className="pad" role="group" aria-label="Functions">
           {([1, 2] as const).map(n => <button type="button" key={n} className={`key fnk shift alt${n}`} aria-pressed={layer === n} title={n === 1 ? 'Second functions' : 'Third functions'} onClick={() => setLayer(layer === n ? 0 : n)}>{n === 1 ? '2nd' : '3rd'}</button>)}
           {FN.map((k, i) => { const h = layer === 3 && HYP[i - HYP_AT], [l, t, n] = h || k[layer === 3 ? 0 : layer]; return <button type="button" key={k[0][2]} className={`key fnk${h ? ' alt2' : layer && layer < 3 ? ` alt${layer}` : ''}`} aria-label={n} title={n} onClick={() => press(t)}><Label s={l} /></button> })}
@@ -60,6 +61,22 @@ export function Calculator() {
       </div>
     </section>
   } side={<Tools id={tool} />} />
+}
+const MOVES: [name: string, path: string, move: (h: MathHandle) => void][] = [
+  ['Move left', 'M8 2L3 7l5 5', h => h.command('moveToPreviousChar')],
+  ['Move up', 'M2 9l5-5 5 5', h => h.vertical(true)],
+  ['Move down', 'M2 5l5 5 5-5', h => h.vertical(false)],
+  ['Move right', 'M6 2l5 5-5 5', h => h.command('moveToNextChar')],
+]
+/** Arrow keys that move the cursor in the line. Hold one down to keep moving. */
+function CursorKeys() {
+  const timer = useRef(0), held = useRef(false), stop = () => clearTimeout(timer.current)
+  useEffect(() => stop, [])
+  const go = (move: (h: MathHandle) => void) => { if (field.current) move(field.current) }
+  const repeat = (move: (h: MathHandle) => void) => { held.current = true; go(move); timer.current = window.setTimeout(() => repeat(move), 90) }
+  return <div className="pad moves" role="group" aria-label="Cursor">{MOVES.map(([name, path, move]) => <button type="button" key={name} className="key fnk" aria-label={name} title={name}
+    onMouseDown={e => e.preventDefault()} onPointerDown={e => { held.current = false; stop(); if (!e.button) timer.current = window.setTimeout(() => repeat(move), 400) }} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={e => e.preventDefault()}
+    onClick={() => { stop(); if (!held.current) go(move); held.current = false }}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={path} /></svg></button>)}</div>
 }
 /** Functions that start with the letters before the cursor. Tab takes the first one. */
 function Hints({ tex }: { tex: string }) {

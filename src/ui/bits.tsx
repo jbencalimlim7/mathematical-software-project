@@ -3,6 +3,7 @@ import katex from 'katex'
 import { MathfieldElement } from 'mathlive'
 import { useStore } from '../state/store'
 import { TRANSPOSE } from './keys'
+import { moveVertical } from './cursor'
 import { complete, type Hint, hintsAt, leaveUnit, namesInLine, typeMixed } from './lineHelp'
 import { deleteLogBase, editLogBase, typeLogBase } from './logBase'
 import { Spin, stepKey } from './Spin'
@@ -64,7 +65,7 @@ export const Field = ({ label, value, onChange, onEnter, steps, tight, ...rest }
   return <label className="lab">{label}{steps ? <Spin value={value} onChange={onChange} min={steps[0]} max={steps[1]} tight={tight}>{input}</Spin> : input}</label>
 }
 
-export interface MathHandle { insert: (tex: string) => void; command: (c: 'deleteBackward' | 'moveToPreviousChar' | 'moveToNextChar' | 'moveToPreviousPlaceholder' | 'moveToNextPlaceholder') => void; set: (tex: string) => void; get: () => string; focus: () => void; hints: () => Hint[]; complete: (h: Hint) => void }
+export interface MathHandle { insert: (tex: string) => void; command: (c: 'deleteBackward' | 'moveToPreviousChar' | 'moveToNextChar' | 'moveToPreviousPlaceholder' | 'moveToNextPlaceholder') => void; /** Up or down. In an empty line, or right after a line from the history, it goes through the history. */ vertical: (up: boolean) => void; set: (tex: string) => void; get: () => string; focus: () => void; hints: () => Hint[]; complete: (h: Hint) => void }
 /** The textbook editor. Value goes in and out as LaTeX. */
 /** Where the matrix that ends at the cursor starts, or -1. */
 function matrixBefore(f: MathfieldElement): number {
@@ -120,6 +121,12 @@ export function MathField({ value, onChange, onEnter, onArrow, onTab, label, pla
   useImperativeHandle(handle, () => ({
     insert: t => { const f = field.current!; if (t === '(') typeLogBase(f, () => {}); if (t.includes('#@')) takeMatrix(f, t === TRANSPOSE); f.insert(t, { focus: true, format: 'latex', selectionMode: /#\?|#0|placeholder/.test(t) ? 'placeholder' : 'after' }); cb.current.onChange(f.getValue('latex')) },
     command: c => { const f = field.current!; if (c !== 'deleteBackward' || !deleteLogBase(f, true, () => {})) f.executeCommand(c); f.focus(); cb.current.onChange(f.getValue('latex')) },
+    vertical: up => {
+      const f = field.current!
+      f.focus()
+      if (cb.current.onArrow && (f.value === '' || (f.dataset.replay === f.value && f.selectionIsCollapsed && f.position === f.lastOffset))) cb.current.onArrow(up ? -1 : 1)
+      else moveVertical(f, up)
+    },
     set: t => { const f = field.current!; f.setValue(t, { silenceNotifications: true }); f.dataset.replay = f.value; f.executeCommand('moveToMathfieldEnd'); cb.current.onChange(f.getValue('latex')) },
     get: () => field.current!.getValue('latex'), focus: () => field.current?.focus(),
     hints: () => (field.current ? hintsAt(field.current) : []), complete: h => { const f = field.current!; complete(f, h, () => cb.current.onChange(f.getValue('latex'))) },

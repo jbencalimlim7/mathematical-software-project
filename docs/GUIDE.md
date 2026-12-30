@@ -146,10 +146,11 @@ UltraCalc is the main calculator. Use the on-screen keys, your own keyboard, or 
 - **Logarithms:** `log` has base 10. For another base, type it straight after the name: `log2(8)` gives 3 and `log5(125)` gives 3. When you type the bracket, the base moves to its small place. With a letter or a decimal as the base, type `log_` first, as in `log_n(8)`. For a longer base, such as a fraction, press the right arrow key before the bracket. **Functions** in the tools lists log, log₂ and logₙ too.
 - **Base of a logarithm:** select the small number under log₂ and type another base. For **log**, select the spot at its lower right. It shows 10, ready to change. If you delete the base, the logarithm stays and its base goes back to 10. This works in every line where mathematics looks like a textbook, also in the graphs.
 - **/** starts a fraction and **^** starts a power. Press the right arrow key to leave the fraction or power.
+- **The four arrow keys** above the other keys move the cursor in the line. Left and right go one step at a time. Up and down go between the top and bottom of a fraction, a power and its base, the limits of an integral or a sum, and the rows of a matrix. Hold a key down to keep moving.
 - Type words such as `sqrt`, `pi` and `theta` to get the symbol.
 - **=** or Enter calculates. **S⇔D** swaps exact and decimal answers.
 - **Ans** is the last answer. **M+**, **M−**, **MR** and **MC** work with the memory.
-- The up arrow key, in an empty line, brings back an earlier line. You can also select a line in the history to edit it.
+- The up arrow, in an empty line, brings back an earlier line. This works on the screen and on your keyboard. You can also select a line in the history to edit it.
 
 ### Mixed numbers
 
